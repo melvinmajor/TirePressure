@@ -79,8 +79,11 @@ import com.tirepressure.app.ui.theme.WarningAmber
 import com.tirepressure.app.ui.theme.WarningAmberBg
 import com.tirepressure.app.ui.theme.WarningAmberBgDark
 
+import io.github.angelomarzocchi.glass.DefaultKeyLight
 import io.github.angelomarzocchi.glass.GlassBackdrop
+import io.github.angelomarzocchi.glass.GlassLighting
 import io.github.angelomarzocchi.glass.GlassMaterial
+import io.github.angelomarzocchi.glass.GlassPainter
 import io.github.angelomarzocchi.glass.glassLampFollowsFinger
 import io.github.angelomarzocchi.glass.glassPosition
 import io.github.angelomarzocchi.glass.rememberGlassLamp
@@ -89,6 +92,8 @@ import io.github.angelomarzocchi.glass.rememberTiltKeyLight
 import io.github.angelomarzocchi.lumen.GlossCardColors
 import io.github.angelomarzocchi.lumen.GlossCardDefaults
 import io.github.angelomarzocchi.lumen.GlossCardSurface
+import io.github.angelomarzocchi.lumen.IslandLights
+import io.github.angelomarzocchi.lumen.IslandMaterial
 import io.github.angelomarzocchi.lumen.LightTab
 import io.github.angelomarzocchi.lumen.LightTabs
 import io.github.angelomarzocchi.lumen.LumenColors
@@ -112,11 +117,14 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.tirepressure.app.domain.model.BikeCategory
 
@@ -134,6 +142,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -347,6 +356,15 @@ fun LightMenuOverlayHost(
                 )
 
                 val menuColors = appLightMenuColors()
+                val screenBackdrop = LocalScreenGlassBackdrop.current
+                val keyLight = rememberTiltKeyLight()
+                val glassIsland = screenBackdrop?.let { backdrop ->
+                    rememberGlassIsland(
+                        backdrop = backdrop,
+                        material = appGlassMaterial(finish = 0.55f),
+                        keyLight = keyLight
+                    )
+                }
                 val density = LocalDensity.current
                 val wrappedEntries = remember(request) {
                     request.entries.map { it.withAutoDismiss { hostState.dismiss() } }
@@ -372,6 +390,7 @@ fun LightMenuOverlayHost(
                             entries = wrappedEntries,
                             colors = menuColors,
                             itemHeight = itemHeight,
+                            material = glassIsland,
                             handOff = request.handOff,
                             modifier = Modifier.widthIn(min = effectiveMinWidth, max = effectiveMaxWidth)
                         )
@@ -424,6 +443,15 @@ fun LightMenuPopup(
 ) {
     if (!expanded) return
     val menuColors = appLightMenuColors()
+    val backdrop = LocalGlassBackdrop.current
+    val keyLight = rememberTiltKeyLight()
+    val glassIsland = backdrop?.let {
+        rememberGlassIsland(
+            backdrop = it,
+            material = appGlassMaterial(finish = 0.55f),
+            keyLight = keyLight
+        )
+    }
     val density = LocalDensity.current
     val wrappedEntries = remember(entries, onDismissRequest) {
         entries.map { it.withAutoDismiss(onDismissRequest) }
@@ -478,6 +506,7 @@ fun LightMenuPopup(
                 entries = wrappedEntries,
                 colors = menuColors,
                 itemHeight = itemHeight,
+                material = glassIsland,
                 modifier = Modifier.widthIn(min = effectiveMinWidth, max = effectiveMaxWidth)
             )
         }
@@ -571,27 +600,22 @@ fun LightMenuIconButton(
 }
 
 /**
- * Theme- and accent-aware [GlassMaterial] leveraging Compose Glass 1.1.1 specular
- * [GlassMaterial.hairline] and [GlassMaterial.farHairline] rim optics.
+ * Theme- and accent-aware [GlassMaterial] leveraging Compose Glass 2.0 unified
+ * [GlassMaterial.liquid] with tunable [finish] (`0f` = clear liquid, `1f` = matte frosted).
  */
 @Composable
 fun appGlassMaterial(
     isDark: Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f,
-    liquid: Boolean = false
+    finish: Float = 1f
 ): GlassMaterial {
     val primary = MaterialTheme.colorScheme.primary
-    val base = if (liquid) GlassMaterial.liquid(isDark) else GlassMaterial.frosted(isDark)
-    val liquidSpec = GlassMaterial.liquid(isDark)
+    val base = GlassMaterial.liquid(isDark, finish = finish)
     val accentTint = lerp(
         base.tint,
         primary,
         if (isDark) 0.10f else 0.06f
     )
-    return base.copy(
-        tint = accentTint,
-        hairline = liquidSpec.hairline,
-        farHairline = liquidSpec.farHairline
-    )
+    return base.copy(tint = accentTint)
 }
 
 private val RoadCategoryIcon: ImageVector by lazy {
@@ -806,6 +830,63 @@ fun GlassCard(
 }
 
 val LocalGlassBackdrop = androidx.compose.runtime.compositionLocalOf<GlassBackdrop?> { null }
+val LocalScreenGlassBackdrop = androidx.compose.runtime.compositionLocalOf<GlassBackdrop?> { null }
+
+/**
+ * Official [IslandMaterial] adapter bridging [GlassBackdrop] + [GlassMaterial]
+ * from Compose Glass 2.0 into Compose Lumen 1.3.0 islands ([LightMenu], etc.).
+ */
+class GlassIsland(
+    private val backdrop: GlassBackdrop,
+    private val material: GlassMaterial,
+    private val painter: GlassPainter,
+    private val keyLight: () -> Offset = { DefaultKeyLight },
+) : IslandMaterial {
+    override val modifier: Modifier = Modifier.glassPosition(painter)
+
+    private fun GlassLighting.from(lights: IslandLights) {
+        lamp = lights.lamp
+        lampOn = lights.lampOn
+        lampInk = if (lights.dark) Color.White else lights.accent
+        selection = lights.selection
+        selectionOn = if (lights.selection.isEmpty) 0f else 1f
+        selectionColor = lights.accent
+        selectionInk = Color.White
+        keyLight = this@GlassIsland.keyLight()
+    }
+
+    override fun DrawScope.drawIsland(shape: Rect, radius: Float, overhang: Float, lights: IslandLights) {
+        painter.light { from(lights) }
+        with(painter) { drawBody(backdrop, material, shape, radius, lights.dark, overhang) }
+    }
+
+    override fun contentEffect(density: Density, shape: Rect, radius: Float, lights: IslandLights): RenderEffect? {
+        painter.light { from(lights) }
+        return painter.inkEffect(density, material, shape, radius)
+    }
+
+    override fun ContentDrawScope.drawMarks(shape: Rect, radius: Float, lights: IslandLights) {
+        painter.light { from(lights) }
+        with(painter) { drawEngraving(material) }
+    }
+
+    override fun isolatesContent(lights: IslandLights): Boolean {
+        painter.light { from(lights) }
+        return painter.engravingIsolated()
+    }
+}
+
+@Composable
+fun rememberGlassIsland(
+    backdrop: GlassBackdrop,
+    material: GlassMaterial,
+    keyLight: () -> Offset = { DefaultKeyLight },
+): GlassIsland {
+    val painter = rememberGlassPainter()
+    return remember(backdrop, material, painter, keyLight) {
+        GlassIsland(backdrop, material, painter, keyLight)
+    }
+}
 
 /**
  * Reusable Frosted Glass Alert Dialog with translucent surface, specular rim border,
@@ -826,7 +907,7 @@ fun GlassAlertDialog(
 ) {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val backdrop = LocalGlassBackdrop.current
-    val glassMaterial = appGlassMaterial(isDark = isDark, liquid = false)
+    val glassMaterial = appGlassMaterial(isDark = isDark, finish = 1f)
     val painter = rememberGlassPainter()
     val glassLamp = rememberGlassLamp()
     val roomLight = rememberTiltKeyLight()

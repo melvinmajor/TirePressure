@@ -69,8 +69,11 @@ import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.util.UnitConverter
+import io.github.angelomarzocchi.glass.GlassSurface
 import io.github.angelomarzocchi.glass.glassBackdrop
+import io.github.angelomarzocchi.glass.glassLampFollowsFinger
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
+import io.github.angelomarzocchi.glass.rememberGlassLamp
 import io.github.angelomarzocchi.glass.rememberTiltKeyLight
 import io.github.angelomarzocchi.lumen.GlossCard
 
@@ -80,6 +83,8 @@ import io.github.angelomarzocchi.lumen.LightTabIcons
 import io.github.angelomarzocchi.lumen.LightTabs
 import io.github.angelomarzocchi.lumen.rememberBounceHaptics
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
+import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
+import com.tirepressure.app.ui.components.appGlassMaterial
 import com.tirepressure.app.ui.components.AddSetupDialog
 import com.tirepressure.app.ui.components.BikeCardCategoryHeader
 import com.tirepressure.app.ui.components.EditBikeDialog
@@ -140,7 +145,10 @@ fun OverviewScreen(
     val tilt = rememberTiltKeyLight()
     val haptics = rememberBounceHaptics()
 
-    CompositionLocalProvider(LocalGlassBackdrop provides effectiveGlassBackdrop) {
+    CompositionLocalProvider(
+        LocalGlassBackdrop provides effectiveGlassBackdrop,
+        LocalScreenGlassBackdrop provides localGlassBackdrop
+    ) {
         LightMenuOverlayHost {
             Box(
             modifier = Modifier
@@ -150,13 +158,7 @@ fun OverviewScreen(
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(
-                        if (parentGlassBackdrop == null) {
-                            Modifier.glassBackdrop(localGlassBackdrop)
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .glassBackdrop(localGlassBackdrop)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(blurRadius),
                 topBar = {
@@ -569,36 +571,50 @@ fun OverviewScreen(
                     )
                 )
             }
-            LightTabIcons(
-                tabs = viewModeTabs,
-                selectedId = isSimplifiedView,
-                onSelect = { id ->
-                    userSelectedSimplified = id as? Boolean ?: false
-                },
-                cell = 36.dp,
-                colors = appLumenColors(),
-                haptics = true
-            )
+            val topBarGlassMaterial = appGlassMaterial(isDark = isTopBarDark, finish = 0.35f)
+            val settingsLamp = rememberGlassLamp()
 
-            // 2. Settings button: simple flat frosted-glass circle (no 3D bevel / moving light)
-            Surface(
-                onClick = {
-                    haptics.press()
-                    onNavigateToSettings()
-                },
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isTopBarDark) 0.55f else 0.70f),
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isTopBarDark) 0.14f else 0.10f)
-                ),
-                modifier = Modifier.size(44.dp)
+            GlassSurface(
+                backdrop = localGlassBackdrop,
+                material = topBarGlassMaterial,
+                cornerRadius = 20.dp,
+                dark = isTopBarDark
+            ) {
+                Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                    LightTabIcons(
+                        tabs = viewModeTabs,
+                        selectedId = isSimplifiedView,
+                        onSelect = { id ->
+                            userSelectedSimplified = id as? Boolean ?: false
+                        },
+                        cell = 36.dp,
+                        colors = appLumenColors(),
+                        haptics = true
+                    )
+                }
+            }
+
+            // 2. Settings button: Liquid Glass 2.0 circular surface
+            GlassSurface(
+                backdrop = localGlassBackdrop,
+                material = topBarGlassMaterial,
+                cornerRadius = 22.dp,
+                lamp = settingsLamp,
+                dark = isTopBarDark,
+                modifier = Modifier
+                    .size(44.dp)
+                    .glassLampFollowsFinger(settingsLamp)
+                    .clip(CircleShape)
+                    .clickable {
+                        haptics.press()
+                        onNavigateToSettings()
+                    }
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Default.Settings,
                         contentDescription = stringResource(id = R.string.nav_settings),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(22.dp)
                     )
                 }

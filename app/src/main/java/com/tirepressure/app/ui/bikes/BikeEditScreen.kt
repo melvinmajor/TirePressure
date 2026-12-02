@@ -46,6 +46,7 @@ import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
+import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
 import androidx.compose.foundation.border
@@ -190,7 +191,10 @@ fun BikeEditScreen(
         }
     }
 
-    CompositionLocalProvider(LocalGlassBackdrop provides effectiveGlassBackdrop) {
+    CompositionLocalProvider(
+        LocalGlassBackdrop provides effectiveGlassBackdrop,
+        LocalScreenGlassBackdrop provides localGlassBackdrop
+    ) {
         LightMenuOverlayHost {
             Box(
             modifier = Modifier
@@ -200,13 +204,7 @@ fun BikeEditScreen(
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(
-                        if (parentGlassBackdrop == null) {
-                            Modifier.glassBackdrop(localGlassBackdrop)
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .glassBackdrop(localGlassBackdrop)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(blurRadius),
                 topBar = {

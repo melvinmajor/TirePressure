@@ -9,6 +9,11 @@ import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
 import com.tirepressure.app.domain.calculator.TirePressureCalculator
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
+import io.github.angelomarzocchi.glass.prepareGlass
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class TirePressureApp : Application() {
 
@@ -37,6 +42,10 @@ class TirePressureApp : Application() {
         preferencesRepository = PreferencesRepositoryImpl(this)
         bikeRepository = BikeRepositoryImpl(database.bikeDao(), this, preferencesRepository)
         backupManager = BackupManager(bikeRepository, preferencesRepository)
+
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            prepareGlass()
+        }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
