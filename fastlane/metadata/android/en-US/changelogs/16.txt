@@ -1,0 +1,4 @@
+- Upgraded to Android 17 (API 37) with full Tier 1 large-screen & foldable adaptive compliance
+- New Workshop Mode (automatic in half-folded Tabletop posture or on demand on tablets/foldables) + hinge-aware Book layout
+- Liquid Glass 2.0 frosted dialogs, LightMenu overlays, and floating Overview controls (Lumen 1.3.0)
+- Hover states, tooltips, Esc/keyboard shortcuts (Ctrl+/ cheat-sheet), two-way drag & drop, and multi-window support

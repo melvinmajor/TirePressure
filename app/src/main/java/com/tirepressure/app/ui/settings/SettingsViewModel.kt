@@ -55,7 +55,8 @@ data class SettingsUiState(
     val showResetConfirmation: Boolean = false,
     val pendingImportPayload: BackupPayload? = null,
     val statusMessage: UiText? = null,
-    val errorMessage: UiText? = null
+    val errorMessage: UiText? = null,
+    val isLoaded: Boolean = false
 )
 
 class SettingsViewModel(
@@ -108,7 +109,8 @@ class SettingsViewModel(
                         favoriteMode = extras.favMode,
                         accentColor = extras.accent,
                         twoPaneSplitRatio = splitRatio,
-                        isTwoPaneSplitRatioUserOverridden = isOverridden
+                        isTwoPaneSplitRatioUserOverridden = isOverridden,
+                        isLoaded = true
                     )
                 }
             }.collect()

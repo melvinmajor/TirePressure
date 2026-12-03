@@ -1,10 +1,12 @@
 package com.tirepressure.app.ui
 
+import android.content.res.Configuration
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.Posture
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
@@ -22,11 +24,15 @@ import com.tirepressure.app.domain.model.BikeProfile
 import com.tirepressure.app.domain.model.WheelSetup
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
+import com.tirepressure.app.ui.info.shouldShowKeyboardShortcutsAction
 import com.tirepressure.app.ui.navigation.computeAdaptivePaneDirective
 import com.tirepressure.app.ui.navigation.isBookPosture
+import com.tirepressure.app.ui.navigation.isStrictlyPortraitOrientation
 import com.tirepressure.app.ui.navigation.isTabletopPostureActive
 import com.tirepressure.app.ui.navigation.resolveEffectiveTwoPaneSplitRatio
 import com.tirepressure.app.ui.overview.OverviewViewModel
+import com.tirepressure.app.ui.overview.computeWorkshopPressureFontSizeSp
+import com.tirepressure.app.ui.overview.workshopAccentReadableContentColor
 import com.tirepressure.app.ui.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -593,6 +599,24 @@ class SettingsAndOverviewPreferencesTest {
             "Book posture separating hinge should populate excludedBounds",
             directive.excludedBounds.contains(hingeBounds)
         )
+
+        val overviewOnlyDirective = computeAdaptivePaneDirective(
+            bookPostureInfo,
+            isPortrait = false,
+            hasActiveDetailPane = false
+        )
+        assertEquals(1, overviewOnlyDirective.maxHorizontalPartitions)
+        assertTrue(
+            "Single-pane overview mode should not exclude hinge bounds",
+            overviewOnlyDirective.excludedBounds.isEmpty()
+        )
+
+        val portraitDirective = computeAdaptivePaneDirective(bookPostureInfo, isPortrait = true)
+        assertEquals(1, portraitDirective.maxHorizontalPartitions)
+        assertTrue(
+            "Portrait 1-partition mode should not exclude hinge bounds",
+            portraitDirective.excludedBounds.isEmpty()
+        )
     }
 
     @Test
@@ -691,6 +715,87 @@ class SettingsAndOverviewPreferencesTest {
         settingsViewModel.readAndValidateImportJson("{ not valid json")
         assertNull(settingsViewModel.uiState.value.pendingImportPayload)
         assertNotNull(settingsViewModel.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun `keyboard shortcuts button shown only for physical keyboard or desktop`() {
+        assertFalse(
+            shouldShowKeyboardShortcutsAction(
+                hasFeaturePc = false,
+                uiModeType = Configuration.UI_MODE_TYPE_NORMAL,
+                configKeyboard = Configuration.KEYBOARD_NOKEYS,
+                hardKeyboardHidden = Configuration.HARDKEYBOARDHIDDEN_YES,
+                hasConnectedPhysicalAlphabeticKeyboard = false
+            )
+        )
+        assertTrue(
+            shouldShowKeyboardShortcutsAction(
+                hasFeaturePc = false,
+                uiModeType = Configuration.UI_MODE_TYPE_NORMAL,
+                configKeyboard = Configuration.KEYBOARD_QWERTY,
+                hardKeyboardHidden = Configuration.HARDKEYBOARDHIDDEN_NO,
+                hasConnectedPhysicalAlphabeticKeyboard = false
+            )
+        )
+        assertTrue(
+            shouldShowKeyboardShortcutsAction(
+                hasFeaturePc = false,
+                uiModeType = Configuration.UI_MODE_TYPE_NORMAL,
+                configKeyboard = Configuration.KEYBOARD_NOKEYS,
+                hardKeyboardHidden = Configuration.HARDKEYBOARDHIDDEN_YES,
+                hasConnectedPhysicalAlphabeticKeyboard = true
+            )
+        )
+        assertTrue(
+            shouldShowKeyboardShortcutsAction(
+                hasFeaturePc = true,
+                uiModeType = Configuration.UI_MODE_TYPE_NORMAL,
+                configKeyboard = Configuration.KEYBOARD_NOKEYS,
+                hardKeyboardHidden = Configuration.HARDKEYBOARDHIDDEN_YES,
+                hasConnectedPhysicalAlphabeticKeyboard = false
+            )
+        )
+        assertTrue(
+            shouldShowKeyboardShortcutsAction(
+                hasFeaturePc = false,
+                uiModeType = Configuration.UI_MODE_TYPE_DESK,
+                configKeyboard = Configuration.KEYBOARD_NOKEYS,
+                hardKeyboardHidden = Configuration.HARDKEYBOARDHIDDEN_YES,
+                hasConnectedPhysicalAlphabeticKeyboard = false
+            )
+        )
+    }
+
+    @Test
+    fun `workshop accent readable content color always selects pure Black or White`() {
+        AppAccentColor.entries.forEach { accent ->
+            val darkPrimary = accent.getPrimary(isDark = true)
+            val lightPrimary = accent.getPrimary(isDark = false)
+            val darkFg = workshopAccentReadableContentColor(darkPrimary)
+            val lightFg = workshopAccentReadableContentColor(lightPrimary)
+            assertEquals("Dark $accent must use Black text", Color.Black, darkFg)
+            assertEquals("Light $accent must use White text", Color.White, lightFg)
+        }
+    }
+
+    @Test
+    fun `computeWorkshopPressureFontSizeSp scales up short values and fits long kPa digits`() {
+        val cardWidthDp = 320f
+        val cardHeightDp = 260f
+        val psiSize = computeWorkshopPressureFontSizeSp(cardWidthDp, cardHeightDp, "24.1")
+        val kpaDecimalSize = computeWorkshopPressureFontSizeSp(cardWidthDp, cardHeightDp, "450.5")
+        val kpaIntSize = computeWorkshopPressureFontSizeSp(cardWidthDp, cardHeightDp, "700")
+
+        assertTrue("PSI size ($psiSize) should be larger than 5-char kPa size ($kpaDecimalSize)", psiSize > kpaDecimalSize)
+        assertTrue("Long kPa text width should stay within card width", kpaDecimalSize * 3.22f <= cardWidthDp)
+        assertTrue("Integer kPa text width should stay within card width", kpaIntSize * 2.10f <= cardWidthDp)
+    }
+
+    @Test
+    fun `isStrictlyPortraitOrientation treats 1x1 square foldables as eligible for dual pane`() {
+        assertFalse(isStrictlyPortraitOrientation(screenWidthDp = 823, screenHeightDp = 823))
+        assertFalse(isStrictlyPortraitOrientation(screenWidthDp = 981, screenHeightDp = 736))
+        assertTrue(isStrictlyPortraitOrientation(screenWidthDp = 736, screenHeightDp = 981))
     }
 
     private class FakeBikeRepository : BikeRepository {

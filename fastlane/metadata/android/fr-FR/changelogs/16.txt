@@ -1,0 +1,4 @@
+- Mise à jour vers Android 17 (API 37) avec conformité adaptative Tier 1 pour tablettes et pliables
+- Nouveau Mode Atelier (automatique en posture Tabletop demi-pliée ou à la demande sur tablettes/pliables) et mode Livre
+- Surfaces Liquid Glass 2.0 (dialogues dépolis, menus LightMenu et contrôles flottants avec Lumen 1.3.0)
+- Survol souris, infobulles, raccourcis clavier (Ctrl+/), glisser-déposer bidirectionnel et multi-fenêtre

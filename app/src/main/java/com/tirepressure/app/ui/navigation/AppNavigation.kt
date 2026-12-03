@@ -121,7 +121,8 @@ import io.github.angelomarzocchi.lumen.rememberBounceHaptics
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun computeAdaptivePaneDirective(
     windowAdaptiveInfo: WindowAdaptiveInfo,
-    isPortrait: Boolean = false
+    isPortrait: Boolean = false,
+    hasActiveDetailPane: Boolean = true
 ): PaneScaffoldDirective {
     val isCompactHeight = !windowAdaptiveInfo.windowSizeClass.isHeightAtLeastBreakpoint(
         WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND
@@ -130,13 +131,14 @@ internal fun computeAdaptivePaneDirective(
     val hinges: List<HingeInfo> = windowAdaptiveInfo.windowPosture.hingeList
     val hasHorizontalSeparatingHinge = hinges.any { !it.isVertical && (it.isSeparating || it.isOccluding) }
 
-    return if (isPortrait || isCompactHeight || isTabletop || hasHorizontalSeparatingHinge) {
+    return if (!hasActiveDetailPane || isPortrait || isCompactHeight || isTabletop || hasHorizontalSeparatingHinge) {
         calculatePaneScaffoldDirective(
             windowAdaptiveInfo = windowAdaptiveInfo,
-            verticalHingePolicy = HingePolicy.AvoidSeparating
+            verticalHingePolicy = HingePolicy.NeverAvoid
         ).copy(
             maxHorizontalPartitions = 1,
-            maxVerticalPartitions = 1
+            maxVerticalPartitions = 1,
+            excludedBounds = emptyList()
         )
     } else {
         val baseDirective = calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(
@@ -162,6 +164,9 @@ internal fun isTabletopPostureActive(windowAdaptiveInfo: WindowAdaptiveInfo): Bo
         windowAdaptiveInfo.windowPosture.hingeList.any {
             !it.isVertical && !it.isFlat && (it.isSeparating || it.isOccluding)
         }
+
+internal fun isStrictlyPortraitOrientation(screenWidthDp: Int, screenHeightDp: Int): Boolean =
+    screenHeightDp > screenWidthDp
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
@@ -221,7 +226,10 @@ fun AppNavigation(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
-    val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+    val isPortrait = isStrictlyPortraitOrientation(
+        screenWidthDp = configuration.screenWidthDp,
+        screenHeightDp = configuration.screenHeightDp
+    )
     val directive = remember(windowAdaptiveInfo, isPortrait) {
         computeAdaptivePaneDirective(
             windowAdaptiveInfo = windowAdaptiveInfo,
@@ -359,31 +367,53 @@ fun AppNavigation(
 
         val isTabletopActive = isTabletopPostureActive(windowAdaptiveInfo)
         var tabletopDismissedForCurrentFold by rememberSaveable { mutableStateOf(false) }
+        var isWorkshopOpenedManually by rememberSaveable { mutableStateOf(false) }
+        var workshopInitialBikeId by rememberSaveable { mutableStateOf<String?>(null) }
+        var workshopInitialSetupId by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(isTabletopActive) {
             if (!isTabletopActive) {
                 tabletopDismissedForCurrentFold = false
             }
         }
+        fun openWorkshopMode(bikeId: String? = null, setupId: String? = null) {
+            workshopInitialBikeId = bikeId
+            workshopInitialSetupId = setupId
+            tabletopDismissedForCurrentFold = false
+            isWorkshopOpenedManually = true
+        }
+        fun exitWorkshopMode() {
+            isWorkshopOpenedManually = false
+            if (isTabletopActive) {
+                tabletopDismissedForCurrentFold = true
+            }
+        }
         val horizontalHinge = remember(windowAdaptiveInfo) {
             windowAdaptiveInfo.windowPosture.hingeList.firstOrNull { !it.isVertical }
         }
-        val showTabletopWorkshop = isTabletopActive &&
-            !tabletopDismissedForCurrentFold &&
+        val showTabletopWorkshop = ((isTabletopActive && !tabletopDismissedForCurrentFold) || isWorkshopOpenedManually) &&
             currentDetailScreen == null &&
             overviewState.bikesWithPressures.isNotEmpty()
 
         var showKeyboardShortcutsDialog by rememberSaveable { mutableStateOf(false) }
 
-        BackHandler(enabled = currentDetailScreen != null || showKeyboardShortcutsDialog) {
-            if (showKeyboardShortcutsDialog) {
-                showKeyboardShortcutsDialog = false
-            } else {
-                popDetail()
+        BackHandler(enabled = showTabletopWorkshop || currentDetailScreen != null || showKeyboardShortcutsDialog) {
+            when {
+                showKeyboardShortcutsDialog -> showKeyboardShortcutsDialog = false
+                showTabletopWorkshop -> exitWorkshopMode()
+                else -> popDetail()
             }
         }
 
         val paneExpansionState = rememberPaneExpansionState()
         paneExpansionState.setFirstPaneProportion(animatedListProportion)
+
+        val scaffoldDirective = remember(windowAdaptiveInfo, isPortrait, currentDetailScreen != null) {
+            computeAdaptivePaneDirective(
+                windowAdaptiveInfo = windowAdaptiveInfo,
+                isPortrait = isPortrait,
+                hasActiveDetailPane = currentDetailScreen != null
+            )
+        }
 
         val scaffoldValue = remember(isScaffoldDualPane, currentDetailScreen != null) {
             when {
@@ -546,6 +576,10 @@ fun AppNavigation(
                                         popDetail()
                                         true
                                     }
+                                    showTabletopWorkshop -> {
+                                        exitWorkshopMode()
+                                        true
+                                    }
                                     else -> false
                                 }
                             }
@@ -603,6 +637,8 @@ fun AppNavigation(
                 TabletopWorkshopScreen(
                     state = overviewState,
                     horizontalHinge = horizontalHinge,
+                    initialBikeId = workshopInitialBikeId,
+                    initialSetupId = workshopInitialSetupId,
                     onPressureUnitSelected = { overviewViewModel.setPressureUnit(it) },
                     onCopyPressures = { bikeOverview, setupResult ->
                         copySetupPressuresToClipboard(
@@ -616,11 +652,13 @@ fun AppNavigation(
                         )
                     },
                     onEditSetup = { bikeId, setupId ->
+                        isWorkshopOpenedManually = false
+                        if (isTabletopActive) {
+                            tabletopDismissedForCurrentFold = true
+                        }
                         navigateToDetail(Screen.BikeEdit(bikeId, setupId))
                     },
-                    onExitWorkshopMode = {
-                        tabletopDismissedForCurrentFold = true
-                    },
+                    onExitWorkshopMode = { exitWorkshopMode() },
                     modifier = Modifier
                         .fillMaxSize()
                         .glassBackdrop(rootGlassBackdrop)
@@ -628,7 +666,7 @@ fun AppNavigation(
                 )
             } else {
             ListDetailPaneScaffold(
-                directive = directive,
+                directive = scaffoldDirective,
                 value = scaffoldValue,
                     listPane = {
                         AnimatedPane(
@@ -643,6 +681,10 @@ fun AppNavigation(
                             OverviewScreen(
                                 viewModel = overviewViewModel,
                                 isDualPane = isDualPaneActive,
+                                supportsWorkshopMode = supportsTwoPaneLayout,
+                                onOpenWorkshopMode = { bikeId, setupId ->
+                                    openWorkshopMode(bikeId, setupId)
+                                },
                                 onNavigateToAddBike = {
                                     navigateToDetail(Screen.BikeEdit("new"))
                                 },

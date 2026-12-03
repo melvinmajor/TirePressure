@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tirepressure.app.core.AppVersion
 import com.tirepressure.app.core.model.AppLanguage
@@ -41,8 +40,7 @@ import androidx.compose.runtime.setValue
 import com.tirepressure.app.ui.settings.SettingsViewModel
 import com.tirepressure.app.ui.theme.TirePressureTheme
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.Locale
 
@@ -140,13 +138,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val app = application as TirePressureApp
+        handleDebugIntentIfNeeded(intent, app)
+
         val initialLocale = LocaleHelper.getSavedLocale(this)
         LocaleHelper.applyLocale(this, initialLocale)
         systemConfigState = Configuration(resources.configuration)
         initialDetailScreenState = parseInitialDetailScreen(intent)
-
-        val app = application as TirePressureApp
-        handleDebugIntentIfNeeded(intent, app)
 
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(
@@ -237,17 +235,17 @@ class MainActivity : ComponentActivity() {
                 LocalConfiguration provides configuration,
                 LocalContext provides localizedContext
             ) {
-                TirePressureTheme(
-                    appTheme = settingsState.theme,
-                    accentColor = settingsState.accentColor,
-                    isSystemDark = isSystemDark
-                ) {
-                    val completed = isOnboardingCompleted
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
+                val completed = isOnboardingCompleted
+                if (completed != null && settingsState.isLoaded) {
+                    TirePressureTheme(
+                        appTheme = settingsState.theme,
+                        accentColor = settingsState.accentColor,
+                        isSystemDark = isSystemDark
                     ) {
-                        if (completed != null) {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = MaterialTheme.colorScheme.background
+                        ) {
                             Box(
                                 modifier = Modifier.fillMaxSize()
                             ) {
@@ -263,6 +261,15 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                if (isSystemDark) androidx.compose.ui.graphics.Color.Black
+                                else androidx.compose.ui.graphics.Color(0xFFF4F5F8)
+                            )
+                    )
                 }
             }
         }
@@ -292,7 +299,7 @@ class MainActivity : ComponentActivity() {
             debugPressureUnit.isNullOrBlank()
         ) return
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        runBlocking(Dispatchers.IO) {
             if (!seedPath.isNullOrBlank()) {
                 val jsonFile = File(seedPath)
                 if (jsonFile.exists()) {
@@ -300,6 +307,9 @@ class MainActivity : ComponentActivity() {
                     if (result is BackupResult.Success) {
                         app.backupManager.restorePayload(result.data, merge = false)
                         app.preferencesRepository.setOnboardingCompleted(true)
+                        result.data.preferences?.language?.let { lang ->
+                            LocaleHelper.saveLanguage(this@MainActivity, lang)
+                        }
                     }
                 }
             }
@@ -320,11 +330,9 @@ class MainActivity : ComponentActivity() {
                 runCatching { com.tirepressure.app.core.model.PressureUnit.valueOf(debugPressureUnit.uppercase()) }
                     .getOrNull()?.let { app.preferencesRepository.setPressureUnit(it) }
             }
-            withContext(Dispatchers.Main) {
-                val locale = LocaleHelper.getSavedLocale(this@MainActivity)
-                LocaleHelper.applyLocale(this@MainActivity, locale)
-                systemConfigState = Configuration(resources.configuration)
-            }
         }
+        val locale = LocaleHelper.getSavedLocale(this)
+        LocaleHelper.applyLocale(this, locale)
+        systemConfigState = Configuration(resources.configuration)
     }
 }

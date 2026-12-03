@@ -14,14 +14,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VerticalSplit
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,34 +49,29 @@ private data class WhatsNewHighlight(
 
 private val LATEST_HIGHLIGHTS = listOf(
     WhatsNewHighlight(
-        icon = Icons.Default.VerticalSplit,
-        titleRes = R.string.whats_new_item_adaptive_title,
-        descRes = R.string.whats_new_item_adaptive_desc
+        icon = Icons.Default.AutoAwesome,
+        titleRes = R.string.whats_new_140_glass_title,
+        descRes = R.string.whats_new_140_glass_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.WbSunny,
-        titleRes = R.string.whats_new_item_surfaces_title,
-        descRes = R.string.whats_new_item_surfaces_desc
+        icon = Icons.Default.Build,
+        titleRes = R.string.whats_new_140_postures_title,
+        descRes = R.string.whats_new_140_postures_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.Star,
-        titleRes = R.string.whats_new_item_default_setup_title,
-        descRes = R.string.whats_new_item_default_setup_desc
+        icon = Icons.Default.Keyboard,
+        titleRes = R.string.whats_new_140_desktop_title,
+        descRes = R.string.whats_new_140_desktop_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.Bookmarks,
-        titleRes = R.string.whats_new_item_favorites_title,
-        descRes = R.string.whats_new_item_favorites_desc
+        icon = Icons.AutoMirrored.Filled.OpenInNew,
+        titleRes = R.string.whats_new_140_drag_window_title,
+        descRes = R.string.whats_new_140_drag_window_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.TouchApp,
-        titleRes = R.string.whats_new_item_lightmenu_title,
-        descRes = R.string.whats_new_item_lightmenu_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.Tune,
-        titleRes = R.string.whats_new_item_setup_edit_title,
-        descRes = R.string.whats_new_item_setup_edit_desc
+        icon = Icons.Default.Verified,
+        titleRes = R.string.whats_new_140_api37_title,
+        descRes = R.string.whats_new_140_api37_desc
     )
 )
 

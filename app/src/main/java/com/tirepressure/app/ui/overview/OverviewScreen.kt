@@ -77,7 +77,6 @@ import com.tirepressure.app.R
 import com.tirepressure.app.core.AppVersion
 import com.tirepressure.app.launchInAdjacentWindow
 import com.tirepressure.app.ui.components.AppTooltipBox
-import com.tirepressure.app.ui.components.secondaryClickLightMenu
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.core.model.MassUnit
@@ -180,6 +179,8 @@ internal fun copySetupPressuresToClipboard(
 fun OverviewScreen(
     viewModel: OverviewViewModel,
     isDualPane: Boolean = false,
+    supportsWorkshopMode: Boolean = false,
+    onOpenWorkshopMode: (String?, String?) -> Unit = { _, _ -> },
     onNavigateToAddBike: () -> Unit,
     onNavigateToEditBike: (String, String?) -> Unit,
     onNavigateToSettings: () -> Unit,
@@ -189,6 +190,7 @@ fun OverviewScreen(
     val context = LocalContext.current
     var userSelectedSimplified by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val isSimplifiedView = userSelectedSimplified ?: state.defaultOverviewCompact
+    val showWorkshopTab = supportsWorkshopMode && state.bikesWithPressures.isNotEmpty()
 
     val parentGlassBackdrop = LocalGlassBackdrop.current
     val isPopupActive = state.bikeToDelete != null ||
@@ -233,17 +235,11 @@ fun OverviewScreen(
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
                                         .pointerHoverIcon(PointerIcon.Hand)
                                         .clickable { onNavigateToAppInfo() }
+                                        .padding(horizontal = 4.dp, vertical = 2.dp)
                                 ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.app_logo),
-                                        contentDescription = stringResource(id = R.string.app_info_title),
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
                                     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                                     val tireColor = if (isDark) Color.White else MaterialTheme.colorScheme.onBackground
                                     Text(
@@ -264,9 +260,12 @@ fun OverviewScreen(
                         },
                         actions = {
                             // Reserve horizontal space for the floating top-right action buttons
-                            Spacer(modifier = Modifier.width(150.dp))
+                            Spacer(modifier = Modifier.width(if (showWorkshopTab) 190.dp else 150.dp))
                         },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            scrolledContainerColor = MaterialTheme.colorScheme.background
+                        )
                     )
                 }
             ) { paddingValues ->
@@ -328,6 +327,11 @@ fun OverviewScreen(
                     } else {
                         null
                     }
+                    val openInWorkshopHandler: ((String?) -> Unit)? = if (supportsWorkshopMode) {
+                        { setupId -> onOpenWorkshopMode(bikeOverview.bike.id, setupId) }
+                    } else {
+                        null
+                    }
                     if (simplified) {
                         BikeOverviewCardSimplified(
                             bikeOverview = bikeOverview,
@@ -348,6 +352,7 @@ fun OverviewScreen(
                             onDuplicateSetup = { setup -> viewModel.duplicateSetup(bikeOverview.bike, setup, copySuffix) },
                             onDeleteSetup = { setup -> viewModel.requestDeleteSetup(bikeOverview.bike, setup) },
                             onCopyPressures = { setupResult -> copyPressuresAction(bikeOverview, setupResult) },
+                            onOpenInWorkshopMode = openInWorkshopHandler,
                             onOpenInNewWindow = openInNewWindowHandler,
                             onCardTiltActiveChanged = { isCardTiltActive = it }
                         )
@@ -371,6 +376,7 @@ fun OverviewScreen(
                             onDuplicateSetup = { setup -> viewModel.duplicateSetup(bikeOverview.bike, setup, copySuffix) },
                             onDeleteSetup = { setup -> viewModel.requestDeleteSetup(bikeOverview.bike, setup) },
                             onCopyPressures = { setupResult -> copyPressuresAction(bikeOverview, setupResult) },
+                            onOpenInWorkshopMode = openInWorkshopHandler,
                             onOpenInNewWindow = openInNewWindowHandler,
                             onCardTiltActiveChanged = { isCardTiltActive = it }
                         )
@@ -609,46 +615,76 @@ fun OverviewScreen(
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(top = 10.dp, end = 12.dp)
-                .blur(blurRadius),
+                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // 1. Detailed / Compact view mode selector (Compose Lumen LightTabIcons island)
+            // 1. Detailed / Compact / Workshop view mode selector (Compose Lumen LightTabIcons island)
             val detailedTitle = stringResource(id = R.string.overview_mode_detailed)
             val detailedDesc = stringResource(id = R.string.overview_view_detailed)
             val compactTitle = stringResource(id = R.string.overview_mode_compact)
             val compactDesc = stringResource(id = R.string.overview_view_simplified)
-            val viewModeTabs = remember(detailedTitle, detailedDesc, compactTitle, compactDesc) {
-                listOf(
-                    LightTab(
-                        id = false,
-                        title = detailedTitle,
-                        description = detailedDesc,
-                        icon = { _, tint -> Icon(Icons.Default.TableRows, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp)) }
-                    ),
-                    LightTab(
-                        id = true,
-                        title = compactTitle,
-                        description = compactDesc,
-                        icon = { _, tint -> Icon(Icons.Default.ViewAgenda, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp)) }
+            val workshopTitle = stringResource(id = R.string.workshop_mode_title)
+            val viewModeTabs = remember(detailedTitle, detailedDesc, compactTitle, compactDesc, workshopTitle, showWorkshopTab) {
+                buildList {
+                    add(
+                        LightTab(
+                            id = "detailed",
+                            title = detailedTitle,
+                            description = detailedDesc,
+                            icon = { _, tint -> Icon(Icons.Default.TableRows, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp)) }
+                        )
                     )
-                )
+                    add(
+                        LightTab(
+                            id = "compact",
+                            title = compactTitle,
+                            description = compactDesc,
+                            icon = { _, tint -> Icon(Icons.Default.ViewAgenda, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp)) }
+                        )
+                    )
+                    if (showWorkshopTab) {
+                        add(
+                            LightTab(
+                                id = "workshop",
+                                title = workshopTitle,
+                                description = workshopTitle,
+                                icon = { _, tint -> Icon(Icons.Default.Build, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp)) }
+                            )
+                        )
+                    }
+                }
             }
             val topBarGlassMaterial = appGlassMaterial(isDark = isTopBarDark, finish = 0.35f)
+            val viewModeLamp = rememberGlassLamp()
             val settingsLamp = rememberGlassLamp()
 
             GlassSurface(
                 backdrop = localGlassBackdrop,
                 material = topBarGlassMaterial,
-                cornerRadius = 20.dp,
-                dark = isTopBarDark
+                cornerRadius = 22.dp,
+                lamp = viewModeLamp,
+                dark = isTopBarDark,
+                modifier = Modifier
+                    .height(44.dp)
+                    .glassLampFollowsFinger(viewModeLamp)
+                    .clip(RoundedCornerShape(22.dp))
             ) {
-                Box(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     LightTabIcons(
                         tabs = viewModeTabs,
-                        selectedId = isSimplifiedView,
+                        selectedId = if (isSimplifiedView) "compact" else "detailed",
                         onSelect = { id ->
-                            userSelectedSimplified = id as? Boolean ?: false
+                            when (id) {
+                                "detailed" -> userSelectedSimplified = false
+                                "compact" -> userSelectedSimplified = true
+                                "workshop" -> onOpenWorkshopMode(null, null)
+                            }
                         },
                         cell = 36.dp,
                         colors = appLumenColors(),
@@ -807,6 +843,7 @@ private fun rememberBikeLightMenuEntries(
     onToggleFavorite: () -> Unit,
     onDuplicateBike: () -> Unit,
     onDeleteBike: () -> Unit,
+    onOpenInWorkshopMode: (() -> Unit)? = null,
     onOpenInNewWindow: (() -> Unit)? = null
 ): List<LightMenuEntry> {
     val categoryLabel = stringResource(id = bike.category.labelRes)
@@ -819,6 +856,7 @@ private fun rememberBikeLightMenuEntries(
         stringResource(R.string.overview_set_as_favorite)
     }
     val dupLabel = stringResource(id = R.string.overview_duplicate_bike)
+    val workshopLabel = stringResource(id = R.string.action_open_workshop_mode)
     val openWindowLabel = stringResource(id = R.string.action_open_new_window)
     val deleteLabel = stringResource(R.string.delete_bike_button)
 
@@ -827,10 +865,11 @@ private fun rememberBikeLightMenuEntries(
     val addIcon = rememberVectorPainter(Icons.Default.Add)
     val favIcon = rememberVectorPainter(if (bike.isDefault) Icons.Default.StarOutline else Icons.Default.Star)
     val copyIcon = rememberVectorPainter(Icons.Default.ContentCopy)
+    val workshopIcon = rememberVectorPainter(Icons.Default.Build)
     val openWindowIcon = rememberVectorPainter(Icons.AutoMirrored.Filled.OpenInNew)
     val deleteIcon = rememberVectorPainter(Icons.Default.Delete)
 
-    return remember(bike, categoryLabel, favLabel, openWindowLabel, onEditBikeInfo, onEditBike, onAddSetup, onToggleFavorite, onDuplicateBike, onDeleteBike, onOpenInNewWindow) {
+    return remember(bike, categoryLabel, favLabel, workshopLabel, openWindowLabel, onEditBikeInfo, onEditBike, onAddSetup, onToggleFavorite, onDuplicateBike, onDeleteBike, onOpenInWorkshopMode, onOpenInNewWindow) {
         buildList {
             add(LightMenuHeader(title = bike.name, subtitle = categoryLabel))
             add(LightMenuItem(label = editInfoLabel, icon = editIcon, onClick = onEditBikeInfo))
@@ -838,6 +877,9 @@ private fun rememberBikeLightMenuEntries(
             add(LightMenuItem(label = addSetupLabel, icon = addIcon, onClick = onAddSetup))
             add(LightMenuItem(label = favLabel, icon = favIcon, checked = bike.isDefault, onClick = onToggleFavorite))
             add(LightMenuItem(label = dupLabel, icon = copyIcon, onClick = onDuplicateBike))
+            if (onOpenInWorkshopMode != null) {
+                add(LightMenuItem(label = workshopLabel, icon = workshopIcon, onClick = onOpenInWorkshopMode))
+            }
             if (onOpenInNewWindow != null) {
                 add(LightMenuItem(label = openWindowLabel, icon = openWindowIcon, onClick = onOpenInNewWindow))
             }
@@ -858,6 +900,7 @@ private fun rememberSetupLightMenuEntries(
     onSetDefaultSetup: () -> Unit,
     onDuplicateSetup: () -> Unit,
     onDeleteSetup: () -> Unit,
+    onOpenInWorkshopMode: (() -> Unit)? = null,
     onOpenInNewWindow: (() -> Unit)? = null
 ): List<LightMenuEntry> {
     val styleLabel = stringResource(id = setup.getEffectiveRideStyle(bikeCategory).labelRes)
@@ -865,22 +908,27 @@ private fun rememberSetupLightMenuEntries(
     val copyLabel = stringResource(id = R.string.action_copy_pressures)
     val setDefaultLabel = stringResource(id = R.string.overview_set_default_setup)
     val dupLabel = stringResource(id = R.string.overview_duplicate_setup)
+    val workshopLabel = stringResource(id = R.string.action_open_workshop_mode)
     val openWindowLabel = stringResource(id = R.string.action_open_new_window)
     val deleteLabel = stringResource(id = R.string.delete_setup_button)
 
     val editIcon = rememberVectorPainter(Icons.Default.Edit)
     val copyIcon = rememberVectorPainter(Icons.Default.ContentCopy)
     val starIcon = rememberVectorPainter(if (isDefaultSetup) Icons.Default.Star else Icons.Default.StarOutline)
+    val workshopIcon = rememberVectorPainter(Icons.Default.Build)
     val openWindowIcon = rememberVectorPainter(Icons.AutoMirrored.Filled.OpenInNew)
     val deleteIcon = rememberVectorPainter(Icons.Default.Delete)
 
-    return remember(setup, styleLabel, setupCount, isDefaultSetup, openWindowLabel, onEditSetup, onCopyPressures, onSetDefaultSetup, onDuplicateSetup, onDeleteSetup, onOpenInNewWindow) {
+    return remember(setup, styleLabel, setupCount, isDefaultSetup, workshopLabel, openWindowLabel, onEditSetup, onCopyPressures, onSetDefaultSetup, onDuplicateSetup, onDeleteSetup, onOpenInWorkshopMode, onOpenInNewWindow) {
         buildList {
             add(LightMenuHeader(title = setup.name, subtitle = styleLabel))
             add(LightMenuItem(label = editLabel, icon = editIcon, onClick = onEditSetup))
             add(LightMenuItem(label = copyLabel, icon = copyIcon, onClick = onCopyPressures))
             add(LightMenuItem(label = setDefaultLabel, icon = starIcon, checked = isDefaultSetup, onClick = onSetDefaultSetup))
             add(LightMenuItem(label = dupLabel, icon = copyIcon, onClick = onDuplicateSetup))
+            if (onOpenInWorkshopMode != null) {
+                add(LightMenuItem(label = workshopLabel, icon = workshopIcon, onClick = onOpenInWorkshopMode))
+            }
             if (onOpenInNewWindow != null) {
                 add(LightMenuItem(label = openWindowLabel, icon = openWindowIcon, onClick = onOpenInNewWindow))
             }
@@ -910,6 +958,7 @@ private fun BikeOverviewCard(
     onDuplicateSetup: (WheelSetup) -> Unit,
     onDeleteSetup: (WheelSetup) -> Unit,
     onCopyPressures: (SetupMultiSurfaceResult) -> Unit,
+    onOpenInWorkshopMode: ((String?) -> Unit)? = null,
     onOpenInNewWindow: ((String?) -> Unit)? = null,
     onCardTiltActiveChanged: (Boolean) -> Unit = {}
 ) {
@@ -925,6 +974,7 @@ private fun BikeOverviewCard(
         onToggleFavorite = onToggleFavorite,
         onDuplicateBike = onDuplicateBike,
         onDeleteBike = onDeleteBike,
+        onOpenInWorkshopMode = onOpenInWorkshopMode?.let { open -> { open(null) } },
         onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(null) } }
     )
 
@@ -945,7 +995,6 @@ private fun BikeOverviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
-            .secondaryClickLightMenu(bikeMenuEntries)
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(18.dp),
         colors = cardColors,
@@ -1158,6 +1207,7 @@ private fun BikeOverviewCard(
                             onSetDefaultSetup = { onSetDefaultSetup(setup) },
                             onDuplicateSetup = { onDuplicateSetup(setup) },
                             onDeleteSetup = { onDeleteSetup(setup) },
+                            onOpenInWorkshopMode = onOpenInWorkshopMode?.let { open -> { open(setupResult.setup.id) } },
                             onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(setupResult.setup.id) } }
                         )
                         val hoverInteraction = remember { MutableInteractionSource() }
@@ -1194,7 +1244,6 @@ private fun BikeOverviewCard(
                                 )
                                 .hoverable(hoverInteraction)
                                 .pointerHoverIcon(PointerIcon.Hand)
-                                .secondaryClickLightMenu(setupMenuEntries)
                                 .combinedClickable(
                                     onClick = { isSetupExpanded = !isSetupExpanded },
                                     onLongClick = {
@@ -1262,8 +1311,6 @@ private fun BikeOverviewCard(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable { isSetupExpanded = true }
                                         .padding(vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1555,6 +1602,7 @@ private fun BikeOverviewCardSimplified(
     onDuplicateSetup: (WheelSetup) -> Unit,
     onDeleteSetup: (WheelSetup) -> Unit,
     onCopyPressures: (SetupMultiSurfaceResult) -> Unit,
+    onOpenInWorkshopMode: ((String?) -> Unit)? = null,
     onOpenInNewWindow: ((String?) -> Unit)? = null,
     onCardTiltActiveChanged: (Boolean) -> Unit = {}
 ) {
@@ -1569,6 +1617,7 @@ private fun BikeOverviewCardSimplified(
         onToggleFavorite = onToggleFavorite,
         onDuplicateBike = onDuplicateBike,
         onDeleteBike = onDeleteBike,
+        onOpenInWorkshopMode = onOpenInWorkshopMode?.let { open -> { open(null) } },
         onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(null) } }
     )
 
@@ -1589,7 +1638,6 @@ private fun BikeOverviewCardSimplified(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
-            .secondaryClickLightMenu(bikeMenuEntries)
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(14.dp),
         colors = cardColors,
@@ -1697,6 +1745,7 @@ private fun BikeOverviewCardSimplified(
                         onSetDefaultSetup = { onSetDefaultSetup(setup) },
                         onDuplicateSetup = { onDuplicateSetup(setup) },
                         onDeleteSetup = { onDeleteSetup(setup) },
+                        onOpenInWorkshopMode = onOpenInWorkshopMode?.let { open -> { open(setupResult.setup.id) } },
                         onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(setupResult.setup.id) } }
                     )
                     val hoverInteraction = remember { MutableInteractionSource() }
@@ -1717,7 +1766,6 @@ private fun BikeOverviewCardSimplified(
                             .clip(RoundedCornerShape(10.dp))
                             .hoverable(hoverInteraction)
                             .pointerHoverIcon(PointerIcon.Hand)
-                            .secondaryClickLightMenu(setupMenuEntries)
                             .combinedClickable(
                                 onClick = { isSetupExpanded = !isSetupExpanded },
                                 onLongClick = {
@@ -1861,8 +1909,6 @@ private fun BikeOverviewCardSimplified(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable { isSetupExpanded = true }
                                         .padding(top = 1.dp, bottom = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.SpaceBetween

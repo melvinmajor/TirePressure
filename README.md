@@ -7,9 +7,10 @@
 </p>
 
 <p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.mcc.tirepressure"><img src="https://img.shields.io/badge/Google%20Play-Download-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="Get it on Google Play" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D4FF00?style=for-the-badge&labelColor=0E1217" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android" />
-  <img src="https://img.shields.io/badge/Kotlin-2.1.0-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20%26%20Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Compose" />
   <img src="https://img.shields.io/badge/Widgets-YES-22C55E?style=for-the-badge" alt="Widgets" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20(Zero%20Network)-22C55E?style=for-the-badge" alt="Offline" />
@@ -86,9 +87,14 @@ Modern cyclists swap wheels, ride mixed wheel sizes, or ride different disciplin
 - The `android.permission.INTERNET` permission is **not even declared** in the Android Manifest.
 - Zero analytics, zero ad SDKs, zero telemetry, no user account required.
 
-#### 7. Frictionless JSON Backup & Restore
-- Back up your entire bike collection into a clean, human-readable JSON file using Android's native Storage Access Framework (SAF).
-- Restore or transfer data across devices with options to either merge or cleanly replace your database.
+#### 7. Frictionless JSON Backup, Drag & Drop & Multi-Window
+- Back up your entire bike collection into a clean, human-readable JSON file using Android's native Storage Access Framework (SAF), or **drag and drop a `.json` backup file** directly onto the app window to restore cleanly.
+- Drag any tire pressure badge out into notes or messaging apps on tablets and desktops, or open bikes in an **adjacent second window** (`Open in new window`).
+
+#### 8. Tier 1 Adaptive Excellence: Foldables, Tablets & Desktops
+- **Hinge-Aware Layouts:** Automatically adapts between 1-pane full-width Overview (portrait foldables/tablets or idle state), `50% - 50%` dual-pane on unfolded foldables / Book posture (`HingePolicy.AvoidSeparating`), and `40% - 60%` dual-pane on tablets/desktops (with ongoing form edits and navigation preserved across posture/orientation changes).
+- **"Workshop Mode" (Tabletop & On-Demand):** Fold your foldable halfway horizontally to automatically launch a hands-free pump-stand readout on the upper screen and thumb-friendly dropdown controls on the lower deck, or open Workshop Mode on demand on tablets, foldables, and desktops via the Overview mode switcher or any bike/setup menu.
+- **Desktop Input & Keyboard Shortcuts:** Hover states with pointer icons and Material 3 tooltips, `Esc` dismissal, and productivity shortcuts (`Ctrl+N`, `Ctrl+,`, `Ctrl+S`, `Ctrl+1/2/3`, `Ctrl+F`, `Ctrl+/` or `F1`).
 
 ## 🎨 Design & Aesthetic
 
@@ -99,7 +105,7 @@ Inspired by modern smartphone UI innovations:
 - **Dual Typeface Typography System (Hubot Sans & Inter)**:
   - **Hubot Sans** (by GitHub, SIL OFL-1.1): Expressive, industrial geometric grotesque used for brand identity, screen headers, section titles, and high-visibility numeric pressure readings.
   - **Inter** (by Rasmus Andersson, SIL OFL-1.1): Ultra-legible, tall x-height grotesque designed for crisp readability across form fields, labels, explanatory documentation, and dense data layouts.
-- **Tactile 3D Surfaces, Interactive Light Menus & Frosted Glass:** Powered by **Compose Lumen** (`GlossCard`, `LightTabs`, `LightActions`, and `LightMenu` with single-gesture press, hold, slide, and release `LightMenuHandOff`), **Compose Glass** frosted AGSL shaders (`GlassAlertDialog` with background blur), and **Compose Flight** shared-element transitions.
+- **Tactile 3D Surfaces, Interactive Light Menus & Liquid Glass 2.0:** Powered by **Compose Lumen 1.3.0** (`GlossCard`, `LightTabs`, `LightActions`, and `LightMenu` with single-gesture press, hold, slide, and release `LightMenuHandOff`), **Compose Glass 2.0.0** refractive/matte AGSL shaders (`GlassSurface`, `GlassIsland`, and `GlassAlertDialog` with background blur), and **Compose Flight** transitions.
 - **Frosted Glass Cards & Pill Gauges**: High-contrast, beautifully rounded cards and pill buttons that feel right at home on modern Android launchers.
 - **Clean Material 3 Typography**: Legible typography with spacious touch targets designed for gloved fingers and quick glanceability.
 - **Adaptive System Themes**: Seamless automatic switching between Dark and Light themes following your device preferences.
@@ -132,12 +138,12 @@ TirePressure is engineered with cutting-edge Android development best practices:
 
 | Category | Technology | Badges |
 | :--- | :--- | :--- |
-| **Language** | Kotlin 2.1.0 + KSP 2.1.0-1.0.29 | [![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/) |
+| **Language** | Kotlin 2.4.21 + KSP 2.3.14 | [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/) |
 | **UI Toolkit** | Jetpack Compose (BOM 2026.09.00) & Activity Compose 1.13.0 | [![Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202026.09.00-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose) |
 | **Lifecycle & Core** | Lifecycle Runtime Compose 2.11.0 & Core KTX 1.19.1 | [![Lifecycle](https://img.shields.io/badge/Lifecycle-2.11.0-4285F4?style=flat-square)](https://developer.android.com/topic/libraries/architecture/lifecycle) |
 | **Design System** | Material Design 3 | [![Material 3](https://img.shields.io/badge/Material%20Design-3-757575?style=flat-square&logo=materialdesign&logoColor=white)](https://m3.material.io/) |
-| **Tactile Components** | Compose Lumen (1.2.1) | [![Lumen](https://img.shields.io/badge/Lumen-1.2.1-E040FB?style=flat-square)](https://github.com/angelomarzocchi/compose-lumen) |
-| **AGSL Shaders** | Compose Glass (1.1.1) | [![Glass](https://img.shields.io/badge/Glass-1.1.1-00E5FF?style=flat-square)](https://github.com/angelomarzocchi/compose-glass) |
+| **Tactile Components** | Compose Lumen (1.3.0) | [![Lumen](https://img.shields.io/badge/Lumen-1.3.0-E040FB?style=flat-square)](https://github.com/angelomarzocchi/compose-lumen) |
+| **AGSL Shaders** | Compose Glass (2.0.0) | [![Glass](https://img.shields.io/badge/Glass-2.0.0-00E5FF?style=flat-square)](https://github.com/angelomarzocchi/compose-glass) |
 | **Hero Flights** | Compose Flight (1.1.1) | [![Flight](https://img.shields.io/badge/Flight-1.1.1-FF4081?style=flat-square)](https://github.com/angelomarzocchi/compose-flight) |
 | **Home Widgets** | Android AppWidgets & RemoteViews | [![Widgets](https://img.shields.io/badge/AppWidgets-RemoteViews%20%2B%20Service-00E5FF?style=flat-square)](https://developer.android.com/guide/topics/appwidgets) |
 | **Architecture** | MVVM + Clean Architecture | [![MVVM](https://img.shields.io/badge/Architecture-MVVM%20%2B%20Clean-009688?style=flat-square)](https://developer.android.com/topic/architecture) |
@@ -148,8 +154,8 @@ TirePressure is engineered with cutting-edge Android development best practices:
 | **Navigation** | Jetpack Navigation 3 (1.2.0) | [![Navigation 3](https://img.shields.io/badge/Navigation%203-1.2.0-FF9800?style=flat-square)](https://developer.android.com/guide/navigation/navigation-3) |
 | **Adaptive & Foldables** | Material 3 Adaptive 1.3.0 (Layout & Window Metrics) | [![Adaptive](https://img.shields.io/badge/M3%20Adaptive-1.3.0-4285F4?style=flat-square)](https://developer.android.com/jetpack/androidx/releases/compose-material3-adaptive) |
 | **Testing** | JUnit 4, Coroutines Test, Compose UI Test | [![Tests](https://img.shields.io/badge/Unit%20Tests-100%25%20Passing-brightgreen?style=flat-square&logo=junit5&logoColor=white)](https://junit.org/) |
-| **Build System** | Gradle 8.10.2 + AGP 8.7.2 | [![Gradle](https://img.shields.io/badge/Gradle-8.10.2-02303A?style=flat-square&logo=gradle&logoColor=white)](https://gradle.org/) |
-| **Target Platform** | Android 16 (API 36) / Min: API 26 | [![Target SDK](https://img.shields.io/badge/Target%20SDK-API%2036%20(Android%2016)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/about/versions/16) |
+| **Build System** | Gradle 9.8.2 + AGP 9.5.1 | [![Gradle](https://img.shields.io/badge/Gradle-9.8.2-02303A?style=flat-square&logo=gradle&logoColor=white)](https://gradle.org/) |
+| **Target Platform** | Android 17 (API 37) / Min: API 26 | [![Target SDK](https://img.shields.io/badge/Target%20SDK-API%2037%20(Android%2017)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/about/versions/17) |
 
 ### Project Directory Layout
 
@@ -176,10 +182,10 @@ app/src/main/java/com/tirepressure/app/
 │   └── WidgetUpdateHelper.kt          # Automatic broadcast & dataset refresh helper
 └── ui/
     ├── theme/          # Material 3 palette (Electric Lime, Titanium, Dark/Light modes)
-    ├── components/     # Reusable components (SectionCard, LightMenuPopup, WhatsNewComponents, PillSelector...)
+    ├── components/     # Reusable components (SectionCard, LightMenu, KeyboardShortcutsDialog, WhatsNewComponents...)
     ├── navigation/     # AppNavigation, Navigation 3 & Material 3 Adaptive ListDetailPaneScaffold
     ├── onboarding/     # First-run weight prompt & swipeable tutorial (HorizontalPager)
-    ├── overview/       # Main dashboard: bikes with multi-setup & multi-surface pressures
+    ├── overview/       # Main dashboard & TabletopWorkshopScreen (giant pump-stand gauges)
     ├── bikes/          # Bike & wheelset setup editor (calculator-style inputs with inch tags)
     ├── info/           # AppInfoScreen (version, credits, GitHub repository & privacy overview)
     └── settings/       # Settings (rider weight, language, units, themes, widgets, JSON backup/restore)
@@ -189,7 +195,7 @@ app/src/main/java/com/tirepressure/app/
 
 ### Prerequisites
 - **JDK 21** (Eclipse Adoptium Temurin 21 or OpenJDK 21 LTS)
-- **Android SDK Platform 36** with **Build-Tools 36.0.0**
+- **Android SDK Platform 37** with **Build-Tools 37.0.0**
 
 ### Environment Setup (PowerShell)
 ```powershell
@@ -205,6 +211,7 @@ Execute the automated test suite verifying Berto 15% drop mathematical accuracy,
 
 ### 📲 Ready-to-Test Release Artifacts
 The official pre-compiled release artifacts built with full R8 optimization, resource shrinking, and baseline profiles are provided directly in the repository for immediate installation and testing:
+- **Google Play Store:** [Get TirePressure on Google Play](https://play.google.com/store/apps/details?id=com.mcc.tirepressure)
 - **Direct APK:** [`files/TirePressure.apk`](files/TirePressure.apk)
 - **Play Store Bundle (AAB):** [`files/TirePressure.aab`](files/TirePressure.aab)
 - **Native Debug Symbols:** [`files/native-debug-symbols.zip`](files/native-debug-symbols.zip)

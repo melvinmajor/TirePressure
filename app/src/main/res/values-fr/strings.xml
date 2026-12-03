@@ -381,6 +381,12 @@
     <string name="workshop_front_tire">PNEU AVANT</string>
     <string name="workshop_rear_tire">PNEU ARRIÈRE</string>
     <string name="workshop_hookless_warning">Limite Hookless dépassée (5,0 bar / 72,5 psi)</string>
+    <string name="workshop_select_bike">Vélo</string>
+    <string name="workshop_select_setup">Configuration</string>
+    <string name="workshop_select_unit">Unité</string>
+    <string name="workshop_no_bike_selected">Choisir un vélo</string>
+    <string name="workshop_no_setup_selected">Choisir un profil</string>
+    <string name="action_open_workshop_mode">Ouvrir en Mode Atelier</string>
 
     <string name="shortcuts_dialog_title">Raccourcis clavier</string>
     <string name="shortcut_new_bike">Ajouter un vélo</string>
@@ -397,4 +403,16 @@
     <string name="drag_drop_backup_hint">Déposez le fichier JSON ici pour restaurer vos vélos</string>
     <string name="action_open_new_window">Ouvrir dans une nouvelle fenêtre</string>
     <string name="tooltip_dismiss">Ignorer</string>
+
+    <!-- v1.4.0.0 Nouveautés -->
+    <string name="whats_new_140_glass_title">Liquid Glass 2.0 &amp; Lumen 1.3</string>
+    <string name="whats_new_140_glass_desc">Contrôles flottants Liquid Glass, menus LightMenu translucides et dialogues dépolis mats.</string>
+    <string name="whats_new_140_postures_title">Mode Atelier Tabletop &amp; Livre</string>
+    <string name="whats_new_140_postures_desc">Grands compteurs mains libres en posture Tabletop ou à la demande sur tablettes/pliables, et mode Livre.</string>
+    <string name="whats_new_140_desktop_title">Clavier, Souris &amp; Infobulles</string>
+    <string name="whats_new_140_desktop_desc">Survol interactif, infobulles, touche Échap et aide des raccourcis (Ctrl+/).</string>
+    <string name="whats_new_140_drag_window_title">Glisser-Déposer &amp; Multi-fenêtre</string>
+    <string name="whats_new_140_drag_window_desc">Glissez vos pressions vers une app, importez un JSON par dépôt et ouvrez une 2e fenêtre.</string>
+    <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Stabilité</string>
+    <string name="whats_new_140_api37_desc">Cible Android 17, conformité adaptative Tier 1 et conservation d\'état des widgets.</string>
 </resources>

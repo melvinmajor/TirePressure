@@ -65,9 +65,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -660,49 +658,6 @@ fun AppTooltipBox(
         modifier = modifier,
         content = content
     )
-}
-
-/**
- * Opens an anchored [LightMenu] via [LocalLightMenuHostState] on secondary mouse button click
- * (right-click). Consumes the press on [PointerEventPass.Main] so nested targets (e.g. a Setup
- * row inside a Bike card) take precedence over parent card context menus.
- */
-@Composable
-fun Modifier.secondaryClickLightMenu(
-    entries: List<LightMenuEntry>,
-    preferRightAlign: Boolean = false
-): Modifier {
-    val menuHost = LocalLightMenuHostState.current
-    val latestEntries by rememberUpdatedState(entries)
-    var nodeBoundsInWindow by remember { mutableStateOf<Rect?>(null) }
-    return this
-        .onGloballyPositioned { nodeBoundsInWindow = it.boundsInWindow() }
-        .pointerInput(menuHost, preferRightAlign) {
-            val host = menuHost ?: return@pointerInput
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Main)
-                    if (event.type == PointerEventType.Press &&
-                        event.buttons.isSecondaryPressed &&
-                        event.changes.none { it.isConsumed }
-                    ) {
-                        val pos = event.changes.firstOrNull()?.position ?: Offset.Zero
-                        event.changes.forEach { it.consume() }
-                        val bounds = nodeBoundsInWindow ?: continue
-                        val anchor = Rect(
-                            offset = Offset(bounds.left + pos.x, bounds.top + pos.y),
-                            size = Size(1f, 1f)
-                        )
-                        host.show(
-                            anchorBoundsInWindow = anchor,
-                            entries = latestEntries,
-                            handOff = null,
-                            preferRightAlign = preferRightAlign
-                        )
-                    }
-                }
-            }
-        }
 }
 
 /**
