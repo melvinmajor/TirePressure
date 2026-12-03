@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,7 +47,9 @@ import androidx.compose.ui.unit.dp
 import com.tirepressure.app.R
 import com.tirepressure.app.core.AppVersion
 import com.tirepressure.app.ui.components.AboutAndPrivacyCard
+import com.tirepressure.app.ui.components.AppTooltipBox
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
+import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import com.tirepressure.app.ui.components.ScrollTopFade
 import com.tirepressure.app.ui.components.ScrollBottomFade
 import com.tirepressure.app.ui.components.TirePressurePulseLogo
@@ -82,7 +86,10 @@ fun AppInfoScreen(
 
     // Unified single-piece screen background so the logo's sonic pressure waves radiate
     // freely behind the transparent header all the way to the top of the display without clipping.
-    CompositionLocalProvider(LocalGlassBackdrop provides effectiveGlassBackdrop) {
+    CompositionLocalProvider(
+        LocalGlassBackdrop provides effectiveGlassBackdrop,
+        LocalScreenGlassBackdrop provides localGlassBackdrop
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -93,13 +100,7 @@ fun AppInfoScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(
-                        if (parentGlassBackdrop == null) {
-                            Modifier.glassBackdrop(localGlassBackdrop)
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .glassBackdrop(localGlassBackdrop)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(blurRadius),
                 contentAlignment = Alignment.TopCenter
@@ -263,11 +264,19 @@ fun AppInfoScreen(
                 )
             },
             navigationIcon = {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(id = R.string.action_cancel)
-                    )
+                AppTooltipBox(
+                    tooltip = stringResource(id = R.string.action_cancel),
+                    showAbove = false
+                ) {
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(id = R.string.action_cancel)
+                        )
+                    }
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(

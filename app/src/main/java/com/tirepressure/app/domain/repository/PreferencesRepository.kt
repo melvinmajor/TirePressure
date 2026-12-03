@@ -40,6 +40,7 @@ interface PreferencesRepository {
     suspend fun setFavoriteMode(mode: FavoriteMode)
     suspend fun setAccentColor(color: AppAccentColor)
     suspend fun setTwoPaneSplitRatio(ratio: TwoPaneSplitRatio)
+    suspend fun clearTwoPaneSplitRatioOverride() {}
     suspend fun setLastSeenVersionCode(versionCode: Int)
     suspend fun clear()
 }

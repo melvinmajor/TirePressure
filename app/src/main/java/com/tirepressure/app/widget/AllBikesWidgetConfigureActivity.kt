@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -135,8 +136,8 @@ private fun AllBikesConfigContent(
     onSave: (theme: WidgetTheme, favoritesOnly: Boolean) -> Unit,
     onCancel: () -> Unit
 ) {
-    var selectedTheme by remember { mutableStateOf(initialTheme) }
-    var favoritesOnly by remember { mutableStateOf(initialFavoritesOnly) }
+    var selectedTheme by rememberSaveable { mutableStateOf(initialTheme) }
+    var favoritesOnly by rememberSaveable { mutableStateOf(initialFavoritesOnly) }
     val haptics = rememberBounceHaptics()
     val listState = rememberLazyListState()
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f

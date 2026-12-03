@@ -1,5 +1,8 @@
 package com.tirepressure.app.ui.navigation
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
@@ -18,11 +21,24 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.HingeInfo
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
@@ -46,31 +62,51 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropEvent
+import androidx.compose.ui.draganddrop.DragAndDropTarget
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.window.core.layout.WindowSizeClass
+import com.tirepressure.app.R
+import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.model.TwoPaneSplitRatio
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.bikes.BikeEditScreen
 import com.tirepressure.app.ui.bikes.BikeEditViewModel
+import com.tirepressure.app.ui.components.KeyboardShortcutsDialog
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
 import com.tirepressure.app.ui.info.AppInfoScreen
 import com.tirepressure.app.ui.onboarding.OnboardingScreen
 import com.tirepressure.app.ui.overview.OverviewScreen
 import com.tirepressure.app.ui.overview.OverviewViewModel
+import com.tirepressure.app.ui.overview.TabletopWorkshopScreen
+import com.tirepressure.app.ui.overview.copySetupPressuresToClipboard
 import com.tirepressure.app.ui.settings.SettingsScreen
 import com.tirepressure.app.ui.settings.SettingsViewModel
 import io.github.angelomarzocchi.flight.FlightHost
 import io.github.angelomarzocchi.flight.FlightNavDisplay
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
+import io.github.angelomarzocchi.lumen.rememberBounceHaptics
 
 /**
  * Computes the Material 3 Adaptive [PaneScaffoldDirective] tailored to the device form factor,
@@ -97,7 +133,7 @@ internal fun computeAdaptivePaneDirective(
     return if (isPortrait || isCompactHeight || isTabletop || hasHorizontalSeparatingHinge) {
         calculatePaneScaffoldDirective(
             windowAdaptiveInfo = windowAdaptiveInfo,
-            verticalHingePolicy = HingePolicy.AvoidOccluding
+            verticalHingePolicy = HingePolicy.AvoidSeparating
         ).copy(
             maxHorizontalPartitions = 1,
             maxVerticalPartitions = 1
@@ -105,13 +141,32 @@ internal fun computeAdaptivePaneDirective(
     } else {
         val baseDirective = calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(
             windowAdaptiveInfo = windowAdaptiveInfo,
-            verticalHingePolicy = HingePolicy.AvoidOccluding
+            verticalHingePolicy = HingePolicy.AvoidSeparating
         )
         baseDirective.copy(
             maxHorizontalPartitions = baseDirective.maxHorizontalPartitions.coerceAtMost(2),
             maxVerticalPartitions = 1
         )
     }
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun isBookPosture(windowAdaptiveInfo: WindowAdaptiveInfo): Boolean =
+    windowAdaptiveInfo.windowPosture.hingeList.any {
+        it.isVertical && !it.isFlat && (it.isSeparating || it.isOccluding)
+    }
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun isTabletopPostureActive(windowAdaptiveInfo: WindowAdaptiveInfo): Boolean =
+    windowAdaptiveInfo.windowPosture.isTabletop ||
+        windowAdaptiveInfo.windowPosture.hingeList.any {
+            !it.isVertical && !it.isFlat && (it.isSeparating || it.isOccluding)
+        }
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /**
@@ -160,6 +215,7 @@ fun AppNavigation(
     bikeRepository: BikeRepository,
     preferencesRepository: PreferencesRepository,
     isOnboardingCompleted: Boolean,
+    initialDetailScreen: Screen? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -185,6 +241,24 @@ fun AppNavigation(
         if (!isOnboardingCompleted && backStack.lastOrNull() !is Screen.Onboarding) {
             backStack.clear()
             backStack.add(Screen.Onboarding(1))
+        }
+    }
+
+    var lastAppliedInitialKey by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(isOnboardingCompleted, initialDetailScreen) {
+        if (isOnboardingCompleted && initialDetailScreen != null) {
+            val targetKey = initialDetailScreen.detailStateKey()
+            if (lastAppliedInitialKey != targetKey) {
+                lastAppliedInitialKey = targetKey
+                if (initialDetailScreen is Screen.BikeEdit) {
+                    bikeEditViewModel.reset()
+                }
+                if (backStack.lastOrNull() != initialDetailScreen) {
+                    backStack.clear()
+                    backStack.add(Screen.Overview)
+                    backStack.add(initialDetailScreen)
+                }
+            }
         }
     }
 
@@ -283,8 +357,29 @@ fun AppNavigation(
             ?.takeIf { it !is Screen.Overview && it !is Screen.Onboarding }
         val isDualPaneActive = isScaffoldDualPane && currentDetailScreen != null
 
-        BackHandler(enabled = currentDetailScreen != null) {
-            popDetail()
+        val isTabletopActive = isTabletopPostureActive(windowAdaptiveInfo)
+        var tabletopDismissedForCurrentFold by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(isTabletopActive) {
+            if (!isTabletopActive) {
+                tabletopDismissedForCurrentFold = false
+            }
+        }
+        val horizontalHinge = remember(windowAdaptiveInfo) {
+            windowAdaptiveInfo.windowPosture.hingeList.firstOrNull { !it.isVertical }
+        }
+        val showTabletopWorkshop = isTabletopActive &&
+            !tabletopDismissedForCurrentFold &&
+            currentDetailScreen == null &&
+            overviewState.bikesWithPressures.isNotEmpty()
+
+        var showKeyboardShortcutsDialog by rememberSaveable { mutableStateOf(false) }
+
+        BackHandler(enabled = currentDetailScreen != null || showKeyboardShortcutsDialog) {
+            if (showKeyboardShortcutsDialog) {
+                showKeyboardShortcutsDialog = false
+            } else {
+                popDetail()
+            }
         }
 
         val paneExpansionState = rememberPaneExpansionState()
@@ -317,6 +412,7 @@ fun AppNavigation(
             overviewState.addSetupDraft != null ||
             overviewState.showWhatsNewDialog ||
             isAppInfoPopupActive ||
+            showKeyboardShortcutsDialog ||
             settingsState.showResetConfirmation ||
             settingsState.pendingImportPayload != null ||
             bikeEditState.showDeleteBikeConfirmation ||
@@ -328,8 +424,209 @@ fun AppNavigation(
             label = "TwoPaneDialogBlur"
         )
         val rootGlassBackdrop = rememberGlassBackdrop()
+        val tabletopHaptics = rememberBounceHaptics()
+        val rootFocusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) {
+            runCatching { rootFocusRequester.requestFocus() }
+        }
+
+        var isDraggingBackupFile by remember { mutableStateOf(false) }
+        val dropTarget = remember(context, settingsViewModel) {
+            object : DragAndDropTarget {
+                override fun onStarted(event: DragAndDropEvent) {
+                    isDraggingBackupFile = true
+                }
+
+                override fun onEntered(event: DragAndDropEvent) {
+                    isDraggingBackupFile = true
+                }
+
+                override fun onExited(event: DragAndDropEvent) {
+                    isDraggingBackupFile = false
+                }
+
+                override fun onEnded(event: DragAndDropEvent) {
+                    isDraggingBackupFile = false
+                }
+
+                override fun onDrop(event: DragAndDropEvent): Boolean {
+                    isDraggingBackupFile = false
+                    val dragEvent = event.toAndroidDragEvent()
+                    val clipData = dragEvent.clipData ?: return false
+                    val activity = context.findActivity()
+                    for (i in 0 until clipData.itemCount) {
+                        val item = clipData.getItemAt(i)
+                        val uri = item.uri
+                        if (uri != null) {
+                            val permission = activity?.requestDragAndDropPermissions(dragEvent)
+                            try {
+                                val jsonText = context.contentResolver.openInputStream(uri)
+                                    ?.bufferedReader()
+                                    ?.use { it.readText() }
+                                if (!jsonText.isNullOrBlank()) {
+                                    settingsViewModel.readAndValidateImportJson(jsonText)
+                                    navigateToDetail(Screen.Settings)
+                                    return true
+                                }
+                            } catch (_: Exception) {
+                                // Ignore unreadable dropped URIs
+                            } finally {
+                                permission?.release()
+                            }
+                        } else {
+                            val text = item.text?.toString()
+                            if (!text.isNullOrBlank() && text.trimStart().startsWith("{")) {
+                                settingsViewModel.readAndValidateImportJson(text)
+                                navigateToDetail(Screen.Settings)
+                                return true
+                            }
+                        }
+                    }
+                    return false
+                }
+            }
+        }
 
         CompositionLocalProvider(LocalGlassBackdrop provides rootGlassBackdrop) {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .focusRequester(rootFocusRequester)
+                    .focusable()
+                    .onPreviewKeyEvent { keyEvent ->
+                        if (keyEvent.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when {
+                            keyEvent.key == Key.Escape -> {
+                                when {
+                                    showKeyboardShortcutsDialog -> {
+                                        showKeyboardShortcutsDialog = false
+                                        true
+                                    }
+                                    overviewState.bikeToDelete != null -> {
+                                        overviewViewModel.cancelDeleteBike()
+                                        true
+                                    }
+                                    overviewState.setupToDelete != null -> {
+                                        overviewViewModel.cancelDeleteSetup()
+                                        true
+                                    }
+                                    overviewState.editingBikeDraft != null -> {
+                                        overviewViewModel.cancelEditBikeInfo()
+                                        true
+                                    }
+                                    overviewState.addSetupDraft != null -> {
+                                        overviewViewModel.cancelAddSetup()
+                                        true
+                                    }
+                                    overviewState.showWhatsNewDialog -> {
+                                        overviewViewModel.dismissWhatsNewDialog()
+                                        true
+                                    }
+                                    settingsState.showResetConfirmation -> {
+                                        settingsViewModel.cancelReset()
+                                        true
+                                    }
+                                    settingsState.pendingImportPayload != null -> {
+                                        settingsViewModel.cancelImport()
+                                        true
+                                    }
+                                    bikeEditState.showDeleteBikeConfirmation -> {
+                                        bikeEditViewModel.setShowDeleteBikeConfirmation(false)
+                                        true
+                                    }
+                                    bikeEditState.setupToDeleteId != null -> {
+                                        bikeEditViewModel.setSetupToDeleteId(null)
+                                        true
+                                    }
+                                    bikeEditState.showAddSetupDialog -> {
+                                        bikeEditViewModel.cancelAddSetup()
+                                        true
+                                    }
+                                    currentDetailScreen != null -> {
+                                        popDetail()
+                                        true
+                                    }
+                                    else -> false
+                                }
+                            }
+                            keyEvent.key == Key.F1 || (keyEvent.isCtrlPressed && keyEvent.key == Key.Slash) -> {
+                                showKeyboardShortcutsDialog = !showKeyboardShortcutsDialog
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.N -> {
+                                navigateToDetail(Screen.BikeEdit("new"))
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.Comma -> {
+                                navigateToDetail(Screen.Settings)
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.S -> {
+                                if (currentDetailScreen is Screen.BikeEdit) {
+                                    bikeEditViewModel.saveBike(
+                                        massUnit = settingsState.massUnit,
+                                        nameRequiredError = context.getString(R.string.bike_name_required_error),
+                                        onSaved = { popDetail() }
+                                    )
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.One -> {
+                                overviewViewModel.setPressureUnit(PressureUnit.BAR)
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.Two -> {
+                                overviewViewModel.setPressureUnit(PressureUnit.PSI)
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.Three -> {
+                                overviewViewModel.setPressureUnit(PressureUnit.KPA)
+                                true
+                            }
+                            keyEvent.isCtrlPressed && keyEvent.key == Key.F -> {
+                                overviewViewModel.toggleFavoritesFilter()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
+                    .dragAndDropTarget(
+                        shouldStartDragAndDrop = { event ->
+                            event.toAndroidDragEvent().clipDescription?.label?.toString() != "TirePressureSpecs"
+                        },
+                        target = dropTarget
+                    )
+            ) {
+            if (showTabletopWorkshop) {
+                TabletopWorkshopScreen(
+                    state = overviewState,
+                    horizontalHinge = horizontalHinge,
+                    onPressureUnitSelected = { overviewViewModel.setPressureUnit(it) },
+                    onCopyPressures = { bikeOverview, setupResult ->
+                        copySetupPressuresToClipboard(
+                            context = context,
+                            bikeOverview = bikeOverview,
+                            setupResult = setupResult,
+                            pressureUnit = overviewState.pressureUnit,
+                            showWetSurface = overviewState.showWetSurface,
+                            showSnowSurface = overviewState.showSnowSurface,
+                            haptics = tabletopHaptics
+                        )
+                    },
+                    onEditSetup = { bikeId, setupId ->
+                        navigateToDetail(Screen.BikeEdit(bikeId, setupId))
+                    },
+                    onExitWorkshopMode = {
+                        tabletopDismissedForCurrentFold = true
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .glassBackdrop(rootGlassBackdrop)
+                        .blur(twoPaneBlurRadius)
+                )
+            } else {
             ListDetailPaneScaffold(
                 directive = directive,
                 value = scaffoldValue,
@@ -484,12 +781,51 @@ fun AppNavigation(
                         }
                     },
                 paneExpansionState = paneExpansionState,
-                modifier = modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .glassBackdrop(rootGlassBackdrop)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(twoPaneBlurRadius)
             )
+            }
+
+            if (isDraggingBackupFile) {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(24.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
+                    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                    shadowElevation = 12.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.UploadFile,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Text(
+                            text = stringResource(id = R.string.drag_drop_backup_hint),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+
+            if (showKeyboardShortcutsDialog) {
+                KeyboardShortcutsDialog(
+                    onDismiss = { showKeyboardShortcutsDialog = false }
+                )
+            }
+            }
         }
     }
 }

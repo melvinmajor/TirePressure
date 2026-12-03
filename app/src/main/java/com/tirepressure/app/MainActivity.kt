@@ -1,8 +1,14 @@
 package com.tirepressure.app
 
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.tirepressure.app.ui.theme.setupEdgeToEdge
@@ -20,23 +26,79 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tirepressure.app.core.AppVersion
 import com.tirepressure.app.core.model.AppLanguage
 import com.tirepressure.app.core.util.LocaleHelper
+import com.tirepressure.app.data.backup.BackupResult
 import com.tirepressure.app.ui.navigation.AppNavigation
+import com.tirepressure.app.ui.navigation.Screen
 import com.tirepressure.app.ui.overview.OverviewViewModel
 import com.tirepressure.app.ui.bikes.BikeEditViewModel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tirepressure.app.ui.settings.SettingsViewModel
 import com.tirepressure.app.ui.theme.TirePressureTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
+
+internal fun Context.launchInAdjacentWindow(
+    bikeId: String? = null,
+    setupId: String? = null,
+    targetScreen: String? = null
+) {
+    val intent = Intent(this, MainActivity::class.java).apply {
+        addFlags(
+            Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+        )
+        if (bikeId != null) putExtra(MainActivity.EXTRA_INITIAL_BIKE_ID, bikeId)
+        if (setupId != null) putExtra(MainActivity.EXTRA_INITIAL_SETUP_ID, setupId)
+        if (targetScreen != null) putExtra(MainActivity.EXTRA_INITIAL_SCREEN, targetScreen)
+    }
+    startActivity(intent)
+}
 
 class MainActivity : ComponentActivity() {
 
-    private var systemConfigState by mutableStateOf<Configuration?>(null)
+    companion object {
+        const val EXTRA_INITIAL_BIKE_ID = "com.tirepressure.app.extra.INITIAL_BIKE_ID"
+        const val EXTRA_INITIAL_SETUP_ID = "com.tirepressure.app.extra.INITIAL_SETUP_ID"
+        const val EXTRA_INITIAL_SCREEN = "com.tirepressure.app.extra.INITIAL_SCREEN"
 
-    override fun attachBaseContext(newBase: android.content.Context) {
+        private const val EXTRA_DEBUG_SEED_JSON = "debug_seed_json"
+        private const val EXTRA_DEBUG_DISMISS_WHATS_NEW = "debug_dismiss_whats_new"
+        private const val EXTRA_DEBUG_FORCE_SPLIT_DEFAULT = "debug_force_split_default"
+        private const val EXTRA_DEBUG_THEME = "debug_theme"
+        private const val EXTRA_DEBUG_COMPACT = "debug_compact"
+        private const val EXTRA_DEBUG_PRESSURE_UNIT = "debug_pressure_unit"
+    }
+
+    private var systemConfigState by mutableStateOf<Configuration?>(null)
+    private var initialDetailScreenState by mutableStateOf<Screen?>(null)
+
+    private fun parseInitialDetailScreen(intent: Intent?): Screen? {
+        if (intent == null) return null
+        val bikeId = intent.getStringExtra(EXTRA_INITIAL_BIKE_ID)
+        if (!bikeId.isNullOrBlank()) {
+            return Screen.BikeEdit(
+                bikeId = bikeId,
+                initialSetupId = intent.getStringExtra(EXTRA_INITIAL_SETUP_ID)
+            )
+        }
+        return when (intent.getStringExtra(EXTRA_INITIAL_SCREEN)) {
+            "settings" -> Screen.Settings
+            "app_info" -> Screen.AppInfo
+            else -> null
+        }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
         val locale = LocaleHelper.getSavedLocale(newBase)
         super.attachBaseContext(LocaleHelper.wrapContext(newBase, locale))
     }
@@ -55,14 +117,36 @@ class MainActivity : ComponentActivity() {
         LocaleHelper.applyLocale(this, locale)
     }
 
+    override fun onProvideKeyboardShortcuts(
+        data: MutableList<KeyboardShortcutGroup>?,
+        menu: Menu?,
+        deviceId: Int
+    ) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        val shortcuts = listOf(
+            KeyboardShortcutInfo(getString(R.string.shortcut_new_bike), KeyEvent.KEYCODE_N, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_open_settings), KeyEvent.KEYCODE_COMMA, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_save_bike), KeyEvent.KEYCODE_S, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_unit_bar), KeyEvent.KEYCODE_1, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_unit_psi), KeyEvent.KEYCODE_2, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_unit_kpa), KeyEvent.KEYCODE_3, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_toggle_favorites), KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_show_help), KeyEvent.KEYCODE_SLASH, KeyEvent.META_CTRL_ON),
+            KeyboardShortcutInfo(getString(R.string.shortcut_dismiss), KeyEvent.KEYCODE_ESCAPE, 0)
+        )
+        data?.add(KeyboardShortcutGroup(getString(R.string.app_name), shortcuts))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         setupEdgeToEdge()
         super.onCreate(savedInstanceState)
         val initialLocale = LocaleHelper.getSavedLocale(this)
         LocaleHelper.applyLocale(this, initialLocale)
         systemConfigState = Configuration(resources.configuration)
+        initialDetailScreenState = parseInitialDetailScreen(intent)
 
         val app = application as TirePressureApp
+        handleDebugIntentIfNeeded(intent, app)
 
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(
@@ -173,12 +257,73 @@ class MainActivity : ComponentActivity() {
                                     bikeEditViewModel = bikeEditViewModel,
                                     bikeRepository = app.bikeRepository,
                                     preferencesRepository = app.preferencesRepository,
-                                    isOnboardingCompleted = completed
+                                    isOnboardingCompleted = completed,
+                                    initialDetailScreen = initialDetailScreenState
                                 )
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        initialDetailScreenState = parseInitialDetailScreen(intent)
+        handleDebugIntentIfNeeded(intent, application as TirePressureApp)
+    }
+
+    private fun handleDebugIntentIfNeeded(intent: Intent?, app: TirePressureApp) {
+        if (!BuildConfig.DEBUG || intent == null) return
+        val seedPath = intent.getStringExtra(EXTRA_DEBUG_SEED_JSON)
+        val dismissWhatsNew = intent.getBooleanExtra(EXTRA_DEBUG_DISMISS_WHATS_NEW, false)
+        val forceSplitDefault = intent.getBooleanExtra(EXTRA_DEBUG_FORCE_SPLIT_DEFAULT, false)
+        val debugTheme = intent.getStringExtra(EXTRA_DEBUG_THEME)
+        val hasDebugCompact = intent.hasExtra(EXTRA_DEBUG_COMPACT)
+        val debugCompact = intent.getBooleanExtra(EXTRA_DEBUG_COMPACT, false)
+        val debugPressureUnit = intent.getStringExtra(EXTRA_DEBUG_PRESSURE_UNIT)
+        if (seedPath.isNullOrBlank() &&
+            !dismissWhatsNew &&
+            !forceSplitDefault &&
+            debugTheme.isNullOrBlank() &&
+            !hasDebugCompact &&
+            debugPressureUnit.isNullOrBlank()
+        ) return
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            if (!seedPath.isNullOrBlank()) {
+                val jsonFile = File(seedPath)
+                if (jsonFile.exists()) {
+                    val result = app.backupManager.validateAndParseJson(jsonFile.readText())
+                    if (result is BackupResult.Success) {
+                        app.backupManager.restorePayload(result.data, merge = false)
+                        app.preferencesRepository.setOnboardingCompleted(true)
+                    }
+                }
+            }
+            if (dismissWhatsNew) {
+                app.preferencesRepository.setLastSeenVersionCode(AppVersion.VERSION_CODE)
+            }
+            if (forceSplitDefault) {
+                app.preferencesRepository.clearTwoPaneSplitRatioOverride()
+            }
+            if (!debugTheme.isNullOrBlank()) {
+                runCatching { com.tirepressure.app.core.model.AppTheme.valueOf(debugTheme.uppercase()) }
+                    .getOrNull()?.let { app.preferencesRepository.setTheme(it) }
+            }
+            if (hasDebugCompact) {
+                app.preferencesRepository.setDefaultOverviewCompact(debugCompact)
+            }
+            if (!debugPressureUnit.isNullOrBlank()) {
+                runCatching { com.tirepressure.app.core.model.PressureUnit.valueOf(debugPressureUnit.uppercase()) }
+                    .getOrNull()?.let { app.preferencesRepository.setPressureUnit(it) }
+            }
+            withContext(Dispatchers.Main) {
+                val locale = LocaleHelper.getSavedLocale(this@MainActivity)
+                LocaleHelper.applyLocale(this@MainActivity, locale)
+                systemConfigState = Configuration(resources.configuration)
             }
         }
     }

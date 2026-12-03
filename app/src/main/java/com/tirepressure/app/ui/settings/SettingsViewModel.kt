@@ -240,16 +240,20 @@ class SettingsViewModel(
         viewModelScope.launch {
             try {
                 val jsonString = inputStream.bufferedReader().use { it.readText() }
-                when (val result = backupManager.validateAndParseJson(jsonString)) {
-                    is BackupResult.Success -> {
-                        _uiState.update { it.copy(pendingImportPayload = result.data) }
-                    }
-                    is BackupResult.Error -> {
-                        _uiState.update { it.copy(errorMessage = UiText(rawText = result.message)) }
-                    }
-                }
+                readAndValidateImportJson(jsonString)
             } catch (e: Exception) {
                 _uiState.update { it.copy(errorMessage = UiText(resId = R.string.settings_backup_import_read_error, formatArgs = listOf(e.localizedMessage ?: ""))) }
+            }
+        }
+    }
+
+    fun readAndValidateImportJson(jsonString: String) {
+        when (val result = backupManager.validateAndParseJson(jsonString)) {
+            is BackupResult.Success -> {
+                _uiState.update { it.copy(pendingImportPayload = result.data) }
+            }
+            is BackupResult.Error -> {
+                _uiState.update { it.copy(errorMessage = UiText(rawText = result.message)) }
             }
         }
     }

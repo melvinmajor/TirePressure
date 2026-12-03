@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsBike
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,8 +146,8 @@ private fun SingleBikeConfigContent(
     onCancel: () -> Unit
 ) {
     var bikes by remember { mutableStateOf<List<BikeProfile>>(emptyList()) }
-    var selectedBikeId by remember { mutableStateOf(initialBikeId) }
-    var selectedTheme by remember { mutableStateOf(initialTheme) }
+    var selectedBikeId by rememberSaveable { mutableStateOf(initialBikeId) }
+    var selectedTheme by rememberSaveable { mutableStateOf(initialTheme) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val haptics = rememberBounceHaptics()
     val listState = rememberLazyListState()

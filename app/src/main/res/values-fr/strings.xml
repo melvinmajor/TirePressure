@@ -374,4 +374,27 @@
     <string name="whats_new_item_setup_edit_desc">Menu déroulant des profils à l\'édition et mémorisation de l\'unité mm/pouce.</string>
     <string name="whats_new_item_adaptive_title">Affichage adaptatif Pliables &amp; Tablettes</string>
     <string name="whats_new_item_adaptive_desc" formatted="false">Partage 50% - 50% sur pliables, écran Aperçu en pleine largeur au repos et mode portrait 1 volet conservant les saisies.</string>
+
+    <!-- v1.4.0.0 Fonctionnalités Adaptatives Tier 1 (Mode Atelier, Raccourcis clavier, Glisser-déposer, Multi-fenêtre) -->
+    <string name="workshop_mode_title">Mode Atelier</string>
+    <string name="workshop_mode_standard_view">Vue standard</string>
+    <string name="workshop_front_tire">PNEU AVANT</string>
+    <string name="workshop_rear_tire">PNEU ARRIÈRE</string>
+    <string name="workshop_hookless_warning">Limite Hookless dépassée (5,0 bar / 72,5 psi)</string>
+
+    <string name="shortcuts_dialog_title">Raccourcis clavier</string>
+    <string name="shortcut_new_bike">Ajouter un vélo</string>
+    <string name="shortcut_open_settings">Ouvrir les paramètres</string>
+    <string name="shortcut_save_bike">Enregistrer le vélo (à l\'édition)</string>
+    <string name="shortcut_unit_bar">Passer l\'unité de pression en bar</string>
+    <string name="shortcut_unit_psi">Passer l\'unité de pression en PSI</string>
+    <string name="shortcut_unit_kpa">Passer l\'unité de pression en kPa</string>
+    <string name="shortcut_toggle_favorites">Basculer le filtre favoris</string>
+    <string name="shortcut_show_help">Afficher les raccourcis clavier</string>
+    <string name="shortcut_dismiss">Fermer la fenêtre, le menu ou le volet</string>
+    <string name="shortcuts_close">Fermer</string>
+
+    <string name="drag_drop_backup_hint">Déposez le fichier JSON ici pour restaurer vos vélos</string>
+    <string name="action_open_new_window">Ouvrir dans une nouvelle fenêtre</string>
+    <string name="tooltip_dismiss">Ignorer</string>
 </resources>

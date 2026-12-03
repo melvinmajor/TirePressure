@@ -1,8 +1,10 @@
 package com.tirepressure.app.ui.overview
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
+import android.view.View
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,7 +17,10 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.draganddrop.dragAndDropSource
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,12 +40,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draganddrop.DragAndDropTransferData
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +75,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tirepressure.app.R
 import com.tirepressure.app.core.AppVersion
+import com.tirepressure.app.launchInAdjacentWindow
+import com.tirepressure.app.ui.components.AppTooltipBox
+import com.tirepressure.app.ui.components.secondaryClickLightMenu
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.core.model.MassUnit
@@ -112,6 +125,55 @@ import com.tirepressure.app.ui.theme.ElectricLimeContainerDark
 import com.tirepressure.app.ui.theme.getCategoryColor
 import com.tirepressure.app.ui.theme.getRideStyleColor
 import com.tirepressure.app.ui.theme.pressureReading
+
+internal fun formatSetupPressuresShareText(
+    context: Context,
+    bikeOverview: BikeOverviewData,
+    setupResult: SetupMultiSurfaceResult,
+    pressureUnit: PressureUnit,
+    showWetSurface: Boolean,
+    showSnowSurface: Boolean
+): String = buildString {
+    val dryLabel = context.getString(R.string.overview_dry)
+    val wetLabel = context.getString(R.string.overview_wet)
+    val snowLabel = context.getString(R.string.overview_snow)
+    val frontAbbr = context.getString(R.string.widget_front_abbr)
+    val rearAbbr = context.getString(R.string.widget_rear_abbr)
+    val effStyle = setupResult.setup.getEffectiveRideStyle(bikeOverview.bike.category)
+    val catName = context.getString(bikeOverview.bike.category.labelRes)
+    val styleName = context.getString(effStyle.labelRes)
+    appendLine("🚴‍♂️ ${bikeOverview.bike.name} ($catName) - ${setupResult.setup.name} [$styleName]")
+    appendLine("☀️ $dryLabel : $frontAbbr ${pressureUnit.format(setupResult.dryResult.front.pressureMbar)} / $rearAbbr ${pressureUnit.format(setupResult.dryResult.rear.pressureMbar)} ${pressureUnit.symbol}")
+    if (showWetSurface) {
+        appendLine("💧 $wetLabel : $frontAbbr ${pressureUnit.format(setupResult.wetResult.front.pressureMbar)} / $rearAbbr ${pressureUnit.format(setupResult.wetResult.rear.pressureMbar)} ${pressureUnit.symbol}")
+    }
+    if (showSnowSurface) {
+        appendLine("🟤 $snowLabel : $frontAbbr ${pressureUnit.format(setupResult.snowResult.front.pressureMbar)} / $rearAbbr ${pressureUnit.format(setupResult.snowResult.rear.pressureMbar)} ${pressureUnit.symbol}")
+    }
+}.trimEnd()
+
+internal fun copySetupPressuresToClipboard(
+    context: Context,
+    bikeOverview: BikeOverviewData,
+    setupResult: SetupMultiSurfaceResult,
+    pressureUnit: PressureUnit,
+    showWetSurface: Boolean,
+    showSnowSurface: Boolean,
+    haptics: io.github.angelomarzocchi.lumen.BounceHaptics
+) {
+    val textToCopy = formatSetupPressuresShareText(
+        context = context,
+        bikeOverview = bikeOverview,
+        setupResult = setupResult,
+        pressureUnit = pressureUnit,
+        showWetSurface = showWetSurface,
+        showSnowSurface = showSnowSurface
+    )
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("Pressions", textToCopy))
+    haptics.bounce(1f, true)
+    Toast.makeText(context, context.getString(R.string.overview_toast_copied), Toast.LENGTH_SHORT).show()
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -164,33 +226,40 @@ fun OverviewScreen(
                 topBar = {
                     TopAppBar(
                         title = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.clickable { onNavigateToAppInfo() }
+                            AppTooltipBox(
+                                tooltip = stringResource(id = R.string.app_info_title),
+                                showAbove = false
                             ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.app_logo),
-                                    contentDescription = stringResource(id = R.string.app_info_title),
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-                                val tireColor = if (isDark) Color.White else MaterialTheme.colorScheme.onBackground
-                                Text(
-                                    text = buildAnnotatedString {
-                                        withStyle(SpanStyle(color = tireColor)) {
-                                            append("Tire")
-                                        }
-                                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
-                                            append("Pressure")
-                                        }
-                                    },
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.semantics { heading() }
-                                )
+                                        .pointerHoverIcon(PointerIcon.Hand)
+                                        .clickable { onNavigateToAppInfo() }
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.app_logo),
+                                        contentDescription = stringResource(id = R.string.app_info_title),
+                                        modifier = Modifier
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                                    val tireColor = if (isDark) Color.White else MaterialTheme.colorScheme.onBackground
+                                    Text(
+                                        text = buildAnnotatedString {
+                                            withStyle(SpanStyle(color = tireColor)) {
+                                                append("Tire")
+                                            }
+                                            withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) {
+                                                append("Pressure")
+                                            }
+                                        },
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.semantics { heading() }
+                                    )
+                                }
                             }
                         },
                         actions = {
@@ -211,30 +280,17 @@ fun OverviewScreen(
             val spacing = 12.dp
 
             val copySuffix = stringResource(id = R.string.overview_duplicate_suffix)
+            val supportsMultiWindow = LocalConfiguration.current.smallestScreenWidthDp >= 600
             val copyPressuresAction: (BikeOverviewData, SetupMultiSurfaceResult) -> Unit = { bikeOverview, setupResult ->
-                val dryLabel = context.getString(R.string.overview_dry)
-                val wetLabel = context.getString(R.string.overview_wet)
-                val snowLabel = context.getString(R.string.overview_snow)
-                val frontAbbr = context.getString(R.string.widget_front_abbr)
-                val rearAbbr = context.getString(R.string.widget_rear_abbr)
-
-                val textToCopy = buildString {
-                    val effStyle = setupResult.setup.getEffectiveRideStyle(bikeOverview.bike.category)
-                    val catName = context.getString(bikeOverview.bike.category.labelRes)
-                    val styleName = context.getString(effStyle.labelRes)
-                    appendLine("🚴‍♂️ ${bikeOverview.bike.name} ($catName) - ${setupResult.setup.name} [$styleName]")
-                    appendLine("☀️ $dryLabel : $frontAbbr ${state.pressureUnit.format(setupResult.dryResult.front.pressureMbar)} / $rearAbbr ${state.pressureUnit.format(setupResult.dryResult.rear.pressureMbar)} ${state.pressureUnit.symbol}")
-                    if (state.showWetSurface) {
-                        appendLine("💧 $wetLabel : $frontAbbr ${state.pressureUnit.format(setupResult.wetResult.front.pressureMbar)} / $rearAbbr ${state.pressureUnit.format(setupResult.wetResult.rear.pressureMbar)} ${state.pressureUnit.symbol}")
-                    }
-                    if (state.showSnowSurface) {
-                        appendLine("🟤 $snowLabel : $frontAbbr ${state.pressureUnit.format(setupResult.snowResult.front.pressureMbar)} / $rearAbbr ${state.pressureUnit.format(setupResult.snowResult.rear.pressureMbar)} ${state.pressureUnit.symbol}")
-                    }
-                }
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("Pressions", textToCopy.trimEnd()))
-                haptics.bounce(1f, true)
-                Toast.makeText(context, context.getString(R.string.overview_toast_copied), Toast.LENGTH_SHORT).show()
+                copySetupPressuresToClipboard(
+                    context = context,
+                    bikeOverview = bikeOverview,
+                    setupResult = setupResult,
+                    pressureUnit = state.pressureUnit,
+                    showWetSurface = state.showWetSurface,
+                    showSnowSurface = state.showSnowSurface,
+                    haptics = haptics
+                )
             }
 
             var isCardTiltActive by remember { mutableStateOf(false) }
@@ -267,6 +323,11 @@ fun OverviewScreen(
                     label = "ViewModeCardTransition"
                 ) { simplified ->
                     val defaultPrefix = stringResource(id = R.string.setup_default_prefix)
+                    val openInNewWindowHandler: ((String?) -> Unit)? = if (supportsMultiWindow) {
+                        { setupId -> context.launchInAdjacentWindow(bikeId = bikeOverview.bike.id, setupId = setupId) }
+                    } else {
+                        null
+                    }
                     if (simplified) {
                         BikeOverviewCardSimplified(
                             bikeOverview = bikeOverview,
@@ -287,6 +348,7 @@ fun OverviewScreen(
                             onDuplicateSetup = { setup -> viewModel.duplicateSetup(bikeOverview.bike, setup, copySuffix) },
                             onDeleteSetup = { setup -> viewModel.requestDeleteSetup(bikeOverview.bike, setup) },
                             onCopyPressures = { setupResult -> copyPressuresAction(bikeOverview, setupResult) },
+                            onOpenInNewWindow = openInNewWindowHandler,
                             onCardTiltActiveChanged = { isCardTiltActive = it }
                         )
                     } else {
@@ -309,6 +371,7 @@ fun OverviewScreen(
                             onDuplicateSetup = { setup -> viewModel.duplicateSetup(bikeOverview.bike, setup, copySuffix) },
                             onDeleteSetup = { setup -> viewModel.requestDeleteSetup(bikeOverview.bike, setup) },
                             onCopyPressures = { setupResult -> copyPressuresAction(bikeOverview, setupResult) },
+                            onOpenInNewWindow = openInNewWindowHandler,
                             onCardTiltActiveChanged = { isCardTiltActive = it }
                         )
                     }
@@ -595,28 +658,34 @@ fun OverviewScreen(
             }
 
             // 2. Settings button: Liquid Glass 2.0 circular surface
-            GlassSurface(
-                backdrop = localGlassBackdrop,
-                material = topBarGlassMaterial,
-                cornerRadius = 22.dp,
-                lamp = settingsLamp,
-                dark = isTopBarDark,
-                modifier = Modifier
-                    .size(44.dp)
-                    .glassLampFollowsFinger(settingsLamp)
-                    .clip(CircleShape)
-                    .clickable {
-                        haptics.press()
-                        onNavigateToSettings()
-                    }
+            AppTooltipBox(
+                tooltip = stringResource(id = R.string.nav_settings),
+                showAbove = false
             ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = stringResource(id = R.string.nav_settings),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(22.dp)
-                    )
+                GlassSurface(
+                    backdrop = localGlassBackdrop,
+                    material = topBarGlassMaterial,
+                    cornerRadius = 22.dp,
+                    lamp = settingsLamp,
+                    dark = isTopBarDark,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .glassLampFollowsFinger(settingsLamp)
+                        .clip(CircleShape)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .clickable {
+                            haptics.press()
+                            onNavigateToSettings()
+                        }
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = stringResource(id = R.string.nav_settings),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
         }
@@ -737,7 +806,8 @@ private fun rememberBikeLightMenuEntries(
     onAddSetup: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDuplicateBike: () -> Unit,
-    onDeleteBike: () -> Unit
+    onDeleteBike: () -> Unit,
+    onOpenInNewWindow: (() -> Unit)? = null
 ): List<LightMenuEntry> {
     val categoryLabel = stringResource(id = bike.category.labelRes)
     val editInfoLabel = stringResource(id = R.string.overview_edit_bike_info)
@@ -749,6 +819,7 @@ private fun rememberBikeLightMenuEntries(
         stringResource(R.string.overview_set_as_favorite)
     }
     val dupLabel = stringResource(id = R.string.overview_duplicate_bike)
+    val openWindowLabel = stringResource(id = R.string.action_open_new_window)
     val deleteLabel = stringResource(R.string.delete_bike_button)
 
     val editIcon = rememberVectorPainter(Icons.Default.Edit)
@@ -756,19 +827,23 @@ private fun rememberBikeLightMenuEntries(
     val addIcon = rememberVectorPainter(Icons.Default.Add)
     val favIcon = rememberVectorPainter(if (bike.isDefault) Icons.Default.StarOutline else Icons.Default.Star)
     val copyIcon = rememberVectorPainter(Icons.Default.ContentCopy)
+    val openWindowIcon = rememberVectorPainter(Icons.AutoMirrored.Filled.OpenInNew)
     val deleteIcon = rememberVectorPainter(Icons.Default.Delete)
 
-    return remember(bike, categoryLabel, favLabel, onEditBikeInfo, onEditBike, onAddSetup, onToggleFavorite, onDuplicateBike, onDeleteBike) {
-        listOf(
-            LightMenuHeader(title = bike.name, subtitle = categoryLabel),
-            LightMenuItem(label = editInfoLabel, icon = editIcon, onClick = onEditBikeInfo),
-            LightMenuItem(label = wheelsLabel, icon = tuneIcon, onClick = { onEditBike(null) }),
-            LightMenuItem(label = addSetupLabel, icon = addIcon, onClick = onAddSetup),
-            LightMenuItem(label = favLabel, icon = favIcon, checked = bike.isDefault, onClick = onToggleFavorite),
-            LightMenuItem(label = dupLabel, icon = copyIcon, onClick = onDuplicateBike),
-            LightMenuDivider,
-            LightMenuItem(label = deleteLabel, icon = deleteIcon, destructive = true, onClick = onDeleteBike)
-        )
+    return remember(bike, categoryLabel, favLabel, openWindowLabel, onEditBikeInfo, onEditBike, onAddSetup, onToggleFavorite, onDuplicateBike, onDeleteBike, onOpenInNewWindow) {
+        buildList {
+            add(LightMenuHeader(title = bike.name, subtitle = categoryLabel))
+            add(LightMenuItem(label = editInfoLabel, icon = editIcon, onClick = onEditBikeInfo))
+            add(LightMenuItem(label = wheelsLabel, icon = tuneIcon, onClick = { onEditBike(null) }))
+            add(LightMenuItem(label = addSetupLabel, icon = addIcon, onClick = onAddSetup))
+            add(LightMenuItem(label = favLabel, icon = favIcon, checked = bike.isDefault, onClick = onToggleFavorite))
+            add(LightMenuItem(label = dupLabel, icon = copyIcon, onClick = onDuplicateBike))
+            if (onOpenInNewWindow != null) {
+                add(LightMenuItem(label = openWindowLabel, icon = openWindowIcon, onClick = onOpenInNewWindow))
+            }
+            add(LightMenuDivider)
+            add(LightMenuItem(label = deleteLabel, icon = deleteIcon, destructive = true, onClick = onDeleteBike))
+        }
     }
 }
 
@@ -782,27 +857,33 @@ private fun rememberSetupLightMenuEntries(
     onCopyPressures: () -> Unit,
     onSetDefaultSetup: () -> Unit,
     onDuplicateSetup: () -> Unit,
-    onDeleteSetup: () -> Unit
+    onDeleteSetup: () -> Unit,
+    onOpenInNewWindow: (() -> Unit)? = null
 ): List<LightMenuEntry> {
     val styleLabel = stringResource(id = setup.getEffectiveRideStyle(bikeCategory).labelRes)
     val editLabel = stringResource(id = R.string.overview_edit_setup)
     val copyLabel = stringResource(id = R.string.action_copy_pressures)
     val setDefaultLabel = stringResource(id = R.string.overview_set_default_setup)
     val dupLabel = stringResource(id = R.string.overview_duplicate_setup)
+    val openWindowLabel = stringResource(id = R.string.action_open_new_window)
     val deleteLabel = stringResource(id = R.string.delete_setup_button)
 
     val editIcon = rememberVectorPainter(Icons.Default.Edit)
     val copyIcon = rememberVectorPainter(Icons.Default.ContentCopy)
     val starIcon = rememberVectorPainter(if (isDefaultSetup) Icons.Default.Star else Icons.Default.StarOutline)
+    val openWindowIcon = rememberVectorPainter(Icons.AutoMirrored.Filled.OpenInNew)
     val deleteIcon = rememberVectorPainter(Icons.Default.Delete)
 
-    return remember(setup, styleLabel, setupCount, isDefaultSetup, onEditSetup, onCopyPressures, onSetDefaultSetup, onDuplicateSetup, onDeleteSetup) {
+    return remember(setup, styleLabel, setupCount, isDefaultSetup, openWindowLabel, onEditSetup, onCopyPressures, onSetDefaultSetup, onDuplicateSetup, onDeleteSetup, onOpenInNewWindow) {
         buildList {
             add(LightMenuHeader(title = setup.name, subtitle = styleLabel))
             add(LightMenuItem(label = editLabel, icon = editIcon, onClick = onEditSetup))
             add(LightMenuItem(label = copyLabel, icon = copyIcon, onClick = onCopyPressures))
             add(LightMenuItem(label = setDefaultLabel, icon = starIcon, checked = isDefaultSetup, onClick = onSetDefaultSetup))
             add(LightMenuItem(label = dupLabel, icon = copyIcon, onClick = onDuplicateSetup))
+            if (onOpenInNewWindow != null) {
+                add(LightMenuItem(label = openWindowLabel, icon = openWindowIcon, onClick = onOpenInNewWindow))
+            }
             if (setupCount > 1) {
                 add(LightMenuDivider)
                 add(LightMenuItem(label = deleteLabel, icon = deleteIcon, destructive = true, onClick = onDeleteSetup))
@@ -829,10 +910,23 @@ private fun BikeOverviewCard(
     onDuplicateSetup: (WheelSetup) -> Unit,
     onDeleteSetup: (WheelSetup) -> Unit,
     onCopyPressures: (SetupMultiSurfaceResult) -> Unit,
+    onOpenInNewWindow: ((String?) -> Unit)? = null,
     onCardTiltActiveChanged: (Boolean) -> Unit = {}
 ) {
     val bike = bikeOverview.bike
+    val context = LocalContext.current
     var isExpanded by remember(bike.id, bike.isDefault) { mutableStateOf(bike.isDefault) }
+
+    val bikeMenuEntries = rememberBikeLightMenuEntries(
+        bike = bike,
+        onEditBikeInfo = onEditBikeInfo,
+        onEditBike = onEditBike,
+        onAddSetup = onAddSetup,
+        onToggleFavorite = onToggleFavorite,
+        onDuplicateBike = onDuplicateBike,
+        onDeleteBike = onDeleteBike,
+        onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(null) } }
+    )
 
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val categoryBaseColor = getCategoryColor(bike.category)
@@ -851,6 +945,7 @@ private fun BikeOverviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
+            .secondaryClickLightMenu(bikeMenuEntries)
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(18.dp),
         colors = cardColors,
@@ -906,15 +1001,6 @@ private fun BikeOverviewCard(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.padding(end = if (bike.isDefault) 28.dp else 0.dp)
                 ) {
-                    val bikeMenuEntries = rememberBikeLightMenuEntries(
-                        bike = bike,
-                        onEditBikeInfo = onEditBikeInfo,
-                        onEditBike = onEditBike,
-                        onAddSetup = onAddSetup,
-                        onToggleFavorite = onToggleFavorite,
-                        onDuplicateBike = onDuplicateBike,
-                        onDeleteBike = onDeleteBike
-                    )
                     LightMenuIconButton(
                         entries = bikeMenuEntries,
                         contentDescription = stringResource(id = R.string.action_more_options)
@@ -925,18 +1011,23 @@ private fun BikeOverviewCard(
                         animationSpec = tween(300, easing = FastOutSlowInEasing),
                         label = "OverviewBikeChevronRotation"
                     )
-                    IconButton(
-                        onClick = { isExpanded = !isExpanded },
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (isExpanded) stringResource(R.string.overview_collapse_bike) else stringResource(R.string.overview_expand_bike),
-                            tint = MaterialTheme.colorScheme.primary,
+                    val expandCollapseText = if (isExpanded) stringResource(R.string.overview_collapse_bike) else stringResource(R.string.overview_expand_bike)
+                    AppTooltipBox(tooltip = expandCollapseText) {
+                        IconButton(
+                            onClick = { isExpanded = !isExpanded },
                             modifier = Modifier
-                                .size(20.dp)
-                                .rotate(arrowRotation)
-                        )
+                                .size(28.dp)
+                                .pointerHoverIcon(PointerIcon.Hand)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = expandCollapseText,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .rotate(arrowRotation)
+                            )
+                        }
                     }
                 }
             }
@@ -1057,22 +1148,53 @@ private fun BikeOverviewCard(
                         )
 
                         val haptic = LocalHapticFeedback.current
+                        val setupMenuEntries = rememberSetupLightMenuEntries(
+                            setup = setup,
+                            bikeCategory = bike.category,
+                            setupCount = bikeOverview.setupsWithPressures.size,
+                            isDefaultSetup = isDefaultSetup,
+                            onEditSetup = { onEditBike(setupResult.setup.id) },
+                            onCopyPressures = { onCopyPressures(setupResult) },
+                            onSetDefaultSetup = { onSetDefaultSetup(setup) },
+                            onDuplicateSetup = { onDuplicateSetup(setup) },
+                            onDeleteSetup = { onDeleteSetup(setup) },
+                            onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(setupResult.setup.id) } }
+                        )
+                        val hoverInteraction = remember { MutableInteractionSource() }
+                        val isHovered by hoverInteraction.collectIsHoveredAsState()
+                        val dragText = remember(bikeOverview, setupResult, pressureUnit, showWetSurface, showSnowSurface, context) {
+                            formatSetupPressuresShareText(
+                                context = context,
+                                bikeOverview = bikeOverview,
+                                setupResult = setupResult,
+                                pressureUnit = pressureUnit,
+                                showWetSurface = showWetSurface,
+                                showSnowSurface = showSnowSurface
+                            )
+                        }
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                                 .then(
-                                    if (isDefaultSetup) {
+                                    if (isDefaultSetup || isHovered) {
                                         Modifier.border(
                                             width = 1.dp,
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                            color = if (isDefaultSetup) {
+                                                MaterialTheme.colorScheme.primary.copy(alpha = if (isHovered) 0.85f else 0.45f)
+                                            } else {
+                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                            },
                                             shape = RoundedCornerShape(14.dp)
                                         )
                                     } else {
                                         Modifier
                                     }
                                 )
+                                .hoverable(hoverInteraction)
+                                .pointerHoverIcon(PointerIcon.Hand)
+                                .secondaryClickLightMenu(setupMenuEntries)
                                 .combinedClickable(
                                     onClick = { isSetupExpanded = !isSetupExpanded },
                                     onLongClick = {
@@ -1110,34 +1232,27 @@ private fun BikeOverviewCard(
                                 }
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val setupMenuEntries = rememberSetupLightMenuEntries(
-                                        setup = setup,
-                                        bikeCategory = bike.category,
-                                        setupCount = bikeOverview.setupsWithPressures.size,
-                                        isDefaultSetup = isDefaultSetup,
-                                        onEditSetup = { onEditBike(setupResult.setup.id) },
-                                        onCopyPressures = { onCopyPressures(setupResult) },
-                                        onSetDefaultSetup = { onSetDefaultSetup(setup) },
-                                        onDuplicateSetup = { onDuplicateSetup(setup) },
-                                        onDeleteSetup = { onDeleteSetup(setup) }
-                                    )
                                     LightMenuIconButton(
                                         entries = setupMenuEntries,
                                         contentDescription = stringResource(id = R.string.action_more_options),
                                         icon = Icons.Default.MoreHoriz
                                     )
 
-                                    IconButton(
-                                        onClick = { isSetupExpanded = !isSetupExpanded }
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isSetupExpanded) stringResource(id = R.string.action_collapse) else stringResource(id = R.string.action_expand),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier
-                                                .size(20.dp)
-                                                .rotate(setupChevronRotation)
-                                        )
+                                    val setupToggleDesc = if (isSetupExpanded) stringResource(id = R.string.action_collapse) else stringResource(id = R.string.action_expand)
+                                    AppTooltipBox(tooltip = setupToggleDesc) {
+                                        IconButton(
+                                            onClick = { isSetupExpanded = !isSetupExpanded },
+                                            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.KeyboardArrowDown,
+                                                contentDescription = setupToggleDesc,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier
+                                                    .size(20.dp)
+                                                    .rotate(setupChevronRotation)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1250,6 +1365,7 @@ private fun BikeOverviewCard(
                                         rearPressure = pressureUnit.format(setupResult.dryResult.rear.pressureMbar),
                                         unitSymbol = pressureUnit.symbol,
                                         isWarning = setupResult.dryResult.hasHooklessWarning,
+                                        dragText = dragText,
                                         modifier = Modifier.weight(1f)
                                     )
 
@@ -1260,6 +1376,7 @@ private fun BikeOverviewCard(
                                             rearPressure = pressureUnit.format(setupResult.wetResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
                                             isWarning = setupResult.wetResult.hasHooklessWarning,
+                                            dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -1271,6 +1388,7 @@ private fun BikeOverviewCard(
                                             rearPressure = pressureUnit.format(setupResult.snowResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
                                             isWarning = setupResult.snowResult.hasHooklessWarning,
+                                            dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -1322,10 +1440,27 @@ private fun SurfacePressureBadge(
     rearPressure: String,
     unitSymbol: String,
     isWarning: Boolean,
+    dragText: String? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.then(
+            if (dragText != null) {
+                Modifier
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .dragAndDropSource { _ ->
+                        DragAndDropTransferData(
+                            clipData = ClipData(
+                                ClipDescription("TirePressureSpecs", arrayOf(ClipDescription.MIMETYPE_TEXT_PLAIN)),
+                                ClipData.Item(dragText)
+                            ),
+                            flags = View.DRAG_FLAG_GLOBAL
+                        )
+                    }
+            } else {
+                Modifier
+            }
+        ),
         shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
@@ -1420,9 +1555,22 @@ private fun BikeOverviewCardSimplified(
     onDuplicateSetup: (WheelSetup) -> Unit,
     onDeleteSetup: (WheelSetup) -> Unit,
     onCopyPressures: (SetupMultiSurfaceResult) -> Unit,
+    onOpenInNewWindow: ((String?) -> Unit)? = null,
     onCardTiltActiveChanged: (Boolean) -> Unit = {}
 ) {
     val bike = bikeOverview.bike
+    val context = LocalContext.current
+
+    val bikeMenuEntries = rememberBikeLightMenuEntries(
+        bike = bike,
+        onEditBikeInfo = onEditBikeInfo,
+        onEditBike = onEditBike,
+        onAddSetup = onAddSetup,
+        onToggleFavorite = onToggleFavorite,
+        onDuplicateBike = onDuplicateBike,
+        onDeleteBike = onDeleteBike,
+        onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(null) } }
+    )
 
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val categoryBaseColor = getCategoryColor(bike.category)
@@ -1441,6 +1589,7 @@ private fun BikeOverviewCardSimplified(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
+            .secondaryClickLightMenu(bikeMenuEntries)
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(14.dp),
         colors = cardColors,
@@ -1511,15 +1660,6 @@ private fun BikeOverviewCardSimplified(
                 }
 
                 Box(modifier = Modifier.padding(end = if (bike.isDefault) 24.dp else 0.dp)) {
-                    val bikeMenuEntries = rememberBikeLightMenuEntries(
-                        bike = bike,
-                        onEditBikeInfo = onEditBikeInfo,
-                        onEditBike = onEditBike,
-                        onAddSetup = onAddSetup,
-                        onToggleFavorite = onToggleFavorite,
-                        onDuplicateBike = onDuplicateBike,
-                        onDeleteBike = onDeleteBike
-                    )
                     LightMenuIconButton(
                         entries = bikeMenuEntries,
                         contentDescription = stringResource(id = R.string.action_more_options)
@@ -1547,10 +1687,37 @@ private fun BikeOverviewCardSimplified(
                     )
 
                     val haptic = LocalHapticFeedback.current
+                    val setupMenuEntries = rememberSetupLightMenuEntries(
+                        setup = setup,
+                        bikeCategory = bike.category,
+                        setupCount = bikeOverview.setupsWithPressures.size,
+                        isDefaultSetup = isDefaultSetup,
+                        onEditSetup = { onEditBike(setupResult.setup.id) },
+                        onCopyPressures = { onCopyPressures(setupResult) },
+                        onSetDefaultSetup = { onSetDefaultSetup(setup) },
+                        onDuplicateSetup = { onDuplicateSetup(setup) },
+                        onDeleteSetup = { onDeleteSetup(setup) },
+                        onOpenInNewWindow = onOpenInNewWindow?.let { open -> { open(setupResult.setup.id) } }
+                    )
+                    val hoverInteraction = remember { MutableInteractionSource() }
+                    val isHovered by hoverInteraction.collectIsHoveredAsState()
+                    val dragText = remember(bikeOverview, setupResult, pressureUnit, showWetSurface, showSnowSurface, context) {
+                        formatSetupPressuresShareText(
+                            context = context,
+                            bikeOverview = bikeOverview,
+                            setupResult = setupResult,
+                            pressureUnit = pressureUnit,
+                            showWetSurface = showWetSurface,
+                            showSnowSurface = showSnowSurface
+                        )
+                    }
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
+                            .hoverable(hoverInteraction)
+                            .pointerHoverIcon(PointerIcon.Hand)
+                            .secondaryClickLightMenu(setupMenuEntries)
                             .combinedClickable(
                                 onClick = { isSetupExpanded = !isSetupExpanded },
                                 onLongClick = {
@@ -1560,10 +1727,10 @@ private fun BikeOverviewCardSimplified(
                             ),
                         shape = RoundedCornerShape(10.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        border = if (isDefaultSetup) {
-                            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                        } else {
-                            null
+                        border = when {
+                            isDefaultSetup -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = if (isHovered) 0.85f else 0.45f))
+                            isHovered -> BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            else -> null
                         }
                     ) {
                         Column(
@@ -1664,35 +1831,27 @@ private fun BikeOverviewCardSimplified(
                                 }
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    val setupMenuEntries = rememberSetupLightMenuEntries(
-                                        setup = setup,
-                                        bikeCategory = bike.category,
-                                        setupCount = bikeOverview.setupsWithPressures.size,
-                                        isDefaultSetup = isDefaultSetup,
-                                        onEditSetup = { onEditBike(setupResult.setup.id) },
-                                        onCopyPressures = { onCopyPressures(setupResult) },
-                                        onSetDefaultSetup = { onSetDefaultSetup(setup) },
-                                        onDuplicateSetup = { onDuplicateSetup(setup) },
-                                        onDeleteSetup = { onDeleteSetup(setup) }
-                                    )
                                     LightMenuIconButton(
                                         entries = setupMenuEntries,
                                         contentDescription = stringResource(id = R.string.action_more_options),
                                         icon = Icons.Default.MoreHoriz
                                     )
 
-                                    IconButton(
-                                        onClick = { isSetupExpanded = !isSetupExpanded }
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.KeyboardArrowDown,
-                                            contentDescription = if (isSetupExpanded) stringResource(id = R.string.action_collapse) else stringResource(id = R.string.action_expand),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier
-                                                .size(20.dp)
-                                                .size(16.dp)
-                                                .rotate(setupChevronRotation)
-                                        )
+                                    val setupToggleDesc = if (isSetupExpanded) stringResource(id = R.string.action_collapse) else stringResource(id = R.string.action_expand)
+                                    AppTooltipBox(tooltip = setupToggleDesc) {
+                                        IconButton(
+                                            onClick = { isSetupExpanded = !isSetupExpanded },
+                                            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.KeyboardArrowDown,
+                                                contentDescription = setupToggleDesc,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier
+                                                    .size(16.dp)
+                                                    .rotate(setupChevronRotation)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1747,6 +1906,7 @@ private fun BikeOverviewCardSimplified(
                                         rearPressure = pressureUnit.format(setupResult.dryResult.rear.pressureMbar),
                                         unitSymbol = pressureUnit.symbol,
                                         isWarning = setupResult.dryResult.hasHooklessWarning,
+                                        dragText = dragText,
                                         modifier = Modifier.weight(1f)
                                     )
 
@@ -1757,6 +1917,7 @@ private fun BikeOverviewCardSimplified(
                                             rearPressure = pressureUnit.format(setupResult.wetResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
                                             isWarning = setupResult.wetResult.hasHooklessWarning,
+                                            dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -1768,6 +1929,7 @@ private fun BikeOverviewCardSimplified(
                                             rearPressure = pressureUnit.format(setupResult.snowResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
                                             isWarning = setupResult.snowResult.hasHooklessWarning,
+                                            dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
@@ -1808,6 +1970,7 @@ private fun SimplifiedPressureBadge(
     rearPressure: String,
     unitSymbol: String,
     isWarning: Boolean,
+    dragText: String? = null,
     modifier: Modifier = Modifier
 ) {
     SurfacePressureBadge(
@@ -1816,6 +1979,7 @@ private fun SimplifiedPressureBadge(
         rearPressure = rearPressure,
         unitSymbol = unitSymbol,
         isWarning = isWarning,
+        dragText = dragText,
         modifier = modifier
     )
 }

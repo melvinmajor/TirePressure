@@ -23,6 +23,8 @@ import com.tirepressure.app.domain.model.WheelSetup
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.navigation.computeAdaptivePaneDirective
+import com.tirepressure.app.ui.navigation.isBookPosture
+import com.tirepressure.app.ui.navigation.isTabletopPostureActive
 import com.tirepressure.app.ui.navigation.resolveEffectiveTwoPaneSplitRatio
 import com.tirepressure.app.ui.overview.OverviewViewModel
 import com.tirepressure.app.ui.settings.SettingsViewModel
@@ -37,6 +39,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -564,6 +568,131 @@ class SettingsAndOverviewPreferencesTest {
         assertFalse(overviewViewModel.uiState.value.showUpdateBanner)
     }
 
+    @Test
+    fun `computeAdaptivePaneDirective avoids separating vertical hinge in Book posture`() {
+        val hingeBounds = Rect(418f, 0f, 422f, 720f)
+        val bookPostureInfo = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowPosture = Posture(
+                isTabletop = false,
+                hingeList = listOf(
+                    HingeInfo(
+                        bounds = hingeBounds,
+                        isFlat = false,
+                        isVertical = true,
+                        isSeparating = true,
+                        isOccluding = false
+                    )
+                )
+            )
+        )
+
+        val directive = computeAdaptivePaneDirective(bookPostureInfo, isPortrait = false)
+        assertEquals(2, directive.maxHorizontalPartitions)
+        assertTrue(
+            "Book posture separating hinge should populate excludedBounds",
+            directive.excludedBounds.contains(hingeBounds)
+        )
+    }
+
+    @Test
+    fun `isBookPosture and isTabletopPostureActive distinguish foldable postures`() {
+        val flatUnfolded = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowPosture = Posture(
+                isTabletop = false,
+                hingeList = listOf(
+                    HingeInfo(
+                        bounds = Rect(418f, 0f, 422f, 720f),
+                        isFlat = true,
+                        isVertical = true,
+                        isSeparating = false,
+                        isOccluding = false
+                    )
+                )
+            )
+        )
+        assertFalse(isBookPosture(flatUnfolded))
+        assertFalse(isTabletopPostureActive(flatUnfolded))
+
+        val bookPosture = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowPosture = Posture(
+                isTabletop = false,
+                hingeList = listOf(
+                    HingeInfo(
+                        bounds = Rect(418f, 0f, 422f, 720f),
+                        isFlat = false,
+                        isVertical = true,
+                        isSeparating = true,
+                        isOccluding = false
+                    )
+                )
+            )
+        )
+        assertTrue(isBookPosture(bookPosture))
+        assertFalse(isTabletopPostureActive(bookPosture))
+
+        val tabletopFlag = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowPosture = Posture(isTabletop = true)
+        )
+        assertFalse(isBookPosture(tabletopFlag))
+        assertTrue(isTabletopPostureActive(tabletopFlag))
+
+        val horizontalHalfFold = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(720f, 840f),
+            windowPosture = Posture(
+                isTabletop = false,
+                hingeList = listOf(
+                    HingeInfo(
+                        bounds = Rect(0f, 418f, 720f, 422f),
+                        isFlat = false,
+                        isVertical = false,
+                        isSeparating = true,
+                        isOccluding = false
+                    )
+                )
+            )
+        )
+        assertFalse(isBookPosture(horizontalHalfFold))
+        assertTrue(isTabletopPostureActive(horizontalHalfFold))
+
+        val tablet = WindowAdaptiveInfo(
+            windowSizeClass = WindowSizeClass.compute(1280f, 800f),
+            windowPosture = Posture()
+        )
+        assertFalse(isBookPosture(tablet))
+        assertFalse(isTabletopPostureActive(tablet))
+    }
+
+    @Test
+    fun `SettingsViewModel readAndValidateImportJson parses valid JSON and reports invalid JSON`() = runTest {
+        fakeBikeRepo.insertBike(
+            BikeProfile(
+                id = "b-drop",
+                name = "Gravel Test",
+                category = BikeCategory.GRAVEL,
+                bikeWeightKg = 9.5,
+                setups = listOf(WheelSetup(name = "All-Road", isDefault = true))
+            )
+        )
+        val validJson = backupManager.exportToJson()
+
+        settingsViewModel.readAndValidateImportJson(validJson)
+        val pending = settingsViewModel.uiState.value.pendingImportPayload
+        assertNotNull(pending)
+        assertEquals(1, pending!!.bikes.size)
+        assertEquals("Gravel Test", pending.bikes.first().name)
+
+        settingsViewModel.cancelImport()
+        assertNull(settingsViewModel.uiState.value.pendingImportPayload)
+
+        settingsViewModel.readAndValidateImportJson("{ not valid json")
+        assertNull(settingsViewModel.uiState.value.pendingImportPayload)
+        assertNotNull(settingsViewModel.uiState.value.errorMessage)
+    }
+
     private class FakeBikeRepository : BikeRepository {
         private val bikes = mutableListOf<BikeProfile>()
         private val flow = MutableStateFlow<List<BikeProfile>>(emptyList())
@@ -636,6 +765,10 @@ class SettingsAndOverviewPreferencesTest {
         override suspend fun setTwoPaneSplitRatio(ratio: TwoPaneSplitRatio) {
             twoPaneSplitRatioFlow.value = ratio
             isTwoPaneSplitRatioOverriddenFlow.value = true
+        }
+        override suspend fun clearTwoPaneSplitRatioOverride() {
+            twoPaneSplitRatioFlow.value = TwoPaneSplitRatio.FORTY_SIXTY
+            isTwoPaneSplitRatioOverriddenFlow.value = false
         }
         override suspend fun setLastSeenVersionCode(versionCode: Int) { lastSeenVersionCodeFlow.value = versionCode }
         override suspend fun clear() {

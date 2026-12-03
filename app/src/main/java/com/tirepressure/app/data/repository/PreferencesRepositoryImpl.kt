@@ -189,6 +189,12 @@ class PreferencesRepositoryImpl(
         }
     }
 
+    override suspend fun clearTwoPaneSplitRatioOverride() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(KEY_TWO_PANE_SPLIT_RATIO)
+        }
+    }
+
     override suspend fun setFavoriteMode(mode: com.tirepressure.app.core.model.FavoriteMode) {
         context.dataStore.edit { prefs ->
             prefs[KEY_FAVORITE_MODE] = mode.name

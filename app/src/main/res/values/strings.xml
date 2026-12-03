@@ -374,4 +374,27 @@
     <string name="whats_new_item_setup_edit_desc">Dropdown setup selector in Edit Bike and per-setup mm/inch tire width memory.</string>
     <string name="whats_new_item_adaptive_title">Foldable &amp; Tablet Adaptive Layout</string>
     <string name="whats_new_item_adaptive_desc" formatted="false">Hinge-aware 50% - 50% split on foldables, full-width Overview when idle, and 1-pane portrait mode with preserved edits.</string>
+
+    <!-- v1.4.0.0 Tier 1 Adaptive Features (Workshop Mode, Keyboard Shortcuts, Drag & Drop, Multi-Instance) -->
+    <string name="workshop_mode_title">Workshop Mode</string>
+    <string name="workshop_mode_standard_view">Standard view</string>
+    <string name="workshop_front_tire">FRONT TIRE</string>
+    <string name="workshop_rear_tire">REAR TIRE</string>
+    <string name="workshop_hookless_warning">Hookless limit exceeded (5.0 bar / 72.5 psi)</string>
+
+    <string name="shortcuts_dialog_title">Keyboard Shortcuts</string>
+    <string name="shortcut_new_bike">Add a new bike</string>
+    <string name="shortcut_open_settings">Open Settings</string>
+    <string name="shortcut_save_bike">Save bike (when editing)</string>
+    <string name="shortcut_unit_bar">Switch pressure unit to bar</string>
+    <string name="shortcut_unit_psi">Switch pressure unit to PSI</string>
+    <string name="shortcut_unit_kpa">Switch pressure unit to kPa</string>
+    <string name="shortcut_toggle_favorites">Toggle favorites filter</string>
+    <string name="shortcut_show_help">Show keyboard shortcuts</string>
+    <string name="shortcut_dismiss">Close dialog, menu, or detail pane</string>
+    <string name="shortcuts_close">Close</string>
+
+    <string name="drag_drop_backup_hint">Drop JSON backup file here to restore bikes</string>
+    <string name="action_open_new_window">Open in new window</string>
+    <string name="tooltip_dismiss">Dismiss</string>
 </resources>

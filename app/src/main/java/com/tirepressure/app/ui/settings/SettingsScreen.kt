@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -57,8 +59,10 @@ import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.model.TwoPaneSplitRatio
 import com.tirepressure.app.core.util.UnitConverter
 import com.tirepressure.app.ui.components.AboutAndPrivacyCard
+import com.tirepressure.app.ui.components.AppTooltipBox
 import com.tirepressure.app.ui.components.GlassAlertDialog
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
+import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import com.tirepressure.app.ui.components.NumberInputField
 import com.tirepressure.app.ui.components.PillSelector
 import com.tirepressure.app.ui.components.SectionCard
@@ -138,7 +142,10 @@ fun SettingsScreen(
     val localGlassBackdrop = rememberGlassBackdrop()
     val effectiveGlassBackdrop = parentGlassBackdrop ?: localGlassBackdrop
 
-    CompositionLocalProvider(LocalGlassBackdrop provides effectiveGlassBackdrop) {
+    CompositionLocalProvider(
+        LocalGlassBackdrop provides effectiveGlassBackdrop,
+        LocalScreenGlassBackdrop provides localGlassBackdrop
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -147,21 +154,23 @@ fun SettingsScreen(
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(
-                        if (parentGlassBackdrop == null) {
-                            Modifier.glassBackdrop(localGlassBackdrop)
-                        } else {
-                            Modifier
-                        }
-                    )
+                    .glassBackdrop(localGlassBackdrop)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(blurRadius),
                 topBar = {
                     TopAppBar(
                         title = { Text(stringResource(id = R.string.settings_title), fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() }) },
                         navigationIcon = {
-                            IconButton(onClick = onNavigateBack) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(id = R.string.action_cancel))
+                            AppTooltipBox(
+                                tooltip = stringResource(id = R.string.action_cancel),
+                                showAbove = false
+                            ) {
+                                IconButton(
+                                    onClick = onNavigateBack,
+                                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(id = R.string.action_cancel))
+                                }
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(

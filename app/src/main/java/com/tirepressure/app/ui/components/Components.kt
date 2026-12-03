@@ -65,8 +65,21 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.platform.LocalView
@@ -330,12 +343,27 @@ fun LightMenuOverlayHost(
     val hostState = remember { LightMenuHostState() }
     var hostBounds by remember { mutableStateOf<Rect?>(null) }
     val request = hostState.currentRequest
+    val overlayFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(request) {
+        if (request != null) {
+            overlayFocusRequester.requestFocus()
+        }
+    }
 
     CompositionLocalProvider(LocalLightMenuHostState provides hostState) {
         Box(
             modifier = modifier
                 .fillMaxSize()
                 .onGloballyPositioned { hostBounds = it.boundsInWindow() }
+                .onPreviewKeyEvent { event ->
+                    if (request != null && event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+                        hostState.dismiss()
+                        true
+                    } else {
+                        false
+                    }
+                }
         ) {
             content()
 
@@ -347,6 +375,8 @@ fun LightMenuOverlayHost(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .focusRequester(overlayFocusRequester)
+                        .focusable()
                         .background(Color.Black.copy(alpha = 0.28f))
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
@@ -581,6 +611,7 @@ fun LightMenuIconButton(
             }
         },
         modifier = modifier
+            .pointerHoverIcon(PointerIcon.Hand)
             .onGloballyPositioned { anchorBounds = it.boundsInWindow() }
             .lightMenuHandOffTrigger(
                 handOff = handOff,
@@ -597,6 +628,81 @@ fun LightMenuIconButton(
             modifier = Modifier.size(iconSize)
         )
     }
+}
+
+/**
+ * Material 3 Tooltip wrapper used on standard icon-only buttons so stylus hover and
+ * desktop mouse cursors display descriptive labels. Do NOT wrap [LightMenuIconButton]
+ * with this, as TooltipBox touch long-press interferes with [LightMenuHandOff].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppTooltipBox(
+    tooltip: String?,
+    modifier: Modifier = Modifier,
+    showAbove: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    if (tooltip.isNullOrBlank()) {
+        content()
+        return
+    }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+            if (showAbove) TooltipAnchorPosition.Above else TooltipAnchorPosition.Below
+        ),
+        tooltip = {
+            PlainTooltip {
+                Text(text = tooltip)
+            }
+        },
+        state = rememberTooltipState(),
+        modifier = modifier,
+        content = content
+    )
+}
+
+/**
+ * Opens an anchored [LightMenu] via [LocalLightMenuHostState] on secondary mouse button click
+ * (right-click). Consumes the press on [PointerEventPass.Main] so nested targets (e.g. a Setup
+ * row inside a Bike card) take precedence over parent card context menus.
+ */
+@Composable
+fun Modifier.secondaryClickLightMenu(
+    entries: List<LightMenuEntry>,
+    preferRightAlign: Boolean = false
+): Modifier {
+    val menuHost = LocalLightMenuHostState.current
+    val latestEntries by rememberUpdatedState(entries)
+    var nodeBoundsInWindow by remember { mutableStateOf<Rect?>(null) }
+    return this
+        .onGloballyPositioned { nodeBoundsInWindow = it.boundsInWindow() }
+        .pointerInput(menuHost, preferRightAlign) {
+            val host = menuHost ?: return@pointerInput
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    if (event.type == PointerEventType.Press &&
+                        event.buttons.isSecondaryPressed &&
+                        event.changes.none { it.isConsumed }
+                    ) {
+                        val pos = event.changes.firstOrNull()?.position ?: Offset.Zero
+                        event.changes.forEach { it.consume() }
+                        val bounds = nodeBoundsInWindow ?: continue
+                        val anchor = Rect(
+                            offset = Offset(bounds.left + pos.x, bounds.top + pos.y),
+                            size = Size(1f, 1f)
+                        )
+                        host.show(
+                            anchorBoundsInWindow = anchor,
+                            entries = latestEntries,
+                            handOff = null,
+                            preferRightAlign = preferRightAlign
+                        )
+                    }
+                }
+            }
+        }
 }
 
 /**

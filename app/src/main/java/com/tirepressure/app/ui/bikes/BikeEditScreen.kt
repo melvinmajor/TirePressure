@@ -45,8 +45,11 @@ import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
+import com.tirepressure.app.ui.components.AppTooltipBox
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
 import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
 import androidx.compose.foundation.border
@@ -217,37 +220,59 @@ fun BikeEditScreen(
                             )
                         },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                viewModel.reset()
-                                onNavigateBack()
-                            }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(id = R.string.action_cancel))
-                    }
+                            AppTooltipBox(
+                                tooltip = stringResource(id = R.string.action_cancel),
+                                showAbove = false
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        viewModel.reset()
+                                        onNavigateBack()
+                                    },
+                                    modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(id = R.string.action_cancel))
+                                }
+                            }
                 },
                 actions = {
                     if (bikeId != "new") {
-                        IconButton(onClick = { showDeleteBikeConfirmation = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = stringResource(id = R.string.delete_bike_button),
-                                tint = MaterialTheme.colorScheme.error
-                            )
+                        AppTooltipBox(
+                            tooltip = stringResource(id = R.string.delete_bike_button),
+                            showAbove = false
+                        ) {
+                            IconButton(
+                                onClick = { showDeleteBikeConfirmation = true },
+                                modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = stringResource(id = R.string.delete_bike_button),
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
-                    IconButton(
-                        onClick = {
-                            if (name.isBlank()) {
-                                nameError = nameRequiredErrorMsg
-                                return@IconButton
-                            }
-                            viewModel.saveBike(
-                                massUnit = massUnit,
-                                nameRequiredError = nameRequiredErrorMsg,
-                                onSaved = onNavigateBack
-                            )
-                        }
+                    AppTooltipBox(
+                        tooltip = stringResource(id = R.string.action_save),
+                        showAbove = false
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = stringResource(id = R.string.action_save))
+                        IconButton(
+                            onClick = {
+                                if (name.isBlank()) {
+                                    nameError = nameRequiredErrorMsg
+                                    return@IconButton
+                                }
+                                viewModel.saveBike(
+                                    massUnit = massUnit,
+                                    nameRequiredError = nameRequiredErrorMsg,
+                                    onSaved = onNavigateBack
+                                )
+                            },
+                            modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
+                        ) {
+                            Icon(Icons.Default.Check, contentDescription = stringResource(id = R.string.action_save))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
