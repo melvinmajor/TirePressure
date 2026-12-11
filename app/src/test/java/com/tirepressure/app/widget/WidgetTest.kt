@@ -85,14 +85,19 @@ class WidgetTest {
 
     @Test
     fun testLocaleHelperResolution() {
-        val frenchLocale = com.tirepressure.app.core.util.LocaleHelper.resolveLocale(
-            language = com.tirepressure.app.core.model.AppLanguage.FRENCH
+        val cases = mapOf(
+            com.tirepressure.app.core.model.AppLanguage.FRENCH to "fr",
+            com.tirepressure.app.core.model.AppLanguage.ENGLISH to "en",
+            com.tirepressure.app.core.model.AppLanguage.DUTCH to "nl",
+            com.tirepressure.app.core.model.AppLanguage.GERMAN to "de",
+            com.tirepressure.app.core.model.AppLanguage.ITALIAN to "it",
+            com.tirepressure.app.core.model.AppLanguage.SPANISH to "es",
+            com.tirepressure.app.core.model.AppLanguage.PORTUGUESE to "pt"
         )
-        val englishLocale = com.tirepressure.app.core.util.LocaleHelper.resolveLocale(
-            language = com.tirepressure.app.core.model.AppLanguage.ENGLISH
-        )
-        assertEquals(java.util.Locale.FRENCH, frenchLocale)
-        assertEquals(java.util.Locale.ENGLISH, englishLocale)
+        cases.forEach { (lang, expectedCode) ->
+            val resolved = com.tirepressure.app.core.util.LocaleHelper.resolveLocale(language = lang)
+            assertEquals(expectedCode, resolved.language)
+        }
     }
 
     @Test

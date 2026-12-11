@@ -59,63 +59,81 @@ data class SettingsUiState(
     val isLoaded: Boolean = false
 )
 
+private data class SettingsTransientState(
+    val isUnitsExpanded: Boolean = true,
+    val isDisplayExpanded: Boolean = false,
+    val isWidgetsExpanded: Boolean = false,
+    val isBackupExpanded: Boolean = false,
+    val showResetConfirmation: Boolean = false,
+    val pendingImportPayload: BackupPayload? = null,
+    val statusMessage: UiText? = null,
+    val errorMessage: UiText? = null
+)
+
 class SettingsViewModel(
     private val preferencesRepository: PreferencesRepository,
     private val bikeRepository: BikeRepository,
-    private val backupManager: BackupManager
+    private val backupManager: BackupManager,
+    sharingStarted: SharingStarted = SharingStarted.WhileSubscribed(5_000)
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState())
-    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    private val _transientState = MutableStateFlow(SettingsTransientState())
 
-    init {
-        viewModelScope.launch {
-            val flowA = combine(
-                preferencesRepository.themeFlow,
-                preferencesRepository.appLanguageFlow,
-                preferencesRepository.riderWeightFlow,
-                preferencesRepository.massUnitFlow,
-                preferencesRepository.pressureUnitFlow
-            ) { theme, language, riderWeight, massUnit, pressureUnit ->
-                SettingsBase(theme, language, riderWeight, massUnit, pressureUnit)
-            }
-
-            val flowB = combine(
-                preferencesRepository.showWetSurfaceFlow,
-                preferencesRepository.showSnowSurfaceFlow,
-                preferencesRepository.defaultOverviewCompactFlow,
-                preferencesRepository.favoriteModeFlow,
-                preferencesRepository.accentColorFlow
-            ) { wet, snow, defaultCompact, favMode, accent ->
-                SettingsExtras(wet, snow, defaultCompact, favMode, accent)
-            }
-
-            combine(
-                flowA,
-                flowB,
-                preferencesRepository.twoPaneSplitRatioFlow,
-                preferencesRepository.isTwoPaneSplitRatioOverriddenFlow
-            ) { base, extras, splitRatio, isOverridden ->
-                _uiState.update { current ->
-                    current.copy(
-                        theme = base.theme,
-                        language = base.language,
-                        riderWeightKg = base.riderWeight,
-                        massUnit = base.massUnit,
-                        pressureUnit = base.pressureUnit,
-                        showWetSurface = extras.showWet,
-                        showSnowSurface = extras.showSnow,
-                        defaultOverviewCompact = extras.defaultCompact,
-                        favoriteMode = extras.favMode,
-                        accentColor = extras.accent,
-                        twoPaneSplitRatio = splitRatio,
-                        isTwoPaneSplitRatioUserOverridden = isOverridden,
-                        isLoaded = true
-                    )
-                }
-            }.collect()
-        }
+    private val flowA = combine(
+        preferencesRepository.themeFlow,
+        preferencesRepository.appLanguageFlow,
+        preferencesRepository.riderWeightFlow,
+        preferencesRepository.massUnitFlow,
+        preferencesRepository.pressureUnitFlow
+    ) { theme, language, riderWeight, massUnit, pressureUnit ->
+        SettingsBase(theme, language, riderWeight, massUnit, pressureUnit)
     }
+
+    private val flowB = combine(
+        preferencesRepository.showWetSurfaceFlow,
+        preferencesRepository.showSnowSurfaceFlow,
+        preferencesRepository.defaultOverviewCompactFlow,
+        preferencesRepository.favoriteModeFlow,
+        preferencesRepository.accentColorFlow
+    ) { wet, snow, defaultCompact, favMode, accent ->
+        SettingsExtras(wet, snow, defaultCompact, favMode, accent)
+    }
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        flowA,
+        flowB,
+        preferencesRepository.twoPaneSplitRatioFlow,
+        preferencesRepository.isTwoPaneSplitRatioOverriddenFlow,
+        _transientState
+    ) { base, extras, splitRatio, isOverridden, transient ->
+        SettingsUiState(
+            theme = base.theme,
+            language = base.language,
+            riderWeightKg = base.riderWeight,
+            massUnit = base.massUnit,
+            pressureUnit = base.pressureUnit,
+            showWetSurface = extras.showWet,
+            showSnowSurface = extras.showSnow,
+            defaultOverviewCompact = extras.defaultCompact,
+            favoriteMode = extras.favMode,
+            accentColor = extras.accent,
+            twoPaneSplitRatio = splitRatio,
+            isTwoPaneSplitRatioUserOverridden = isOverridden,
+            isUnitsExpanded = transient.isUnitsExpanded,
+            isDisplayExpanded = transient.isDisplayExpanded,
+            isWidgetsExpanded = transient.isWidgetsExpanded,
+            isBackupExpanded = transient.isBackupExpanded,
+            showResetConfirmation = transient.showResetConfirmation,
+            pendingImportPayload = transient.pendingImportPayload,
+            statusMessage = transient.statusMessage,
+            errorMessage = transient.errorMessage,
+            isLoaded = true
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = sharingStarted,
+        initialValue = SettingsUiState()
+    )
 
     fun setShowWetSurface(show: Boolean) {
         viewModelScope.launch {
@@ -155,19 +173,19 @@ class SettingsViewModel(
     }
 
     fun toggleUnitsExpanded() {
-        _uiState.update { it.copy(isUnitsExpanded = !it.isUnitsExpanded) }
+        _transientState.update { it.copy(isUnitsExpanded = !it.isUnitsExpanded) }
     }
 
     fun toggleDisplayExpanded() {
-        _uiState.update { it.copy(isDisplayExpanded = !it.isDisplayExpanded) }
+        _transientState.update { it.copy(isDisplayExpanded = !it.isDisplayExpanded) }
     }
 
     fun toggleWidgetsExpanded() {
-        _uiState.update { it.copy(isWidgetsExpanded = !it.isWidgetsExpanded) }
+        _transientState.update { it.copy(isWidgetsExpanded = !it.isWidgetsExpanded) }
     }
 
     fun toggleBackupExpanded() {
-        _uiState.update { it.copy(isBackupExpanded = !it.isBackupExpanded) }
+        _transientState.update { it.copy(isBackupExpanded = !it.isBackupExpanded) }
     }
 
     fun setRiderWeight(weightKg: Double) {
@@ -201,18 +219,18 @@ class SettingsViewModel(
     }
 
     fun requestReset() {
-        _uiState.update { it.copy(showResetConfirmation = true) }
+        _transientState.update { it.copy(showResetConfirmation = true) }
     }
 
     fun cancelReset() {
-        _uiState.update { it.copy(showResetConfirmation = false) }
+        _transientState.update { it.copy(showResetConfirmation = false) }
     }
 
     fun confirmReset(onResetCompleted: (() -> Unit)? = null) {
         viewModelScope.launch {
             bikeRepository.clearAll()
             preferencesRepository.clear()
-            _uiState.update {
+            _transientState.update {
                 it.copy(
                     showResetConfirmation = false,
                     statusMessage = UiText(resId = R.string.settings_reset_success)
@@ -223,7 +241,7 @@ class SettingsViewModel(
     }
 
     fun clearMessages() {
-        _uiState.update { it.copy(statusMessage = null, errorMessage = null) }
+        _transientState.update { it.copy(statusMessage = null, errorMessage = null) }
     }
 
     fun exportBackup(outputStream: OutputStream) {
@@ -231,9 +249,9 @@ class SettingsViewModel(
             try {
                 val jsonString = backupManager.exportToJson()
                 outputStream.bufferedWriter().use { it.write(jsonString) }
-                _uiState.update { it.copy(statusMessage = UiText(resId = R.string.settings_backup_export_success)) }
+                _transientState.update { it.copy(statusMessage = UiText(resId = R.string.settings_backup_export_success)) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = UiText(resId = R.string.settings_backup_export_error, formatArgs = listOf(e.localizedMessage ?: ""))) }
+                _transientState.update { it.copy(errorMessage = UiText(resId = R.string.settings_backup_export_error, formatArgs = listOf(e.localizedMessage ?: ""))) }
             }
         }
     }
@@ -244,7 +262,7 @@ class SettingsViewModel(
                 val jsonString = inputStream.bufferedReader().use { it.readText() }
                 readAndValidateImportJson(jsonString)
             } catch (e: Exception) {
-                _uiState.update { it.copy(errorMessage = UiText(resId = R.string.settings_backup_import_read_error, formatArgs = listOf(e.localizedMessage ?: ""))) }
+                _transientState.update { it.copy(errorMessage = UiText(resId = R.string.settings_backup_import_read_error, formatArgs = listOf(e.localizedMessage ?: ""))) }
             }
         }
     }
@@ -252,24 +270,24 @@ class SettingsViewModel(
     fun readAndValidateImportJson(jsonString: String) {
         when (val result = backupManager.validateAndParseJson(jsonString)) {
             is BackupResult.Success -> {
-                _uiState.update { it.copy(pendingImportPayload = result.data) }
+                _transientState.update { it.copy(pendingImportPayload = result.data) }
             }
             is BackupResult.Error -> {
-                _uiState.update { it.copy(errorMessage = UiText(rawText = result.message)) }
+                _transientState.update { it.copy(errorMessage = UiText(rawText = result.message)) }
             }
         }
     }
 
     fun cancelImport() {
-        _uiState.update { it.copy(pendingImportPayload = null) }
+        _transientState.update { it.copy(pendingImportPayload = null) }
     }
 
     fun confirmImport(merge: Boolean) {
-        val payload = _uiState.value.pendingImportPayload ?: return
+        val payload = _transientState.value.pendingImportPayload ?: return
         viewModelScope.launch {
             when (val result = backupManager.restorePayload(payload, merge)) {
                 is BackupResult.Success -> {
-                    _uiState.update {
+                    _transientState.update {
                         it.copy(
                             pendingImportPayload = null,
                             statusMessage = UiText(resId = R.string.settings_backup_import_success, formatArgs = listOf(result.data))
@@ -277,7 +295,7 @@ class SettingsViewModel(
                     }
                 }
                 is BackupResult.Error -> {
-                    _uiState.update {
+                    _transientState.update {
                         it.copy(
                             pendingImportPayload = null,
                             errorMessage = UiText(rawText = result.message)

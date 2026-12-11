@@ -14,6 +14,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+data class BikeEditEditableSnapshot(
+    val name: String,
+    val brand: String,
+    val model: String,
+    val yearInput: String,
+    val frameSize: String,
+    val bikeCategory: BikeCategory,
+    val bikeWeightInput: String,
+    val isDefault: Boolean,
+    val setups: List<WheelSetup>
+)
+
 data class BikeEditUiState(
     val initialBikeId: String? = null,
     val loadedSetupId: String? = null,
@@ -39,8 +51,27 @@ data class BikeEditUiState(
     val addSetupDraft: AddSetupDraft? = null,
     val showDeleteBikeConfirmation: Boolean = false,
     val setupToDeleteId: String? = null,
-    val nameError: String? = null
-)
+    val nameError: String? = null,
+    val initialSnapshot: BikeEditEditableSnapshot? = null
+) {
+    fun toEditableSnapshot(): BikeEditEditableSnapshot = BikeEditEditableSnapshot(
+        name = name,
+        brand = brand,
+        model = model,
+        yearInput = yearInput,
+        frameSize = frameSize,
+        bikeCategory = bikeCategory,
+        bikeWeightInput = bikeWeightInput,
+        isDefault = isDefault,
+        setups = setups
+    )
+
+    val hasUnsavedChanges: Boolean
+        get() {
+            val baseline = initialSnapshot ?: return false
+            return isLoaded && toEditableSnapshot() != baseline
+        }
+}
 
 class BikeEditViewModel(
     private val bikeRepository: BikeRepository
@@ -91,7 +122,7 @@ class BikeEditViewModel(
                     isWidthInInches = defaultStyle.isMtbInches
                 )
             )
-            _uiState.value = BikeEditUiState(
+            val loadedState = BikeEditUiState(
                 initialBikeId = "new",
                 loadedSetupId = null,
                 isLoaded = true,
@@ -113,6 +144,7 @@ class BikeEditViewModel(
                 selectedSetupIndex = 0,
                 isSameWheels = true
             )
+            _uiState.value = loadedState.copy(initialSnapshot = loadedState.toEditableSnapshot())
         } else {
             viewModelScope.launch {
                 val existing = bikeRepository.getBikeById(bikeId)
@@ -128,7 +160,7 @@ class BikeEditViewModel(
                     val activeSetup = existingSetups[targetIndex]
                     val sameWheels = computeIsSameWheels(activeSetup, existing.category)
 
-                    _uiState.value = BikeEditUiState(
+                    val loadedState = BikeEditUiState(
                         initialBikeId = bikeId,
                         loadedSetupId = initialSetupId,
                         isLoaded = true,
@@ -150,8 +182,12 @@ class BikeEditViewModel(
                         selectedSetupIndex = targetIndex,
                         isSameWheels = sameWheels
                     )
+                    _uiState.value = loadedState.copy(initialSnapshot = loadedState.toEditableSnapshot())
                 } else {
-                    _uiState.update { it.copy(isLoaded = true, initialBikeId = bikeId, loadedSetupId = initialSetupId) }
+                    _uiState.update {
+                        val updated = it.copy(isLoaded = true, initialBikeId = bikeId, loadedSetupId = initialSetupId)
+                        updated.copy(initialSnapshot = updated.toEditableSnapshot())
+                    }
                 }
             }
         }

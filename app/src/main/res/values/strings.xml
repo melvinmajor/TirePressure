@@ -128,6 +128,11 @@
     <string name="settings_lang_system">Auto</string>
     <string name="settings_lang_fr">Français</string>
     <string name="settings_lang_en">English</string>
+    <string name="settings_lang_nl">Nederlands</string>
+    <string name="settings_lang_de">Deutsch</string>
+    <string name="settings_lang_it">Italiano</string>
+    <string name="settings_lang_es">Español</string>
+    <string name="settings_lang_pt">Português</string>
     <string name="settings_units">Units of Measure</string>
     <string name="settings_mass_unit">Weight Unit</string>
     <string name="settings_pressure_unit">Pressure Unit</string>
@@ -257,7 +262,7 @@
     <string name="settings_units_surfaces_desc">Measurement units and calculated surface conditions</string>
     <string name="settings_display_language_title">Display &amp; Language</string>
     <string name="settings_display_language_desc">Visual theme and application language</string>
-    <string name="settings_language_desc">Switch between French and English, or match your Android system language.</string>
+    <string name="settings_language_desc">Choose from 7 languages (English, French, Dutch, German, Italian, Spanish, Portuguese), or match your Android system language.</string>
     <string name="settings_backup_desc">Backup your bikes to an external JSON file or restore your profiles.</string>
     <string name="settings_export_btn">Export</string>
     <string name="settings_import_btn">Import</string>
@@ -415,4 +420,18 @@
     <string name="whats_new_140_drag_window_desc">Drag pressure badges out, drop JSON backups to restore, and open bikes in new windows.</string>
     <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Reliability</string>
     <string name="whats_new_140_api37_desc">Updated for Android 17 with full adaptive standards compliance and preserved widget config state.</string>
+
+    <!-- v1.4.1.0 What's New Highlights -->
+    <string name="whats_new_141_languages_title">5 New Languages</string>
+    <string name="whats_new_141_languages_desc">Dutch, German, Italian, Spanish, and Portuguese join English &amp; French (7 languages total).</string>
+    <string name="whats_new_141_picker_title">Redesigned Dropdown Selectors</string>
+    <string name="whats_new_141_picker_desc">Unified elevated selectors across the app with translucent Liquid Glass menus, rotating accent chevrons, contextual details, and smooth scrolling for long labels.</string>
+    <string name="whats_new_141_offline_title">Full Offline &amp; Widget Support</string>
+    <string name="whats_new_141_offline_desc">All 7 languages are bundled offline across every screen, Home Screen widgets, and Android 13+ per-app language settings.</string>
+    <string name="whats_new_141_optim_title">Performance &amp; Memory Optimization</string>
+    <string name="whats_new_141_optim_desc">Deeper R8 code optimization, 99% lower logo &amp; widget bitmap RAM usage, and lifecycle-aware background updates.</string>
+    <string name="unsaved_changes_workshop_title">Unsaved changes</string>
+    <string name="unsaved_changes_workshop_message">You have unsaved changes on this bike or setup. Opening Workshop Mode will discard them. Do you want to continue?</string>
+    <string name="unsaved_changes_workshop_confirm">Open Workshop</string>
+    <string name="unsaved_changes_workshop_stay">Keep editing</string>
 </resources>

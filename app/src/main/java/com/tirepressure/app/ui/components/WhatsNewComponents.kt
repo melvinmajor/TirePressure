@@ -14,12 +14,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,29 +49,24 @@ private data class WhatsNewHighlight(
 
 private val LATEST_HIGHLIGHTS = listOf(
     WhatsNewHighlight(
-        icon = Icons.Default.AutoAwesome,
-        titleRes = R.string.whats_new_140_glass_title,
-        descRes = R.string.whats_new_140_glass_desc
+        icon = Icons.Default.Language,
+        titleRes = R.string.whats_new_141_languages_title,
+        descRes = R.string.whats_new_141_languages_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.Build,
-        titleRes = R.string.whats_new_140_postures_title,
-        descRes = R.string.whats_new_140_postures_desc
+        icon = Icons.Default.Tune,
+        titleRes = R.string.whats_new_141_picker_title,
+        descRes = R.string.whats_new_141_picker_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.Default.Keyboard,
-        titleRes = R.string.whats_new_140_desktop_title,
-        descRes = R.string.whats_new_140_desktop_desc
+        icon = Icons.Default.Widgets,
+        titleRes = R.string.whats_new_141_offline_title,
+        descRes = R.string.whats_new_141_offline_desc
     ),
     WhatsNewHighlight(
-        icon = Icons.AutoMirrored.Filled.OpenInNew,
-        titleRes = R.string.whats_new_140_drag_window_title,
-        descRes = R.string.whats_new_140_drag_window_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.Verified,
-        titleRes = R.string.whats_new_140_api37_title,
-        descRes = R.string.whats_new_140_api37_desc
+        icon = Icons.Default.Speed,
+        titleRes = R.string.whats_new_141_optim_title,
+        descRes = R.string.whats_new_141_optim_desc
     )
 )
 

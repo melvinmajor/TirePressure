@@ -1,0 +1,437 @@
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="app_tagline">Calculadora de presión de precisión para Carretera, Gravel y MTB</string>
+
+    <!-- Navigation -->
+    <string name="nav_bikes">Mis bicis</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Bienvenido a TirePressure</string>
+    <string name="onboarding_welcome_desc">Optimiza la resistencia a la rodadura, el agarre y la comodidad con cálculos científicos de código abierto basados en la deformación del neumático.</string>
+    <string name="onboarding_weight_prompt">Para empezar, ¿cuál es tu peso habitual en ruta?</string>
+    <string name="onboarding_weight_desc">Este peso sirve de referencia para calcular las presiones ideales de todas tus bicicletas y juegos de ruedas. Puedes editarlo en cualquier momento en Ajustes.</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_step1_title">Múltiples configuraciones</string>
+    <string name="onboarding_step1_desc">Cada bicicleta puede guardar varias configuraciones de ruedas y cubiertas (lisos de verano, entreno invernal, barro...).</string>
+    <string name="onboarding_step2_title">Presiones al instante para cada terreno</string>
+    <string name="onboarding_step2_desc">Consulta de un vistazo las presiones recomendadas para cada salida: asfalto seco, mojado o senderos embarrados.</string>
+    <string name="onboarding_step3_title">Seguridad y normas ETRTO</string>
+    <string name="onboarding_step3_desc">Recibe avisos inmediatos si la presión recomendada supera los límites para llantas Hookless sin gancho (máx. 5,0 bar / 72,5 psi).</string>
+    <string name="onboarding_step4_title">Apariencia personalizada</string>
+    <string name="onboarding_step4_desc">Elige tu color de acento favorito y el tema claro u oscuro.</string>
+    <string name="onboarding_get_started">Empezar</string>
+
+    <!-- Overview Screen (Home) -->
+    <string name="overview_title">Mis bicis y presiones</string>
+    <string name="overview_add_bike">Añadir bici</string>
+    <string name="overview_add_config">Añadir perfil</string>
+    <string name="overview_no_bikes">Aún no hay bicis guardadas</string>
+    <string name="overview_no_bikes_desc">Añade tu primera bicicleta para ver al instante las presiones óptimas en cada superficie.</string>
+    <string name="onboarding_weight_error">Introduce un peso válido (de 30 a 200 kg)</string>
+    <string name="overview_dry">Seco</string>
+    <string name="overview_wet">Mojado</string>
+    <string name="overview_snow">Barro</string>
+
+    <!-- Bike & Config -->
+    <string name="bike_name_label">Nombre de la bici</string>
+    <string name="bike_discipline">Disciplina</string>
+    <string name="bike_weight">Peso de la bici</string>
+    <string name="config_name_label">Nombre del perfil</string>
+    <string name="config_default_name">Perfil principal</string>
+    <string name="luggage_weight">Peso de equipaje / carga</string>
+    <string name="wheel_front">Rueda Delantera</string>
+    <string name="wheel_rear">Rueda Trasera</string>
+    <string name="tire_width">Ancho de cubierta</string>
+    <string name="inner_rim_width">Ancho interno de llanta</string>
+    <string name="rim_type">Tipo de llanta</string>
+    <string name="tire_casing">Carcasa</string>
+    <string name="wheel_diameter">Diámetro de rueda</string>
+    <string name="mullet_mode">Configuración Mullet / MX</string>
+    <string name="mullet_mode_same">Iguales (D y T)</string>
+    <string name="mullet_mode_mixed">Mullet (D ≠ T)</string>
+    <string name="mullet_front_diameter">Diámetro rueda delantera</string>
+    <string name="mullet_rear_diameter">Diámetro rueda trasera</string>
+    <string name="mullet_badge">Mullet activo: rueda delantera mayor para superar obstáculos y trasera más ágil</string>
+    <string name="copy_front_to_rear">Copiar delantera a trasera</string>
+
+    <!-- Actions -->
+    <string name="action_add">Añadir</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_duplicate">Duplicar</string>
+    <string name="action_create">Crear</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_copy_pressures">Copiar presiones</string>
+    <string name="action_copied">¡Presiones copiadas al portapapeles!</string>
+    <string name="action_clear">Borrar</string>
+    <string name="action_more_options">Más opciones</string>
+    <string name="action_expand">Expandir</string>
+    <string name="action_collapse">Contraer</string>
+    <string name="warning_title">Advertencia</string>
+    <string name="bike_year_unknown_or_pre_1980">Sin año (desconocido / anterior a 1980)</string>
+
+    <!-- Add Setup Dialog -->
+    <string name="add_setup_dialog_title">Nuevo perfil</string>
+    <string name="add_setup_name_label">Nombre del perfil</string>
+    <string name="setup_default_prefix">Perfil</string>
+    <string name="add_setup_template_title">Plantilla inicial</string>
+    <string name="add_setup_template_default">Predeterminado para esta bici (%1$s)</string>
+    <string name="add_setup_template_default_desc">Carga el peso específico de esta bici (%1$s %2$s) y su disciplina con ruedas estándar.</string>
+    <string name="add_setup_template_existing">Usar un perfil existente como plantilla</string>
+    <string name="add_setup_template_existing_desc">Copia medidas de rueda, ancho de cubierta y carcasa de un perfil existente de esta bici.</string>
+    <string name="add_setup_select_existing">Selecciona perfil a copiar:</string>
+
+    <!-- Disciplines -->
+    <string name="style_road">Carretera</string>
+    <string name="style_gravel">Gravel</string>
+    <string name="style_cross">Ciclocross</string>
+    <string name="style_xc_mtb">MTB XC</string>
+    <string name="style_trail_mtb">MTB Trail</string>
+    <string name="style_enduro_mtb">MTB Enduro</string>
+    <string name="style_dh_mtb">MTB Descenso</string>
+    <string name="style_fat">Fat Bike</string>
+    <string name="style_commute">Urbana</string>
+
+    <!-- Bike Categories -->
+    <string name="bike_category_label">Categoría de bici</string>
+    <string name="bike_category_desc">Carretera, Gravel, MTB o Urbana</string>
+    <string name="category_road">Carretera</string>
+    <string name="category_gravel">Gravel</string>
+    <string name="category_mtb">MTB</string>
+    <string name="category_commute">Urbana</string>
+
+    <!-- Rim types -->
+    <string name="rim_tubeless_straight">Tubeless Hookless (Sin gancho)</string>
+    <string name="rim_tubeless_crochet">Tubeless con gancho</string>
+    <string name="rim_tubes">Cámara (Cubierta)</string>
+    <string name="rim_tubular">Tubular</string>
+    <string name="rim_zipp_303_xplr">Wide Aero Hookless (32mm+)</string>
+
+    <!-- Casings -->
+    <string name="casing_standard">Estándar</string>
+    <string name="casing_thin">Fina / Flexible</string>
+    <string name="casing_reinforced">Reforzada (EXO, Grid, etc.)</string>
+    <string name="casing_double">Doble carcasa (DH, DoubleDown)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_rider_profile">Perfil del ciclista</string>
+    <string name="settings_rider_weight">Peso del ciclista</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme_system">Sistema (auto)</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_language">Idioma de la app</string>
+    <string name="settings_lang_system">Auto</string>
+    <string name="settings_lang_fr">Français</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_nl">Nederlands</string>
+    <string name="settings_lang_de">Deutsch</string>
+    <string name="settings_lang_it">Italiano</string>
+    <string name="settings_lang_es">Español</string>
+    <string name="settings_lang_pt">Português</string>
+    <string name="settings_units">Unidades de medida</string>
+    <string name="settings_mass_unit">Unidad de peso</string>
+    <string name="settings_pressure_unit">Unidad de presión</string>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="settings_export">Exportar datos (JSON)</string>
+    <string name="settings_import">Importar datos (JSON)</string>
+    <string name="settings_reset">Restablecer aplicación</string>
+    <string name="settings_about">Acerca de y privacidad</string>
+    <string name="settings_privacy_badge">100% Sin conexión • Cero rastreo</string>
+    <string name="settings_reset_confirm_title">¿Borrar todos los datos?</string>
+    <string name="settings_reset_confirm_msg">Se eliminarán todas tus bicicletas y configuraciones guardadas.</string>
+
+    <!-- Widgets -->
+    <string name="widget_single_bike_name">Bici y perfiles</string>
+    <string name="widget_single_bike_desc">Presiones óptimas para la bici seleccionada.</string>
+    <string name="widget_all_bikes_name">Todas las bicis y perfiles</string>
+    <string name="widget_all_bikes_desc">Resumen desplazable de todas tus bicis y perfiles.</string>
+    <string name="widget_config_title">Configurar widget</string>
+    <string name="widget_config_choose_bike">Seleccionar bici</string>
+    <string name="widget_config_theme">Apariencia del widget</string>
+    <string name="widget_theme_system">Sistema (Auto)</string>
+    <string name="widget_theme_light">Claro</string>
+    <string name="widget_theme_dark">Oscuro</string>
+    <string name="widget_config_apply">Aplicar widget</string>
+    <string name="widget_front_abbr">D</string>
+    <string name="widget_rear_abbr">T</string>
+    <string name="widget_front_full">Delantera</string>
+    <string name="widget_rear_full">Trasera</string>
+    <string name="widget_no_bikes">No hay bicis guardadas</string>
+    <string name="widget_no_bikes_desc">Abre TirePressure para añadir tu primera bici.</string>
+    <string name="widget_tap_to_open">Toca para abrir la app</string>
+    <string name="settings_widget_section">Widgets</string>
+    <string name="settings_widget_desc">Consulta las presiones recomendadas de un vistazo desde tu pantalla de inicio.</string>
+
+    <!-- Bike Metadata & Units -->
+    <string name="bike_brand_label">Marca</string>
+    <string name="bike_model_label">Modelo</string>
+    <string name="bike_year_label">Año</string>
+    <string name="bike_name_placeholder">ej. Mi Gravel, MTB Trail</string>
+    <string name="bike_brand_placeholder">ej. Trek</string>
+    <string name="bike_model_placeholder">ej. Supercaliber</string>
+    <string name="bike_year_placeholder">ej. 2024</string>
+    <string name="bike_size_label">Talla del cuadro</string>
+    <string name="bike_size_placeholder">ej. M, L, 54 cm, 17,5\"</string>
+    <string name="edit_bike_dialog_title">Editar bici</string>
+    <string name="edit_bike_dialog_desc">Al cambiar el peso se recalcularán todos los perfiles.</string>
+    <string name="unit_mm">mm</string>
+    <string name="unit_inch">in</string>
+    <string name="unit_kg">Kilogramos (kg)</string>
+    <string name="unit_lb">Libras (lb)</string>
+    <string name="unit_bar">bar</string>
+    <string name="unit_psi">psi</string>
+    <string name="unit_kpa">kPa</string>
+    <string name="tire_width_unit">Unidad de ancho de cubierta</string>
+
+    <!-- Surface Conditions Display -->
+    <string name="settings_surfaces_title">Superficies calculadas</string>
+    <string name="settings_surfaces_desc">Elige qué condiciones de superficie calcular y mostrar. Seco siempre se incluye.</string>
+    <string name="setup_surfaces_title">Superficies calculadas</string>
+    <string name="setup_surfaces_desc">Elige qué condiciones mostrar para este perfil (Seco es siempre obligatorio).</string>
+    <string name="surface_dry_mandatory">Seco (Obligatorio)</string>
+    <string name="surface_wet_label">Mojado</string>
+    <string name="surface_snow_label">Barro</string>
+    <string name="surfaces_count_3">3 condiciones: Seco, Mojado y Barro</string>
+    <string name="surfaces_count_2_wet">2 condiciones: Seco y Mojado</string>
+    <string name="surfaces_count_2_snow">2 condiciones: Seco y Barro</string>
+    <string name="surfaces_count_1">1 condición: Solo Seco</string>
+
+    <!-- Deletion Confirmations -->
+    <string name="delete_bike_dialog_title">¿Eliminar bici?</string>
+    <string name="delete_bike_dialog_msg">¿Seguro que quieres eliminar \"%1$s\"? Todos los perfiles y configuraciones de esta bici se eliminarán permanentemente.</string>
+    <string name="delete_bike_button">Eliminar bici</string>
+    <string name="delete_bike_danger_zone">Zona de peligro</string>
+    <string name="delete_bike_danger_desc">Elimina permanentemente esta bici y todos sus perfiles de tu garaje.</string>
+    <string name="delete_setup_dialog_title">¿Eliminar perfil?</string>
+    <string name="delete_setup_dialog_msg">¿Seguro que quieres eliminar el perfil \"%1$s\"?</string>
+    <string name="delete_setup_button">Eliminar perfil</string>
+
+    <!-- Overview Extra Strings -->
+    <string name="overview_rider_label">Ciclista:</string>
+    <string name="overview_pressures_display_in">Presiones en:</string>
+    <string name="overview_bike_weight">%1$s %2$s</string>
+    <string name="overview_config_count_one">1 perfil</string>
+    <string name="overview_config_count_many">%1$d perfiles</string>
+    <string name="overview_edit_bike_info">Editar datos de la bici</string>
+    <string name="overview_configure_wheels">Configurar ruedas y perfiles</string>
+    <string name="overview_duplicate_bike">Duplicar bici</string>
+    <string name="overview_edit_setup">Editar perfil</string>
+    <string name="overview_duplicate_setup">Duplicar este perfil</string>
+    <string name="overview_collapse_bike">Contraer bici</string>
+    <string name="overview_expand_bike">Expandir bici</string>
+    <string name="overview_badge_default">Bici favorita</string>
+    <string name="overview_badge_favorite">Bici favorita</string>
+    <string name="overview_set_as_favorite">Marcar como favorita</string>
+    <string name="overview_remove_favorite">Quitar de favoritas</string>
+    <string name="overview_frame_size">Talla %1$s</string>
+    <string name="overview_toast_copied">¡Presiones copiadas!</string>
+    <string name="overview_toast_setup_created">¡Perfil \"%1$s\" creado!</string>
+    <string name="overview_toast_bike_updated">¡Bici actualizada!</string>
+    <string name="overview_subtitle">Berto 15% Drop • Multi-superficie</string>
+    <string name="overview_view_simplified">Vista compacta</string>
+    <string name="overview_view_detailed">Vista detallada</string>
+    <string name="bike_edit_live_preview_title">Presiones calculadas en vivo</string>
+    <string name="overview_luggage_weight_short">+%1$s %2$s</string>
+    <string name="rim_tubes_short">Cámara</string>
+    <string name="rim_tubeless_badge">Tubeless</string>
+
+    <!-- Bike Edit & Collapsible Sections -->
+    <string name="bike_edit_title_new">Nueva bici</string>
+    <string name="bike_edit_title_edit">Editar perfil</string>
+    <string name="bike_general_info_section">Información general</string>
+    <string name="bike_general_info_readonly_notice">Estos datos se comparten entre todos los perfiles de esta bici. Para editarlos, usa \"Editar datos de la bici\" en la pantalla principal.</string>
+    <string name="bike_is_default_checkbox">Marcar como bici favorita</string>
+    <string name="bike_is_favorite_checkbox">Marcar como bici favorita</string>
+    <string name="bike_setups_section_title">Configuración de ruedas y cubiertas (%1$d)</string>
+    <string name="bike_setups_section_desc">Una bicicleta puede tener varias configuraciones para distintas salidas.</string>
+    <string name="bike_setup_name_label">Nombre del perfil</string>
+    <string name="bike_setup_style_label">Disciplina / Estilo de conducción para este perfil:</string>
+    <string name="bike_setup_style_default">Predeterminada (%1$s: %2$s)</string>
+    <string name="bike_setup_style_custom">Disciplina específica: %1$s</string>
+    <string name="bike_name_required_error">Introduce un nombre para tu bici</string>
+    <string name="bike_expand_section">Expandir sección</string>
+    <string name="bike_collapse_section">Contraer sección</string>
+
+    <!-- Settings Grouped Sections & Localization -->
+    <string name="settings_units_surfaces_title">Unidades y cálculos</string>
+    <string name="settings_units_surfaces_desc">Unidades de medida y condiciones de superficie calculadas</string>
+    <string name="settings_display_language_title">Apariencia e idioma</string>
+    <string name="settings_display_language_desc">Tema visual e idioma de la aplicación</string>
+    <string name="settings_language_desc">Elige entre 7 idiomas (español, inglés, francés, neerlandés, alemán, italiano, portugués) o sigue el idioma de tu sistema Android.</string>
+    <string name="settings_backup_desc">Haz una copia de seguridad de tus bicis en un archivo JSON externo o restaura tus perfiles.</string>
+    <string name="settings_export_btn">Exportar</string>
+    <string name="settings_import_btn">Importar</string>
+    <string name="settings_reset_all_data">Borrar todos los datos</string>
+    <string name="settings_reset_dialog_title">¿Borrar todos los datos?</string>
+    <string name="settings_reset_dialog_msg">Todas tus configuraciones de bicicletas y preferencias se eliminarán permanentemente.</string>
+    <string name="settings_import_dialog_title">Restaurar copia</string>
+    <string name="settings_import_dialog_msg">El archivo contiene %1$d bici(s) guardada(s) el %2$s.\n\n¿Quieres reemplazar todas las bicis actuales o combinarlas con los datos existentes?</string>
+    <string name="settings_import_merge">Combinar</string>
+    <string name="settings_import_replace">Reemplazar todo</string>
+
+    <!-- About & Privacy -->
+    <string name="about_privacy_title">Acerca de y privacidad</string>
+    <string name="about_offline_title">🔒 100% Sin conexión • Cero rastreo</string>
+    <string name="about_offline_desc">Esta aplicación no requiere conexión a Internet ni cuenta, no transmite ningún dato y no contiene anuncios ni rastreadores.</string>
+    <string name="about_physics_title">⚙️ Física del neumático y modelo Open Source</string>
+    <string name="about_physics_desc" formatted="false">Algoritmo de código abierto basado en los estudios de Frank Berto (15% de deformación óptima), modelado de impedancia a la rodadura y estándares ETRTO / ISO. Recomendaciones fiables calculadas 100% sin conexión.</string>
+    <string name="about_version_license">Versión %1$s • Código abierto (Licencia MIT)</string>
+    <string name="overview_front">Del.</string>
+    <string name="overview_rear">Tras.</string>
+
+    <!-- App Info Screen -->
+    <string name="app_info_title">Info de la app</string>
+    <string name="app_info_github_title">GitHub</string>
+    <string name="app_info_github_url">melvinmajor/TirePressure</string>
+    <string name="app_info_algorithm_title">📐 Adaptaciones del algoritmo de Frank Berto</string>
+    <string name="app_info_algorithm_desc">La fórmula clásica de Frank Berto se diseñó para equilibrio estático. TirePressure la mejora con deformación dinámica, puntos críticos de resistencia a la rodadura, influencia del ancho interno de llanta y límites ETRTO hookless.\n\nPara garantizar presiones realistas en disciplinas modernas (Carretera, Gravel, Enduro, Descenso), nuestro modelo está calibrado frente a referencias de la industria (como la app SRAM AXS) manteniendo una implementación física matemática propia, de código abierto y 100% sin conexión.</string>
+
+    <!-- Default Overview Layout Setting -->
+    <string name="settings_default_overview_title">Vista predeterminada</string>
+    <string name="settings_default_overview_desc">Elige si TirePressure se abre en vista Detallada o Compacta.</string>
+    <string name="overview_mode_detailed">Detallada</string>
+    <string name="overview_mode_compact">Compacta</string>
+
+    <!-- Same Wheels Synchronization -->
+    <string name="bike_same_wheels_label">Rueda delantera y trasera idénticas</string>
+    <string name="bike_same_wheels_desc">Sincroniza automáticamente las especificaciones de llanta y cubierta desde la rueda delantera.</string>
+    <string name="bike_same_wheels_badge">Idéntica a la rueda delantera (sincronizada)</string>
+    <string name="bike_year_picker_title">Seleccionar año</string>
+
+    <!-- Add Setup Dialog Extra Strings -->
+    <string name="add_setup_discipline_title">Disciplina / Modalidad para este perfil:</string>
+    <string name="add_setup_summary_title">Características del perfil:</string>
+    <string name="add_setup_summary_rider">Peso de ciclista de referencia: %1$s %2$s</string>
+    <string name="add_setup_summary_bike">Peso de la bici: %1$s %2$s</string>
+    <string name="add_setup_summary_luggage">Peso del equipaje: %1$s %2$s</string>
+    <string name="add_setup_summary_front_wheel">Llanta delantera: %1$s mm (%2$s)</string>
+    <string name="add_setup_summary_front_tire">Cubierta delantera: %1$s mm (%2$s)</string>
+    <string name="add_setup_summary_rear_wheel">Llanta trasera: %1$s mm (%2$s)</string>
+    <string name="add_setup_summary_rear_tire">Cubierta trasera: %1$s mm (%2$s)</string>
+
+    <!-- Missing Localized Keys -->
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_done">Listo</string>
+    <string name="unit_inch_abbr">in</string>
+    <string name="overview_duplicate_suffix">(copia)</string>
+    <string name="settings_reset_success">Se han borrado todos los datos.</string>
+    <string name="settings_backup_export_success">¡Copia de seguridad exportada!</string>
+    <string name="settings_backup_export_error">Error al exportar: %1$s</string>
+    <string name="settings_backup_import_read_error">No se pudo leer el archivo: %1$s</string>
+    <string name="settings_backup_import_success">¡%1$d bici(s) restaurada(s) correctamente!</string>
+
+    <!-- Favorite Bikes Strategy -->
+    <string name="settings_favorites_title">Bicis favoritas</string>
+    <string name="settings_favorites_desc">Define cómo se destacan las bicicletas favoritas</string>
+    <string name="favorite_mode_global">1 en toda la app</string>
+    <string name="favorite_mode_global_desc">Una única bicicleta favorita destacada en todo tu garaje.</string>
+    <string name="favorite_mode_per_category">1 por categoría</string>
+    <string name="favorite_mode_per_category_desc">Una bicicleta favorita por categoría (Carretera, Gravel, MTB, Urbana).</string>
+
+    <!-- Accent Color Customization -->
+    <string name="settings_accent_color_title">Color de acento</string>
+    <string name="settings_accent_color_desc">Personaliza el color principal de la interfaz.</string>
+    <string name="accent_color_lime">Electric Lime</string>
+    <string name="accent_color_blue">Azul cielo</string>
+    <string name="accent_color_orange">Naranja pastel</string>
+    <string name="accent_color_green">Verde esmeralda</string>
+    <string name="accent_color_purple">Púrpura real</string>
+    <string name="accent_color_monochrome">Monocromo</string>
+
+    <!-- Scroll Affordance -->
+    <string name="settings_scroll_more">Desplaza para ver más</string>
+    <!-- 2-Partition Layout Split Ratio Setting -->
+    <string name="settings_two_pane_split_title">División predeterminada en 2 paneles</string>
+    <string name="settings_two_pane_split_desc">Elige la proporción entre la lista de bicis y el panel de detalle en pantallas grandes y plegables.</string>
+    <string name="two_pane_split_forty_sixty" formatted="false">40% - 60%</string>
+    <string name="two_pane_split_half" formatted="false">50% - 50%</string>
+
+    <!-- v1.3.4.0 Setup Dropdown, Favorites Filter & Widget Filter -->
+    <string name="bike_setup_selector_label">Perfil seleccionado</string>
+    <string name="overview_filter_all">Todas</string>
+    <string name="overview_filter_favorites">Favoritas</string>
+    <string name="widget_config_filter_title">Bicis a mostrar</string>
+    <string name="widget_filter_all_bikes">Todas las bicis</string>
+    <string name="widget_filter_all_bikes_desc">Mostrar todas las bicis guardadas</string>
+    <string name="widget_filter_favorites_only">Solo favoritas</string>
+    <string name="widget_filter_favorites_only_desc">Mostrar solo las bicis marcadas como ★ favoritas</string>
+    <string name="overview_set_default_setup">Establecer como predeterminado</string>
+    <string name="setup_default_badge">Predeterminado</string>
+    <string name="whats_new_banner_title">Actualizado a %1$s</string>
+    <string name="whats_new_banner_subtitle">Toca para ver las novedades</string>
+    <string name="whats_new_dialog_title">Novedades</string>
+    <string name="whats_new_button_open">Novedades en %1$s</string>
+    <string name="whats_new_got_it">Entendido</string>
+    <string name="whats_new_item_surfaces_title">Condiciones de superficie</string>
+    <string name="whats_new_item_surfaces_desc">Clarificadas a Seco, Mojado y Barro con iconos actualizados.</string>
+    <string name="whats_new_item_default_setup_title">Perfil predeterminado</string>
+    <string name="whats_new_item_default_setup_desc">Establece cualquier perfil como predeterminado (★) desde el menú de 3 puntos.</string>
+    <string name="whats_new_item_favorites_title">Bicis favoritas</string>
+    <string name="whats_new_item_favorites_desc">Filtra Resumen y widgets por favoritas, en modo global o por categoría.</string>
+    <string name="whats_new_item_lightmenu_title">Menús interactivos LightMenu</string>
+    <string name="whats_new_item_lightmenu_desc">Menús táctiles con selección al pulsar, mantener y deslizar en un solo gesto.</string>
+    <string name="whats_new_item_setup_edit_title">Memoria de perfil y unidades</string>
+    <string name="whats_new_item_setup_edit_desc">Selector de perfiles al editar y memoria de unidad mm/pulgadas por perfil.</string>
+    <string name="whats_new_item_adaptive_title">Diseño adaptivo en Plegables y Tablets</string>
+    <string name="whats_new_item_adaptive_desc" formatted="false">División 50% - 50% en plegables, vista completa en reposo y datos conservados en modo vertical.</string>
+
+    <!-- v1.4.0.0 Tier 1 Adaptive Features (Workshop Mode, Keyboard Shortcuts, Drag & Drop, Multi-Instance) -->
+    <string name="workshop_mode_title">Modo Taller</string>
+    <string name="workshop_mode_standard_view">Vista estándar</string>
+    <string name="workshop_front_tire">RUEDA DELANTERA</string>
+    <string name="workshop_rear_tire">RUEDA TRASERA</string>
+    <string name="workshop_hookless_warning">Límite Hookless superado (5,0 bar / 72,5 psi)</string>
+    <string name="workshop_select_bike">Bici</string>
+    <string name="workshop_select_setup">Perfil</string>
+    <string name="workshop_select_unit">Unidad</string>
+    <string name="workshop_no_bike_selected">Elige una bici</string>
+    <string name="workshop_no_setup_selected">Elige un perfil</string>
+    <string name="action_open_workshop_mode">Abrir en Modo Taller</string>
+
+    <string name="shortcuts_dialog_title">Atajos de teclado</string>
+    <string name="shortcut_new_bike">Añadir nueva bici</string>
+    <string name="shortcut_open_settings">Abrir Ajustes</string>
+    <string name="shortcut_save_bike">Guardar bici (al editar)</string>
+    <string name="shortcut_unit_bar">Cambiar unidad a bar</string>
+    <string name="shortcut_unit_psi">Cambiar unidad a PSI</string>
+    <string name="shortcut_unit_kpa">Cambiar unidad a kPa</string>
+    <string name="shortcut_toggle_favorites">Alternar filtro de favoritas</string>
+    <string name="shortcut_show_help">Mostrar atajos de teclado</string>
+    <string name="shortcut_dismiss">Cerrar diálogo, menú o panel</string>
+    <string name="shortcuts_close">Cerrar</string>
+
+    <string name="drag_drop_backup_hint">Suelta aquí un archivo JSON de respaldo para restaurar tus bicis</string>
+    <string name="action_open_new_window">Abrir en nueva ventana</string>
+    <string name="tooltip_dismiss">Descartar</string>
+
+    <!-- v1.4.0.0 What's New Highlights -->
+    <string name="whats_new_140_glass_title">Liquid Glass 2.0 y Lumen 1.3</string>
+    <string name="whats_new_140_glass_desc">Controles superiores Liquid Glass, menús LightMenu translúcidos y diálogos esmerilados.</string>
+    <string name="whats_new_140_postures_title">Modo Taller Tabletop y Libro</string>
+    <string name="whats_new_140_postures_desc">Indicadores de gran tamaño en postura Tabletop o bajo demanda en tablets/plegables, más diseño Libro.</string>
+    <string name="whats_new_140_desktop_title">Teclado, Ratón y Descripciones</string>
+    <string name="whats_new_140_desktop_desc">Resaltado al pasar el cursor, tooltips, tecla Esc y guía de atajos Ctrl+/.</string>
+    <string name="whats_new_140_drag_window_title">Arrastrar y soltar + Multiventana</string>
+    <string name="whats_new_140_drag_window_desc">Arrastra presiones hacia fuera, suelta copias JSON para restaurar y abre bicis en nuevas ventanas.</string>
+    <string name="whats_new_140_api37_title">Android 17 (API 37) y Fiabilidad</string>
+    <string name="whats_new_140_api37_desc">Actualizado para Android 17 con cumplimiento adaptativo total y conservación del estado de widgets.</string>
+
+    <!-- v1.4.1.0 What's New Highlights -->
+    <string name="whats_new_141_languages_title">5 Nuevos idiomas</string>
+    <string name="whats_new_141_languages_desc">Neerlandés, alemán, italiano, español y portugués se suman al inglés y francés (7 idiomas en total).</string>
+    <string name="whats_new_141_picker_title">Selectores desplegables renovados</string>
+    <string name="whats_new_141_picker_desc">Selectores unificados en toda la app con menús Liquid Glass translúcidos, flecha animada, detalles contextuales y desplazamiento suave para textos largos.</string>
+    <string name="whats_new_141_offline_title">Soporte total sin conexión y en widgets</string>
+    <string name="whats_new_141_offline_desc">Los 7 idiomas están integrados sin conexión en todas las pantallas, widgets y ajustes de idioma de Android 13+.</string>
+    <string name="whats_new_141_optim_title">Optimización de memoria y rendimiento</string>
+    <string name="whats_new_141_optim_desc">Optimización R8 más profunda, 99 % menos memoria en imágenes de logo y widgets, y actualizaciones en segundo plano conscientes del ciclo de vida.</string>
+    <string name="unsaved_changes_workshop_title">Cambios sin guardar</string>
+    <string name="unsaved_changes_workshop_message">Tienes cambios sin guardar en esta bici o configuración. Al abrir el Modo Taller se descartarán. ¿Quieres continuar?</string>
+    <string name="unsaved_changes_workshop_confirm">Abrir Taller</string>
+    <string name="unsaved_changes_workshop_stay">Seguir editando</string>
+</resources>

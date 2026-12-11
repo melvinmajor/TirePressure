@@ -15,8 +15,6 @@ import com.tirepressure.app.data.local.AppDatabase
 import com.tirepressure.app.data.repository.PreferencesRepositoryImpl
 import com.tirepressure.app.domain.model.WheelPressureResult
 import com.tirepressure.app.ui.theme.getCategoryColorInt
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -32,9 +30,15 @@ class SingleBikeWidgetReceiver : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        CoroutineScope(Dispatchers.IO).launch {
-            for (appWidgetId in appWidgetIds) {
-                updateWidget(context, appWidgetManager, appWidgetId)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext ?: context
+        WidgetUpdateHelper.widgetScope.launch {
+            try {
+                for (appWidgetId in appWidgetIds) {
+                    updateWidget(appContext, appWidgetManager, appWidgetId)
+                }
+            } finally {
+                pendingResult.finish()
             }
         }
     }

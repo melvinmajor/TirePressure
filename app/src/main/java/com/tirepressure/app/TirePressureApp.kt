@@ -1,6 +1,7 @@
 package com.tirepressure.app
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import com.tirepressure.app.data.backup.BackupManager
 import com.tirepressure.app.data.local.AppDatabase
 import com.tirepressure.app.data.repository.BikeRepositoryImpl
@@ -16,6 +17,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class TirePressureApp : Application() {
+
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     lateinit var database: AppDatabase
         private set
@@ -43,8 +46,15 @@ class TirePressureApp : Application() {
         bikeRepository = BikeRepositoryImpl(database.bikeDao(), this, preferencesRepository)
         backupManager = BackupManager(bikeRepository, preferencesRepository)
 
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+        applicationScope.launch {
             prepareGlass()
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
+            com.tirepressure.app.widget.WidgetUpdateHelper.trimPendingWork()
         }
     }
 

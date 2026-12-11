@@ -15,9 +15,11 @@ import java.util.UUID
 
 class BikeRepositoryImpl(
     private val bikeDao: BikeDao,
-    private val context: Context? = null,
+    context: Context? = null,
     private val preferencesRepository: PreferencesRepository? = null
 ) : BikeRepository {
+
+    private val appContext: Context? = context?.applicationContext ?: context
 
     override fun getAllBikes(): Flow<List<BikeProfile>> {
         return bikeDao.getAllBikes().map { list ->
@@ -39,7 +41,7 @@ class BikeRepositoryImpl(
         if (bike.isDefault) {
             setDefaultBike(bike.id)
         }
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun updateBike(bike: BikeProfile) {
@@ -48,12 +50,12 @@ class BikeRepositoryImpl(
         if (bike.isDefault) {
             setDefaultBike(bike.id)
         }
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun deleteBike(id: String) {
         bikeDao.deleteById(id)
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun setDefaultBike(id: String) {
@@ -68,7 +70,7 @@ class BikeRepositoryImpl(
         } else {
             bikeDao.setDefaultBike(id)
         }
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun toggleFavoriteBike(id: String) {
@@ -78,7 +80,7 @@ class BikeRepositoryImpl(
         } else {
             setDefaultBike(id)
         }
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun reconcileFavorites(mode: FavoriteMode) {
@@ -89,7 +91,7 @@ class BikeRepositoryImpl(
                 bikeDao.setAsDefault(defaults.first().id)
             }
         }
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun duplicateBike(id: String): BikeProfile? {
@@ -108,12 +110,12 @@ class BikeRepositoryImpl(
     override suspend fun replaceAll(bikes: List<BikeProfile>) {
         val entities = bikes.map { BikeEntity.fromDomain(it) }
         bikeDao.replaceAll(entities)
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 
     override suspend fun clearAll() {
         bikeDao.clearAll()
-        context?.let { WidgetUpdateHelper.updateAllWidgets(it) }
+        appContext?.let { WidgetUpdateHelper.updateAllWidgets(it) }
     }
 }
 

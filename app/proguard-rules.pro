@@ -23,23 +23,23 @@
     void adjustLayoutInDisplayCutoutMode(android.view.Window);
 }
 
-# Kotlinx Serialization
--dontnote kotlinx.serialization.SerializationKt
--keepclassmembers class * {
-    *** Companion;
+# Preserve persisted enum constant names used with Enum.valueOf() / .name
+# in DataStore preferences, Room columns, widget prefs, and JSON backups.
+-keepclassmembers,allowoptimization enum com.tirepressure.app.core.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+    <fields>;
 }
--keepclasseswithmembers class * {
-    kotlinx.serialization.KSerializer serializer(...);
+-keepclassmembers,allowoptimization enum com.tirepressure.app.domain.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+    <fields>;
 }
--keep,allowobfuscation,allowshrinking class * {
+-keepclassmembers,allowoptimization enum com.tirepressure.app.widget.WidgetTheme {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
     <fields>;
 }
 
-# Keep Data Models, Entities, and Enums
--keep class com.tirepressure.app.domain.model.** { *; }
--keep class com.tirepressure.app.core.model.** { *; }
--keep class com.tirepressure.app.data.local.entity.** { *; }
-
-# Room
--keep class * extends androidx.room.RoomDatabase
+# Room optional paging dependency
 -dontwarn androidx.room.paging.**

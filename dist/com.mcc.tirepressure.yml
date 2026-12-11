@@ -23,8 +23,8 @@ Description: |-
   * Compatibility with emerging 32-inch wheels (686 mm ISO)
   * ETRTO / ISO hookless rim safety limit warnings
   * Clean Material 3 UI with Liquid Glass 2.0 shaders, interactive Lumen menus, and customizable Home Screen widgets
-  * Adaptive Tier 1 support: Tabletop Workshop mode, hinge-aware Book layout, multi-window, drag & drop, keyboard shortcuts, and mouse context menus
-  * Full bilingual support (English and French)
+  * Adaptive Tier 1 support: Tabletop & on-demand Workshop mode, hinge-aware Book layout, multi-window, drag & drop, and keyboard shortcuts
+  * Multi-language support across 7 languages (English, French, Dutch, German, Italian, Spanish, and Portuguese)
   * 100% offline: zero analytics, zero trackers, zero network permissions
   * JSON backup and restore via Storage Access Framework or drag-and-drop
 
@@ -39,7 +39,14 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 1.4.1.0
+    versionCode: 17
+    commit: v1.4.1.0
+    subdir: app
+    gradle:
+      - yes
+
 AutoUpdateMode: Version %v
 UpdateCheckMode: Tags
-CurrentVersion: 1.4.0.0
-CurrentVersionCode: 16
+CurrentVersion: 1.4.1.0
+CurrentVersionCode: 17

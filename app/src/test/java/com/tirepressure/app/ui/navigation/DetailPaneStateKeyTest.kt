@@ -1,7 +1,9 @@
 package com.tirepressure.app.ui.navigation
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -33,6 +35,21 @@ class DetailPaneStateKeyTest {
         assertEquals("overview_detail_placeholder", null.detailStateKey())
         assertNotEquals(Screen.BikeEdit("a").detailStateKey(), Screen.BikeEdit("b").detailStateKey())
         assertNotEquals(Screen.BikeEdit("abc", "s1").detailStateKey(), Screen.BikeEdit("abc", "s2").detailStateKey())
+    }
+
+    @Test
+    fun `shouldConfirmUnsavedBeforeWorkshop prompts only for dirty BikeEdit`() {
+        // Settings, AppInfo, or Overview switch straight to Workshop even if prior BikeEdit state was dirty
+        assertFalse(shouldConfirmUnsavedBeforeWorkshop(Screen.Settings, hasUnsavedBikeEdits = false))
+        assertFalse(shouldConfirmUnsavedBeforeWorkshop(Screen.Settings, hasUnsavedBikeEdits = true))
+        assertFalse(shouldConfirmUnsavedBeforeWorkshop(Screen.AppInfo, hasUnsavedBikeEdits = true))
+        assertFalse(shouldConfirmUnsavedBeforeWorkshop(null, hasUnsavedBikeEdits = true))
+
+        // Clean BikeEdit switches straight to Workshop without confirmation
+        assertFalse(shouldConfirmUnsavedBeforeWorkshop(Screen.BikeEdit("bike-1"), hasUnsavedBikeEdits = false))
+
+        // Dirty BikeEdit requires confirmation popup
+        assertTrue(shouldConfirmUnsavedBeforeWorkshop(Screen.BikeEdit("bike-1"), hasUnsavedBikeEdits = true))
     }
 }
 

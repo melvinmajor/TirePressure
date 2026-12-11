@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DonutLarge
@@ -32,11 +31,9 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -75,7 +72,8 @@ import com.tirepressure.app.domain.model.PressureCalculationResult
 import com.tirepressure.app.domain.model.RimType
 import com.tirepressure.app.domain.model.SetupMultiSurfaceResult
 import com.tirepressure.app.domain.model.SurfaceCondition
-import com.tirepressure.app.ui.components.LightMenuPopup
+import com.tirepressure.app.ui.components.AppDropdownField
+import com.tirepressure.app.ui.components.LightMenuOverlayHost
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
 import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import com.tirepressure.app.ui.components.PillSelector
@@ -213,11 +211,12 @@ fun TabletopWorkshopScreen(
         LocalGlassBackdrop provides effectiveGlassBackdrop,
         LocalScreenGlassBackdrop provides localGlassBackdrop
     ) {
-        BoxWithConstraints(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
+        LightMenuOverlayHost {
+            BoxWithConstraints(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
             val density = LocalDensity.current
             val totalHeightDp = maxHeight
             val rawHingeTopDp = remember(horizontalHinge, density) {
@@ -491,44 +490,57 @@ fun TabletopWorkshopScreen(
                         val setupHeaderLabel = stringResource(id = R.string.workshop_select_setup)
                         val unitHeaderLabel = stringResource(id = R.string.workshop_select_unit)
 
-                        val bikeEntries = remember(bikes, activeBike?.id, bikeHeaderLabel, starPainter) {
-                            buildList<LightMenuEntry> {
-                                add(LightMenuHeader(title = bikeHeaderLabel))
-                                bikes.forEach { bikeOverview ->
-                                    add(
-                                        LightMenuItem(
-                                            label = bikeOverview.bike.name,
-                                            checked = bikeOverview.bike.id == activeBike?.id,
-                                            icon = if (bikeOverview.bike.isDefault) starPainter else null,
-                                            onClick = {
-                                                haptics.press()
-                                                selectedBikeId = bikeOverview.bike.id
-                                            }
-                                        )
+                        val bikeEntries = buildList<LightMenuEntry> {
+                            add(LightMenuHeader(title = bikeHeaderLabel))
+                            bikes.forEach { bikeOverview ->
+                                val categoryLabel = stringResource(id = bikeOverview.bike.category.labelRes)
+                                add(
+                                    LightMenuItem(
+                                        label = bikeOverview.bike.name,
+                                        trailing = "$categoryLabel • ${bikeOverview.bike.setups.size}",
+                                        checked = bikeOverview.bike.id == activeBike?.id,
+                                        icon = if (bikeOverview.bike.isDefault) starPainter else null,
+                                        onClick = { selectedBikeId = bikeOverview.bike.id }
                                     )
-                                }
+                                )
                             }
                         }
 
                         val setupEnabled = isBikeSelected && setupsList.isNotEmpty()
-                        val setupEntries = remember(setupsList, activeSetupResult?.setup?.id, activeBike?.setups, setupHeaderLabel, starPainter, donutPainter) {
-                            buildList<LightMenuEntry> {
-                                add(LightMenuHeader(title = setupHeaderLabel))
-                                val bikeSetups = activeBike?.setups.orEmpty()
-                                setupsList.forEach { setupResult ->
-                                    val isDef = setupResult.setup.isEffectiveDefault(bikeSetups)
-                                    add(
-                                        LightMenuItem(
-                                            label = setupResult.setup.name,
-                                            checked = setupResult.setup.id == activeSetupResult?.setup?.id,
-                                            icon = if (isDef) starPainter else donutPainter,
-                                            onClick = {
-                                                haptics.press()
-                                                selectedSetupId = setupResult.setup.id
-                                            }
-                                        )
+                        val unitInchLabel = stringResource(id = R.string.unit_inch_abbr)
+                        val unitMmLabel = stringResource(id = R.string.unit_mm)
+                        val setupEntries = buildList<LightMenuEntry> {
+                            add(LightMenuHeader(title = setupHeaderLabel))
+                            val bikeSetups = activeBike?.setups.orEmpty()
+                            val category = activeBike?.category
+                            setupsList.forEach { setupResult ->
+                                val setup = setupResult.setup
+                                val isDef = setup.isEffectiveDefault(bikeSetups)
+                                val trailingWidths = if (category != null) {
+                                    val effItemStyle = setup.getEffectiveRideStyle(category)
+                                    val fw = setup.frontTire.formatWidthWithUnit(
+                                        effectiveRideStyle = effItemStyle,
+                                        inchUnitLabel = " $unitInchLabel",
+                                        mmUnitLabel = unitMmLabel
                                     )
+                                    val rw = setup.rearTire.formatWidthWithUnit(
+                                        effectiveRideStyle = effItemStyle,
+                                        inchUnitLabel = " $unitInchLabel",
+                                        mmUnitLabel = unitMmLabel
+                                    )
+                                    "$fw / $rw"
+                                } else {
+                                    null
                                 }
+                                add(
+                                    LightMenuItem(
+                                        label = setup.name,
+                                        trailing = trailingWidths,
+                                        checked = setup.id == activeSetupResult?.setup?.id,
+                                        icon = if (isDef) starPainter else donutPainter,
+                                        onClick = { selectedSetupId = setup.id }
+                                    )
+                                )
                             }
                         }
 
@@ -540,10 +552,7 @@ fun TabletopWorkshopScreen(
                                         LightMenuItem(
                                             label = unit.symbol,
                                             checked = unit == state.pressureUnit,
-                                            onClick = {
-                                                haptics.press()
-                                                onPressureUnitSelected(unit)
-                                            }
+                                            onClick = { onPressureUnitSelected(unit) }
                                         )
                                     )
                                 }
@@ -555,23 +564,24 @@ fun TabletopWorkshopScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            WorkshopDropdownSelector(
+                            AppDropdownField(
                                 label = bikeHeaderLabel,
                                 value = activeBike?.name ?: stringResource(id = R.string.workshop_no_bike_selected),
-                                leadingIcon = if (activeBike?.isDefault == true) Icons.Default.Star else null,
+                                leadingInlineIcon = if (activeBike?.isDefault == true) Icons.Default.Star else null,
                                 enabled = bikes.isNotEmpty(),
+                                compact = true,
                                 entries = bikeEntries,
                                 modifier = Modifier.weight(1.25f)
                             )
 
-                            WorkshopDropdownSelector(
+                            AppDropdownField(
                                 label = setupHeaderLabel,
                                 value = if (setupEnabled) {
                                     activeSetupResult?.setup?.name ?: stringResource(id = R.string.workshop_no_setup_selected)
                                 } else {
                                     stringResource(id = R.string.workshop_no_setup_selected)
                                 },
-                                leadingIcon = if (setupEnabled && activeSetupResult != null) {
+                                leadingInlineIcon = if (setupEnabled && activeSetupResult != null) {
                                     if (activeBike != null && activeSetupResult.setup.isEffectiveDefault(activeBike.setups)) {
                                         Icons.Default.Star
                                     } else {
@@ -581,15 +591,16 @@ fun TabletopWorkshopScreen(
                                     null
                                 },
                                 enabled = setupEnabled,
+                                compact = true,
                                 entries = setupEntries,
                                 modifier = Modifier.weight(1.25f)
                             )
 
-                            WorkshopDropdownSelector(
+                            AppDropdownField(
                                 label = unitHeaderLabel,
                                 value = state.pressureUnit.symbol,
-                                leadingIcon = null,
                                 enabled = true,
+                                compact = true,
                                 entries = unitEntries,
                                 modifier = Modifier.weight(0.75f)
                             )
@@ -739,101 +750,7 @@ fun TabletopWorkshopScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun WorkshopDropdownSelector(
-    label: String,
-    value: String,
-    leadingIcon: ImageVector?,
-    enabled: Boolean,
-    entries: List<LightMenuEntry>,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-    var anchorWidthPx by remember { mutableIntStateOf(0) }
-
-    Box(modifier = modifier) {
-        OutlinedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(if (enabled) 1f else 0.45f)
-                .onSizeChanged { anchorWidthPx = it.width }
-                .clip(RoundedCornerShape(14.dp))
-                .then(
-                    if (enabled) {
-                        Modifier
-                            .pointerHoverIcon(PointerIcon.Hand)
-                            .clickable { expanded = true }
-                    } else {
-                        Modifier
-                    }
-                ),
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.outlinedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.50f)
-            ),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = if (enabled) 0.40f else 0.20f)
-            )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        if (leadingIcon != null) {
-                            Icon(
-                                imageVector = leadingIcon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                        Text(
-                            text = value,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline
-                )
-            }
         }
-
-        LightMenuPopup(
-            expanded = expanded && enabled,
-            onDismissRequest = { expanded = false },
-            entries = entries,
-            anchorWidthPx = anchorWidthPx,
-            minWidth = 140.dp
-        )
     }
 }
 

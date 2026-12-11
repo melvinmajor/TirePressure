@@ -9,7 +9,7 @@ Fonctionnalités :
 • Alertes de sécurité jantes Hookless : Avertissements immédiats en cas de dépassement des limites de pression des jantes sans crochet (max 5,0 bar / 72,5 psi).
 • Widgets pour écran d'accueil : Widgets élégants pour un vélo ou l'ensemble de votre garage, avec modes clair, sombre ou système et couleur d'accentuation personnalisable.
 • Interface Material 3 épurée avec design neumorphique / glassmorphism et personnalisation (mode clair/sombre et couleur d'accent).
-• Bilingue intégrale : Localisation soignée en français et anglais avec sélecteur dans l'application et intégration par application Android 13+.
+• Support multilingue (7 langues) : Localisation soignée en français, anglais, néerlandais, allemand, italien, espagnol et portugais avec sélecteur natif dans l'application et intégration par application Android 13+.
 • 100% hors-ligne et privé : Aucune permission Internet requise, aucun suivi, aucun traceur, aucune publicité.
 • Sauvegarde et restauration JSON : Exportez et restaurez facilement votre garage via le Storage Access Framework d'Android.
 

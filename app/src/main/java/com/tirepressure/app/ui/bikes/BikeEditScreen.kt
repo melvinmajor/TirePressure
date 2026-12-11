@@ -68,7 +68,10 @@ import androidx.compose.foundation.BorderStroke
 import com.tirepressure.app.ui.components.SectionCard
 import com.tirepressure.app.ui.components.YearInputField
 import com.tirepressure.app.ui.components.LightMenuOverlayHost
-import com.tirepressure.app.ui.components.LocalLightMenuHostState
+import androidx.compose.ui.draw.clipToBounds
+import com.tirepressure.app.ui.components.AppDropdownField
+import com.tirepressure.app.ui.components.formatRimTypeDropdownTrailing
+import com.tirepressure.app.ui.components.slowDropdownMarquee
 import io.github.angelomarzocchi.lumen.LightMenuDivider
 import io.github.angelomarzocchi.lumen.LightMenuEntry
 import io.github.angelomarzocchi.lumen.LightMenuHeader
@@ -723,12 +726,15 @@ fun BikeEditScreen(
                     }
                 ) {
                     // Sélecteur déroulant de configuration (lisible même avec de nombreux profils ou des noms longs)
-                    val menuHost = LocalLightMenuHostState.current
-                    var setupAnchorBounds by remember { mutableStateOf<Rect?>(null) }
                     val selectorUnitInch = stringResource(id = R.string.unit_inch_abbr)
                     val selectorUnitMm = stringResource(id = R.string.unit_mm)
                     val setupSelectorTitle = stringResource(id = R.string.bike_setup_selector_label)
-                    val setupMenuEntries = listOf(LightMenuHeader(title = setupSelectorTitle)) +
+                    val setupMenuEntries = listOf(
+                        LightMenuHeader(
+                            title = setupSelectorTitle,
+                            subtitle = name.takeIf { it.isNotBlank() }
+                        )
+                    ) +
                         setups.mapIndexed { idx, setupItem ->
                             val itemStyle = setupItem.getEffectiveRideStyle(bikeCategory)
                             val frontWidthText = setupItem.frontTire.formatWidthWithUnit(
@@ -749,64 +755,52 @@ fun BikeEditScreen(
                                 onClick = { selectedSetupIndex = idx }
                             )
                         }
+                    val activeEffStyle = activeSetup.getEffectiveRideStyle(bikeCategory)
+                    val activeStyleColor = getRideStyleColor(activeEffStyle, bikeCategory)
+                    val frontActiveLabel = activeSetup.frontTire.formatWidthWithUnit(
+                        effectiveRideStyle = activeEffStyle,
+                        inchUnitLabel = " $selectorUnitInch",
+                        mmUnitLabel = selectorUnitMm
+                    )
+                    val rearActiveLabel = activeSetup.rearTire.formatWidthWithUnit(
+                        effectiveRideStyle = activeEffStyle,
+                        inchUnitLabel = " $selectorUnitInch",
+                        mmUnitLabel = selectorUnitMm
+                    )
                     Column {
                         Text(
                             text = setupSelectorTitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        OutlinedCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned { setupAnchorBounds = it.boundsInWindow() }
-                                .clickable {
-                                    setupAnchorBounds?.let { bounds ->
-                                        menuHost?.show(
-                                            anchorBoundsInWindow = bounds,
-                                            entries = setupMenuEntries,
-                                            matchAnchorMinWidth = true
-                                        )
-                                    }
-                                },
-                            shape = RoundedCornerShape(12.dp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        AppDropdownField(
+                            entries = setupMenuEntries,
+                            value = if (activeSetup.isDefault) "★ ${activeSetup.name}" else activeSetup.name,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
+                            Text(
+                                text = if (activeSetup.isDefault) "★ ${activeSetup.name}" else activeSetup.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                val activeEffStyle = activeSetup.getEffectiveRideStyle(bikeCategory)
-                                val activeStyleColor = getRideStyleColor(activeEffStyle, bikeCategory)
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = if (activeSetup.isDefault) "★ ${activeSetup.name}" else activeSetup.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    val frontLabel = activeSetup.frontTire.formatWidthWithUnit(
-                                        effectiveRideStyle = activeEffStyle,
-                                        inchUnitLabel = " $selectorUnitInch",
-                                        mmUnitLabel = selectorUnitMm
-                                    )
-                                    val rearLabel = activeSetup.rearTire.formatWidthWithUnit(
-                                        effectiveRideStyle = activeEffStyle,
-                                        inchUnitLabel = " $selectorUnitInch",
-                                        mmUnitLabel = selectorUnitMm
-                                    )
-                                    Text(
-                                        text = "${stringResource(id = activeEffStyle.labelRes)} • $frontLabel / $rearLabel",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = activeStyleColor
-                                    )
-                                }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                            }
+                                    .clipToBounds()
+                                    .slowDropdownMarquee()
+                            )
+                            Text(
+                                text = "${stringResource(id = activeEffStyle.labelRes)} • $frontActiveLabel / $rearActiveLabel",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = activeStyleColor,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clipToBounds()
+                                    .slowDropdownMarquee()
+                            )
                         }
                     }
 
@@ -860,12 +854,12 @@ fun BikeEditScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     // Discipline / Usage spécifique à ce profil
-                    var styleAnchorBounds by remember { mutableStateOf<Rect?>(null) }
                     val currentSetupStyle = activeSetup.getEffectiveRideStyle(bikeCategory)
                     val styleHeaderTitle = stringResource(id = R.string.bike_setup_style_label)
                     val defaultCategoryName = stringResource(id = bikeCategory.labelRes)
                     val defaultStyleName = stringResource(id = bikeCategory.defaultRideStyle.labelRes)
                     val defaultOptionLabel = stringResource(id = R.string.bike_setup_style_default, defaultCategoryName, defaultStyleName)
+                    val defaultBadgeLabel = stringResource(id = R.string.setup_default_badge)
                     val isDefaultStyleSelected = activeSetup.rideStyle == null
                     val styleMenuEntries = buildList<LightMenuEntry> {
                         add(LightMenuHeader(title = styleHeaderTitle))
@@ -886,6 +880,7 @@ fun BikeEditScreen(
                             add(
                                 LightMenuItem(
                                     label = stLabel,
+                                    trailing = if (st == bikeCategory.defaultRideStyle) defaultBadgeLabel else null,
                                     checked = !isDefaultStyleSelected && activeSetup.rideStyle == st,
                                     onClick = {
                                         setups = setups.mapIndexed { idx, s ->
@@ -902,60 +897,38 @@ fun BikeEditScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        OutlinedCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .onGloballyPositioned { styleAnchorBounds = it.boundsInWindow() }
-                                .clickable {
-                                    styleAnchorBounds?.let { bounds ->
-                                        menuHost?.show(
-                                            anchorBoundsInWindow = bounds,
-                                            entries = styleMenuEntries,
-                                            matchAnchorMinWidth = true
-                                        )
-                                    }
-                                },
-                            shape = RoundedCornerShape(12.dp)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        val styleColor = getRideStyleColor(currentSetupStyle, bikeCategory)
+                        val isDefaultStyle = activeSetup.rideStyle == null || activeSetup.rideStyle == bikeCategory.defaultRideStyle
+                        AppDropdownField(
+                            entries = styleMenuEntries,
+                            value = stringResource(id = currentSetupStyle.labelRes),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    val styleColor = getRideStyleColor(currentSetupStyle, bikeCategory)
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = styleColor.copy(alpha = 0.12f),
-                                            border = BorderStroke(1.dp, styleColor.copy(alpha = 0.4f))
-                                        ) {
-                                            Text(
-                                                text = stringResource(id = currentSetupStyle.labelRes),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = styleColor,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    val isDefaultStyle = activeSetup.rideStyle == null || activeSetup.rideStyle == bikeCategory.defaultRideStyle
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = styleColor.copy(alpha = 0.12f),
+                                    border = BorderStroke(1.dp, styleColor.copy(alpha = 0.4f))
+                                ) {
                                     Text(
-                                        text = if (isDefaultStyle) {
-                                            defaultOptionLabel
-                                        } else {
-                                            stringResource(id = R.string.bike_setup_style_custom, stringResource(id = currentSetupStyle.labelRes))
-                                        },
+                                        text = stringResource(id = currentSetupStyle.labelRes),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = styleColor,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
                             }
+                            Text(
+                                text = if (isDefaultStyle) {
+                                    defaultOptionLabel
+                                } else {
+                                    stringResource(id = R.string.bike_setup_style_custom, stringResource(id = currentSetupStyle.labelRes))
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 
@@ -1206,6 +1179,7 @@ fun BikeEditScreen(
                             }
                         },
                         rimType = activeSetup.frontWheel.rimType,
+                        pressureUnit = pressureUnit,
                         onRimTypeChange = { rt ->
                             setups = setups.mapIndexed { idx, s ->
                                 if (idx == selectedSetupIndex) {
@@ -1354,6 +1328,7 @@ fun BikeEditScreen(
                                     }
                                 },
                                 rimType = activeSetup.rearWheel.rimType,
+                                pressureUnit = pressureUnit,
                                 onRimTypeChange = { rt ->
                                     setups = setups.mapIndexed { idx, s ->
                                         if (idx == selectedSetupIndex) s.copy(rearWheel = s.rearWheel.copy(rimType = rt)) else s
@@ -1563,6 +1538,7 @@ private fun WheelTireFormBlock(
     innerRimWidthMm: Double,
     onInnerRimWidthChangeMm: (Double) -> Unit,
     rimType: RimType,
+    pressureUnit: PressureUnit,
     onRimTypeChange: (RimType) -> Unit,
     casing: TireCasing,
     onCasingChange: (TireCasing) -> Unit
@@ -1675,7 +1651,7 @@ private fun WheelTireFormBlock(
             )
         }
 
-        val menuHost = LocalLightMenuHostState.current
+        val tubelessBadge = stringResource(id = R.string.rim_tubeless_badge)
 
         // Type de jante
         Column {
@@ -1684,47 +1660,22 @@ private fun WheelTireFormBlock(
                 RimType.entries.map { type ->
                     LightMenuItem(
                         label = stringResource(id = type.labelRes),
+                        trailing = formatRimTypeDropdownTrailing(type, pressureUnit, tubelessBadge),
                         checked = type == rimType,
                         onClick = { onRimTypeChange(type) }
                     )
                 }
-            var rimAnchorBounds by remember { mutableStateOf<Rect?>(null) }
             Text(
                 text = rimHeaderTitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onGloballyPositioned { rimAnchorBounds = it.boundsInWindow() }
-                    .clickable {
-                        rimAnchorBounds?.let { bounds ->
-                            menuHost?.show(
-                                anchorBoundsInWindow = bounds,
-                                entries = rimMenuEntries,
-                                matchAnchorMinWidth = true
-                            )
-                        }
-                    },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(id = rimType.labelRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                }
-            }
+            Spacer(modifier = Modifier.height(6.dp))
+            AppDropdownField(
+                entries = rimMenuEntries,
+                value = stringResource(id = rimType.labelRes),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
 
         // Carcasse du pneu
@@ -1738,43 +1689,17 @@ private fun WheelTireFormBlock(
                         onClick = { onCasingChange(c) }
                     )
                 }
-            var casingAnchorBounds by remember { mutableStateOf<Rect?>(null) }
             Text(
                 text = casingHeaderTitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onGloballyPositioned { casingAnchorBounds = it.boundsInWindow() }
-                    .clickable {
-                        casingAnchorBounds?.let { bounds ->
-                            menuHost?.show(
-                                anchorBoundsInWindow = bounds,
-                                entries = casingMenuEntries,
-                                matchAnchorMinWidth = true
-                            )
-                        }
-                    },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(id = casing.labelRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                }
-            }
+            Spacer(modifier = Modifier.height(6.dp))
+            AppDropdownField(
+                entries = casingMenuEntries,
+                value = stringResource(id = casing.labelRes),
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

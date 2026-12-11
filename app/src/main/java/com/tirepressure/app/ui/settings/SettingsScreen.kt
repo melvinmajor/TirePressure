@@ -57,10 +57,13 @@ import com.tirepressure.app.core.model.AppTheme
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.model.TwoPaneSplitRatio
+import com.tirepressure.app.core.util.LocaleHelper
 import com.tirepressure.app.core.util.UnitConverter
 import com.tirepressure.app.ui.components.AboutAndPrivacyCard
+import com.tirepressure.app.ui.components.AppDropdownField
 import com.tirepressure.app.ui.components.AppTooltipBox
 import com.tirepressure.app.ui.components.GlassAlertDialog
+import com.tirepressure.app.ui.components.LightMenuOverlayHost
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
 import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import com.tirepressure.app.ui.components.NumberInputField
@@ -70,6 +73,7 @@ import com.tirepressure.app.ui.components.ScrollTopFade
 import com.tirepressure.app.ui.components.ScrollBottomFade
 import com.tirepressure.app.ui.components.appGlossCardColors
 import com.tirepressure.app.ui.components.appLumenActionColors
+import com.tirepressure.app.ui.components.formatLanguageDropdownTrailing
 import com.tirepressure.app.ui.components.lockScrollOnActiveCardTilt
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
@@ -77,6 +81,9 @@ import io.github.angelomarzocchi.lumen.GlossCard
 import io.github.angelomarzocchi.lumen.GlossCardDefaults
 import io.github.angelomarzocchi.lumen.LightAction
 import io.github.angelomarzocchi.lumen.LightActions
+import io.github.angelomarzocchi.lumen.LightMenuEntry
+import io.github.angelomarzocchi.lumen.LightMenuHeader
+import io.github.angelomarzocchi.lumen.LightMenuItem
 import io.github.angelomarzocchi.lumen.rememberBounceHaptics
 import java.text.SimpleDateFormat
 import java.util.*
@@ -146,11 +153,12 @@ fun SettingsScreen(
         LocalGlassBackdrop provides effectiveGlassBackdrop,
         LocalScreenGlassBackdrop provides localGlassBackdrop
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
+        LightMenuOverlayHost {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
             Scaffold(
                 modifier = Modifier
                     .fillMaxSize()
@@ -563,19 +571,44 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                val languageHeaderLabel = stringResource(id = R.string.settings_language)
+                val currentConfig = androidx.compose.ui.platform.LocalConfiguration.current
+                val resolvedSystemCode = remember(state.language, currentConfig) {
+                    LocaleHelper.resolveDeviceSystemLocale(context).language
+                }
                 Text(
-                    text = stringResource(id = R.string.settings_language),
+                    text = languageHeaderLabel,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                PillSelector(
-                    items = AppLanguage.entries,
-                    selectedItem = state.language,
-                    onItemSelected = { lang ->
-                        viewModel.setLanguage(lang)
-                    },
-                    labelProvider = { context.getString(it.labelRes) }
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(id = R.string.settings_language_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val languageEntries = remember(state.language, languageHeaderLabel, resolvedSystemCode, context) {
+                    buildList<LightMenuEntry> {
+                        add(LightMenuHeader(title = languageHeaderLabel))
+                        AppLanguage.entries.forEach { lang ->
+                            add(
+                                LightMenuItem(
+                                    label = context.getString(lang.labelRes),
+                                    trailing = formatLanguageDropdownTrailing(lang, resolvedSystemCode),
+                                    checked = lang == state.language,
+                                    onClick = { viewModel.setLanguage(lang) }
+                                )
+                            )
+                        }
+                    }
+                }
+
+                AppDropdownField(
+                    value = stringResource(id = state.language.labelRes),
+                    entries = languageEntries,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -794,6 +827,7 @@ fun SettingsScreen(
                     }
                 )
             }
+        }
         }
     }
 }

@@ -128,6 +128,11 @@
     <string name="settings_lang_system">Auto</string>
     <string name="settings_lang_fr">Français</string>
     <string name="settings_lang_en">English</string>
+    <string name="settings_lang_nl">Nederlands</string>
+    <string name="settings_lang_de">Deutsch</string>
+    <string name="settings_lang_it">Italiano</string>
+    <string name="settings_lang_es">Español</string>
+    <string name="settings_lang_pt">Português</string>
     <string name="settings_units">Unités de mesure</string>
     <string name="settings_mass_unit">Unité de poids</string>
     <string name="settings_pressure_unit">Unité de pression</string>
@@ -257,7 +262,7 @@
     <string name="settings_units_surfaces_desc">Unités de mesure et conditions de surface calculées</string>
     <string name="settings_display_language_title">Affichage &amp; Langue</string>
     <string name="settings_display_language_desc">Thème visuel et langue de l\'application</string>
-    <string name="settings_language_desc">Basculez entre le Français et l\'Anglais, ou suivez la langue de votre système Android.</string>
+    <string name="settings_language_desc">Choisissez parmi 7 langues (français, anglais, néerlandais, allemand, italien, espagnol, portugais) ou suivez la langue de votre système Android.</string>
     <string name="settings_backup_desc">Sauvegardez vos vélos dans un fichier JSON externe ou restaurez vos profils.</string>
     <string name="settings_export_btn">Exporter</string>
     <string name="settings_import_btn">Importer</string>
@@ -415,4 +420,18 @@
     <string name="whats_new_140_drag_window_desc">Glissez vos pressions vers une app, importez un JSON par dépôt et ouvrez une 2e fenêtre.</string>
     <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Stabilité</string>
     <string name="whats_new_140_api37_desc">Cible Android 17, conformité adaptative Tier 1 et conservation d\'état des widgets.</string>
+
+    <!-- v1.4.1.0 Nouveautés -->
+    <string name="whats_new_141_languages_title">5 Nouvelles Langues</string>
+    <string name="whats_new_141_languages_desc">Néerlandais, allemand, italien, espagnol et portugais rejoignent le français et l\'anglais (7 langues au total).</string>
+    <string name="whats_new_141_picker_title">Menus déroulants repensés</string>
+    <string name="whats_new_141_picker_desc">Sélecteurs unifiés dans toute l\'app avec menus Liquid Glass translucides, chevron animé, détails contextuels et défilement fluide des libellés longs.</string>
+    <string name="whats_new_141_offline_title">100% Hors-ligne &amp; Widgets</string>
+    <string name="whats_new_141_offline_desc">Les 7 langues sont intégrées hors-ligne sur tous les écrans, widgets et paramètres de langue par app.</string>
+    <string name="whats_new_141_optim_title">Optimisation mémoire &amp; performances</string>
+    <string name="whats_new_141_optim_desc">Optimisation R8 renforcée, empreinte mémoire des images réduite de 99 % et mises à jour en arrière-plan adaptées au cycle de vie.</string>
+    <string name="unsaved_changes_workshop_title">Modifications non enregistrées</string>
+    <string name="unsaved_changes_workshop_message">Vous avez des modifications non enregistrées sur ce vélo ou cette configuration. Ouvrir le mode Atelier les annulera. Voulez-vous continuer ?</string>
+    <string name="unsaved_changes_workshop_confirm">Ouvrir l\'Atelier</string>
+    <string name="unsaved_changes_workshop_stay">Continuer l\'édition</string>
 </resources>

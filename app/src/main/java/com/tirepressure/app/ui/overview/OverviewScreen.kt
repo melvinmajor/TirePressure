@@ -48,7 +48,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropTransferData
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
@@ -169,7 +171,7 @@ internal fun copySetupPressuresToClipboard(
         showSnowSurface = showSnowSurface
     )
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("Pressions", textToCopy))
+    clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.app_name), textToCopy))
     haptics.bounce(1f, true)
     Toast.makeText(context, context.getString(R.string.overview_toast_copied), Toast.LENGTH_SHORT).show()
 }
@@ -1490,12 +1492,31 @@ private fun SurfacePressureBadge(
     dragText: String? = null,
     modifier: Modifier = Modifier
 ) {
+    val surfaceColor = MaterialTheme.colorScheme.surface
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val borderColor = if (isWarning) {
+        MaterialTheme.colorScheme.error
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+    }
+    val accentColor = MaterialTheme.colorScheme.primary
+
     Card(
         modifier = modifier.then(
             if (dragText != null) {
                 Modifier
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .dragAndDropSource { _ ->
+                    .dragAndDropSource(
+                        drawDragDecoration = {
+                            val corner = CornerRadius(10.dp.toPx(), 10.dp.toPx())
+                            drawRoundRect(color = surfaceColor, cornerRadius = corner)
+                            drawRoundRect(
+                                color = accentColor,
+                                cornerRadius = corner,
+                                style = Stroke(width = 2.dp.toPx())
+                            )
+                        }
+                    ) { _ ->
                         DragAndDropTransferData(
                             clipData = ClipData(
                                 ClipDescription("TirePressureSpecs", arrayOf(ClipDescription.MIMETYPE_TEXT_PLAIN)),
@@ -1509,10 +1530,13 @@ private fun SurfacePressureBadge(
             }
         ),
         shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = surfaceColor,
+            contentColor = contentColor
+        ),
         border = BorderStroke(
             width = if (isWarning) 1.5.dp else 1.dp,
-            color = if (isWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            color = borderColor
         )
     ) {
         Column(

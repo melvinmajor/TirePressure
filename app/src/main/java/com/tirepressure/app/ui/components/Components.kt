@@ -58,7 +58,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
+import com.tirepressure.app.core.model.AppLanguage
+import com.tirepressure.app.core.model.PressureUnit
+import com.tirepressure.app.domain.model.RimType
+import java.util.Locale
+import androidx.compose.foundation.MarqueeAnimationMode
+import androidx.compose.foundation.MarqueeSpacing
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
@@ -160,14 +178,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import io.github.angelomarzocchi.lumen.LightMenu
 import io.github.angelomarzocchi.lumen.LightMenuColors
 import io.github.angelomarzocchi.lumen.LightMenuDefaults
+import io.github.angelomarzocchi.lumen.LightMenuDivider
 import io.github.angelomarzocchi.lumen.LightMenuEntry
-import io.github.angelomarzocchi.lumen.LightMenuHandOff
+import io.github.angelomarzocchi.lumen.LightMenuHeader
 import io.github.angelomarzocchi.lumen.LightMenuItem
-import io.github.angelomarzocchi.lumen.lightMenuHandOff
-import io.github.angelomarzocchi.lumen.rememberLightMenuHandOff
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
@@ -277,13 +293,51 @@ fun appLightMenuColors(): LightMenuColors {
     )
 }
 
+@Stable
+class AppMenuHandOff {
+    internal var pointerInWindow by mutableStateOf(Offset.Unspecified)
+        private set
+    internal var active by mutableStateOf(false)
+        private set
+    internal var onCommit: (() -> Unit)? = null
+
+    fun start(posInWindow: Offset) {
+        active = true
+        pointerInWindow = posInWindow
+    }
+
+    fun move(posInWindow: Offset) {
+        if (active) {
+            pointerInWindow = posInWindow
+        }
+    }
+
+    fun finish() {
+        val commit = onCommit
+        active = false
+        pointerInWindow = Offset.Unspecified
+        onCommit = null
+        commit?.invoke()
+    }
+
+    fun cancel() {
+        active = false
+        pointerInWindow = Offset.Unspecified
+        onCommit = null
+    }
+}
+
+@Composable
+fun rememberAppMenuHandOff(): AppMenuHandOff = remember { AppMenuHandOff() }
+
 internal data class LightMenuRequest(
     val anchorBounds: Rect,
     val entries: List<LightMenuEntry>,
-    val handOff: LightMenuHandOff?,
+    val handOff: AppMenuHandOff?,
     val preferRightAlign: Boolean,
     val matchAnchorMinWidth: Boolean,
-    val minWidth: Dp
+    val minWidth: Dp,
+    val ownerToken: Any? = null
 )
 
 @Stable
@@ -294,10 +348,11 @@ class LightMenuHostState {
     fun show(
         anchorBoundsInWindow: Rect,
         entries: List<LightMenuEntry>,
-        handOff: LightMenuHandOff? = null,
+        handOff: AppMenuHandOff? = null,
         preferRightAlign: Boolean = false,
         matchAnchorMinWidth: Boolean = false,
-        minWidth: Dp = 216.dp
+        minWidth: Dp = 216.dp,
+        ownerToken: Any? = null
     ) {
         currentRequest = LightMenuRequest(
             anchorBounds = anchorBoundsInWindow,
@@ -305,7 +360,8 @@ class LightMenuHostState {
             handOff = handOff,
             preferRightAlign = preferRightAlign,
             matchAnchorMinWidth = matchAnchorMinWidth,
-            minWidth = minWidth
+            minWidth = minWidth,
+            ownerToken = ownerToken
         )
     }
 
@@ -385,49 +441,49 @@ fun LightMenuOverlayHost(
 
                 val menuColors = appLightMenuColors()
                 val screenBackdrop = LocalScreenGlassBackdrop.current
-                val keyLight = rememberTiltKeyLight()
-                val glassIsland = screenBackdrop?.let { backdrop ->
-                    rememberGlassIsland(
-                        backdrop = backdrop,
-                        material = appGlassMaterial(finish = 0.55f),
-                        keyLight = keyLight
-                    )
-                }
+                val glassMaterial = appGlassMaterial(finish = 0.55f)
                 val density = LocalDensity.current
                 val wrappedEntries = remember(request) {
                     request.entries.map { it.withAutoDismiss { hostState.dismiss() } }
                 }
                 val itemHeight = if (wrappedEntries.size > 7) 36.dp else 44.dp
-                val effectiveMinWidth = remember(request, density) {
-                    if (request.matchAnchorMinWidth) {
+                val hostMaxWidth = with(density) {
+                    (activeHostBounds.width.toDp() - 24.dp).coerceAtLeast(240.dp)
+                }.coerceAtMost(420.dp)
+                val effectiveMinWidth = remember(request, density, hostMaxWidth) {
+                    val requested = if (request.matchAnchorMinWidth) {
                         with(density) {
-                            maxOf(request.minWidth, request.anchorBounds.width.toDp().coerceAtMost(340.dp))
+                            maxOf(request.minWidth, request.anchorBounds.width.toDp())
                         }
                     } else {
                         request.minWidth
                     }
+                    requested.coerceAtMost(hostMaxWidth)
                 }
-                val effectiveMaxWidth = remember(effectiveMinWidth) {
-                    maxOf(304.dp, effectiveMinWidth + 24.dp).coerceAtMost(360.dp)
+                val effectiveMaxHeight = with(density) {
+                    (activeHostBounds.height.toDp() - 32.dp).coerceAtLeast(200.dp)
                 }
 
                 Layout(
                     modifier = Modifier.fillMaxSize(),
                     content = {
-                        LightMenu(
+                        AppGlassMenu(
                             entries = wrappedEntries,
                             colors = menuColors,
                             itemHeight = itemHeight,
-                            material = glassIsland,
+                            backdrop = screenBackdrop,
+                            material = glassMaterial,
                             handOff = request.handOff,
-                            modifier = Modifier.widthIn(min = effectiveMinWidth, max = effectiveMaxWidth)
+                            minWidth = effectiveMinWidth,
+                            maxWidth = hostMaxWidth,
+                            modifier = Modifier.heightIn(max = effectiveMaxHeight)
                         )
                     }
                 ) { measurables, constraints ->
                     val placeable = measurables.first().measure(
                         constraints.copy(minWidth = 0, minHeight = 0)
                     )
-                    val marginPx = 16.dp.roundToPx()
+                    val marginPx = 12.dp.roundToPx()
                     val gapPx = 4.dp.roundToPx()
                     val relLeft = (request.anchorBounds.left - activeHostBounds.left).roundToInt()
                     val relRight = (request.anchorBounds.right - activeHostBounds.left).roundToInt()
@@ -472,31 +528,27 @@ fun LightMenuPopup(
     if (!expanded) return
     val menuColors = appLightMenuColors()
     val backdrop = LocalGlassBackdrop.current
-    val keyLight = rememberTiltKeyLight()
-    val glassIsland = backdrop?.let {
-        rememberGlassIsland(
-            backdrop = it,
-            material = appGlassMaterial(finish = 0.55f),
-            keyLight = keyLight
-        )
-    }
+    val glassMaterial = appGlassMaterial(finish = 0.55f)
     val density = LocalDensity.current
+    val screenConfig = LocalConfiguration.current
     val wrappedEntries = remember(entries, onDismissRequest) {
         entries.map { it.withAutoDismiss(onDismissRequest) }
     }
     val itemHeight = if (wrappedEntries.size > 7) 36.dp else 44.dp
     val padPx = with(density) { 16.dp.roundToPx() }
     val gapPx = with(density) { 4.dp.roundToPx() }
-    val effectiveMinWidth = remember(anchorWidthPx, minWidth, density) {
-        if (anchorWidthPx > 0) {
+    val maxMenuWidth = (screenConfig.screenWidthDp.dp - 32.dp).coerceIn(240.dp, 420.dp)
+    val effectiveMinWidth = remember(anchorWidthPx, minWidth, density, maxMenuWidth) {
+        val baseWidth = if (anchorWidthPx > 0) {
             with(density) {
-                maxOf(minWidth, anchorWidthPx.toDp().coerceAtMost(320.dp))
+                maxOf(minWidth, anchorWidthPx.toDp())
             }
         } else {
             minWidth
         }
+        baseWidth.coerceAtMost(maxMenuWidth)
     }
-    val effectiveMaxWidth = maxOf(304.dp, effectiveMinWidth + 24.dp).coerceAtMost(360.dp)
+    val effectiveMaxHeight = (screenConfig.screenHeightDp.dp - 48.dp).coerceAtLeast(200.dp)
 
     val positionProvider = remember(padPx, gapPx) {
         object : PopupPositionProvider {
@@ -530,50 +582,380 @@ fun LightMenuPopup(
         properties = PopupProperties(focusable = true)
     ) {
         Box(modifier = Modifier.padding(16.dp)) {
-            LightMenu(
+            AppGlassMenu(
                 entries = wrappedEntries,
                 colors = menuColors,
                 itemHeight = itemHeight,
-                material = glassIsland,
-                modifier = Modifier.widthIn(min = effectiveMinWidth, max = effectiveMaxWidth)
+                backdrop = backdrop,
+                material = glassMaterial,
+                minWidth = effectiveMinWidth,
+                maxWidth = maxMenuWidth,
+                modifier = Modifier.heightIn(max = effectiveMaxHeight)
             )
         }
     }
 }
 
+internal fun Modifier.slowDropdownMarquee(): Modifier = this.basicMarquee(
+    iterations = Int.MAX_VALUE,
+    animationMode = MarqueeAnimationMode.Immediately,
+    repeatDelayMillis = 1800,
+    initialDelayMillis = 1200,
+    spacing = MarqueeSpacing(28.dp),
+    velocity = 22.dp
+)
+
 @Composable
-fun Modifier.lightMenuHandOffTrigger(
-    handOff: LightMenuHandOff,
-    onDownReset: () -> Unit,
-    onTriggerHold: () -> Unit
-): Modifier {
-    val latestReset by rememberUpdatedState(onDownReset)
-    val latestTriggerHold by rememberUpdatedState(onTriggerHold)
-    return this
-        .lightMenuHandOff(handOff)
-        .pointerInput(handOff) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                latestReset()
-                val startPos = down.position
-                val slop = viewConfiguration.touchSlop
-                val fired = withTimeoutOrNull(180L) {
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                        if (!change.pressed) {
-                            return@withTimeoutOrNull false
+fun AppGlassMenu(
+    entries: List<LightMenuEntry>,
+    colors: LightMenuColors,
+    modifier: Modifier = Modifier,
+    itemHeight: Dp = 44.dp,
+    backdrop: GlassBackdrop? = null,
+    material: GlassMaterial? = null,
+    handOff: AppMenuHandOff? = null,
+    minWidth: Dp = 216.dp,
+    maxWidth: Dp = 380.dp
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+    val haptics = rememberBounceHaptics()
+
+    val labelStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    val detailStyle = MaterialTheme.typography.labelMedium
+    val headerTitleStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+    val headerSubtitleStyle = MaterialTheme.typography.labelSmall
+    val hasAnyChecked = remember(entries) { entries.any { it is LightMenuItem && it.checked } }
+
+    val measuredMaxWidthDp = remember(
+        entries,
+        density,
+        labelStyle,
+        detailStyle,
+        headerTitleStyle,
+        headerSubtitleStyle,
+        hasAnyChecked
+    ) {
+        var maxDp = 0.dp
+        entries.forEach { entry ->
+            val rowDp = when (entry) {
+                is LightMenuHeader -> {
+                    val titleWidth = with(density) {
+                        textMeasurer.measure(entry.title, style = headerTitleStyle, maxLines = 1, softWrap = false).size.width.toDp()
+                    }
+                    val subtitleWidth = if (entry.subtitle != null) {
+                        with(density) {
+                            textMeasurer.measure(entry.subtitle!!, style = headerSubtitleStyle, maxLines = 1, softWrap = false).size.width.toDp()
                         }
-                        if ((change.position - startPos).getDistance() > slop) {
-                            return@withTimeoutOrNull true
+                    } else 0.dp
+                    40.dp + maxOf(titleWidth, subtitleWidth) + 6.dp
+                }
+                is LightMenuItem -> {
+                    val labelWidth = with(density) {
+                        textMeasurer.measure(entry.label, style = labelStyle, maxLines = 1, softWrap = false).size.width.toDp()
+                    }
+                    val iconSlot = if (entry.icon != null) 28.dp else 0.dp
+                    val trailingSlot = if (entry.trailing != null) {
+                        with(density) {
+                            10.dp + textMeasurer.measure(entry.trailing!!, style = detailStyle, maxLines = 1, softWrap = false).size.width.toDp()
+                        }
+                    } else 0.dp
+                    val checkSlot = if (hasAnyChecked) 16.dp else 0.dp
+                    40.dp + iconSlot + labelWidth + trailingSlot + checkSlot + 6.dp
+                }
+                else -> 0.dp
+            }
+            if (rowDp > maxDp) maxDp = rowDp
+        }
+        maxDp
+    }
+    val computedWidth = measuredMaxWidthDp.coerceIn(minWidth, maxWidth.coerceAtLeast(minWidth))
+
+    var menuBoundsInWindow by remember { mutableStateOf<Rect?>(null) }
+    val itemWindowBounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, Rect>() }
+    val itemEnabledMap = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+    val itemActionMap = remember { androidx.compose.runtime.mutableStateMapOf<Int, () -> Unit>() }
+    val itemHoveredOrPressed = remember { androidx.compose.runtime.mutableStateMapOf<Int, Boolean>() }
+
+    DisposableEffect(entries) {
+        onDispose {
+            itemWindowBounds.clear()
+            itemEnabledMap.clear()
+            itemActionMap.clear()
+            itemHoveredOrPressed.clear()
+        }
+    }
+
+    val activeHandOffPos = if (handOff?.active == true) handOff.pointerInWindow else Offset.Unspecified
+    val handOffHitIndex = remember(activeHandOffPos, entries, itemWindowBounds.size) {
+        if (activeHandOffPos == Offset.Unspecified) {
+            -1
+        } else {
+            itemWindowBounds.entries.firstOrNull { (idx, rect) ->
+                itemEnabledMap[idx] == true && rect.contains(activeHandOffPos)
+            }?.key ?: -1
+        }
+    }
+
+    LaunchedEffect(handOff, handOffHitIndex) {
+        if (handOff != null && handOff.active) {
+            handOff.onCommit = if (handOffHitIndex >= 0) itemActionMap[handOffHitIndex] else null
+        }
+    }
+
+    LaunchedEffect(handOffHitIndex) {
+        if (handOffHitIndex >= 0 && handOff?.active == true) {
+            haptics.bounce(0.35f, false)
+        }
+    }
+
+    val activeHighlightIndex = remember(handOffHitIndex, itemHoveredOrPressed.toMap()) {
+        if (handOffHitIndex >= 0) {
+            handOffHitIndex
+        } else {
+            itemHoveredOrPressed.entries.firstOrNull { it.value }?.key ?: -1
+        }
+    }
+
+    val activeRectInMenu = remember(activeHighlightIndex, menuBoundsInWindow, itemWindowBounds[activeHighlightIndex]) {
+        val menuRect = menuBoundsInWindow
+        val itemRect = itemWindowBounds[activeHighlightIndex]
+        if (menuRect != null && itemRect != null) {
+            Rect(
+                left = itemRect.left - menuRect.left,
+                top = itemRect.top - menuRect.top,
+                right = itemRect.right - menuRect.left,
+                bottom = itemRect.bottom - menuRect.top
+            )
+        } else {
+            Rect.Zero
+        }
+    }
+
+    val activePointerInMenu = remember(activeHandOffPos, menuBoundsInWindow) {
+        val menuRect = menuBoundsInWindow
+        if (activeHandOffPos != Offset.Unspecified && menuRect != null && menuRect.contains(activeHandOffPos)) {
+            activeHandOffPos - menuRect.topLeft
+        } else {
+            Offset.Unspecified
+        }
+    }
+
+    val menuShape = RoundedCornerShape(20.dp)
+    val surfaceModifier = if (backdrop != null && material != null) {
+        val glassPainter = rememberGlassPainter()
+        val keyLight = rememberTiltKeyLight()
+        Modifier
+            .clip(menuShape)
+            .glassPosition(glassPainter)
+            .drawBehind {
+                val localMenuRect = Rect(Offset.Zero, size)
+                val cornerRadiusPx = 20.dp.toPx()
+                glassPainter.light {
+                    this.keyLight = keyLight()
+                    this.lampColor = colors.lit
+                    this.lampInk = if (isDark) Color.White else colors.accent
+                    this.selectionColor = colors.accent
+                    this.selectionInk = Color.White
+                    if (activePointerInMenu != Offset.Unspecified) {
+                        this.lamp = activePointerInMenu
+                        this.lampOn = 1f
+                    } else if (!activeRectInMenu.isEmpty) {
+                        this.lamp = activeRectInMenu.center
+                        this.lampOn = 0.75f
+                    } else {
+                        this.lamp = Offset.Zero
+                        this.lampOn = 0f
+                    }
+                    if (!activeRectInMenu.isEmpty) {
+                        this.selection = activeRectInMenu
+                        this.selectionOn = 1f
+                    } else {
+                        this.selection = Rect.Zero
+                        this.selectionOn = 0f
+                    }
+                }
+                with(glassPainter) {
+                    drawBody(backdrop, material, localMenuRect, cornerRadiusPx, isDark, 0f)
+                }
+            }
+            .border(
+                width = 1.dp,
+                color = if (isDark) Color.White.copy(alpha = 0.14f) else colors.divider.copy(alpha = 0.45f),
+                shape = menuShape
+            )
+    } else {
+        Modifier
+            .shadow(elevation = 14.dp, shape = menuShape)
+            .clip(menuShape)
+            .background(colors.island.copy(alpha = 0.96f))
+            .border(1.dp, colors.divider.copy(alpha = 0.55f), menuShape)
+    }
+
+    Column(
+        modifier = modifier
+            .width(computedWidth)
+            .onGloballyPositioned { menuBoundsInWindow = it.boundsInWindow() }
+            .then(surfaceModifier)
+            .verticalScroll(rememberScrollState())
+            .padding(6.dp)
+    ) {
+        entries.forEachIndexed { idx, entry ->
+            when (entry) {
+                is LightMenuHeader -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = entry.title,
+                            style = headerTitleStyle,
+                            color = colors.secondary,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clipToBounds()
+                                .slowDropdownMarquee()
+                        )
+                        val subtitle = entry.subtitle
+                        if (subtitle != null) {
+                            Text(
+                                text = subtitle,
+                                style = headerSubtitleStyle,
+                                color = colors.secondary.copy(alpha = 0.8f),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clipToBounds()
+                                    .slowDropdownMarquee()
+                            )
                         }
                     }
                 }
-                if (fired != false) {
-                    latestTriggerHold()
+                LightMenuDivider -> {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        color = colors.divider.copy(alpha = 0.45f)
+                    )
+                }
+                is LightMenuItem -> {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isHovered by interactionSource.collectIsHoveredAsState()
+                    val isPressed by interactionSource.collectIsPressedAsState()
+                    var isFocused by remember { mutableStateOf(false) }
+
+                    LaunchedEffect(idx, entry.enabled, entry.onClick) {
+                        itemEnabledMap[idx] = entry.enabled
+                        itemActionMap[idx] = entry.onClick
+                    }
+                    LaunchedEffect(idx, entry.enabled, isHovered, isPressed, isFocused) {
+                        itemHoveredOrPressed[idx] = entry.enabled && (isHovered || isPressed || isFocused)
+                    }
+
+                    val isActiveHighlight = entry.enabled && (handOffHitIndex == idx || isHovered || isPressed || isFocused)
+                    val baseTint = if (entry.destructive) colors.destructive else colors.content
+                    val tinted = when {
+                        !entry.enabled -> baseTint.copy(alpha = 0.38f)
+                        isActiveHighlight && !entry.destructive -> colors.lit
+                        else -> baseTint
+                    }
+                    val tagModifier = if (entry.testTag != null) Modifier.testTag(entry.testTag!!) else Modifier
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(itemHeight)
+                            .then(tagModifier)
+                            .onGloballyPositioned { itemWindowBounds[idx] = it.boundsInWindow() }
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (isActiveHighlight) {
+                                    colors.accent.copy(alpha = if (isDark) 0.18f else 0.12f)
+                                } else {
+                                    Color.Transparent
+                                }
+                            )
+                            .onFocusChanged { isFocused = it.isFocused }
+                            .onPreviewKeyEvent { keyEvent ->
+                                if (entry.enabled &&
+                                    keyEvent.type == KeyEventType.KeyUp &&
+                                    (keyEvent.key == Key.Enter || keyEvent.key == Key.Spacebar)
+                                ) {
+                                    entry.onClick()
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            .focusable(enabled = entry.enabled)
+                            .hoverable(interactionSource = interactionSource, enabled = entry.enabled)
+                            .clickable(
+                                enabled = entry.enabled,
+                                interactionSource = interactionSource,
+                                indication = null,
+                                role = Role.Button,
+                                onClick = entry.onClick
+                            )
+                            .padding(horizontal = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (entry.icon != null) {
+                            Icon(
+                                painter = entry.icon!!,
+                                contentDescription = null,
+                                tint = tinted,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        Text(
+                            text = entry.label,
+                            style = labelStyle,
+                            color = tinted,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clipToBounds()
+                                .slowDropdownMarquee()
+                        )
+
+                        val trailing = entry.trailing
+                        if (trailing != null) {
+                            Text(
+                                text = trailing,
+                                style = detailStyle,
+                                color = if (entry.enabled) colors.accent else colors.accent.copy(alpha = 0.38f),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+
+                        if (hasAnyChecked) {
+                            Box(
+                                modifier = Modifier.size(6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (entry.checked) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(colors.accent, CircleShape)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
 }
 
 @Composable
@@ -586,7 +968,7 @@ fun LightMenuIconButton(
     preferRightAlign: Boolean = true
 ) {
     val menuHost = LocalLightMenuHostState.current
-    val handOff = rememberLightMenuHandOff()
+    val handOff = rememberAppMenuHandOff()
     var anchorBounds by remember { mutableStateOf<Rect?>(null) }
     var openedByHold by remember { mutableStateOf(false) }
 
@@ -611,20 +993,329 @@ fun LightMenuIconButton(
         modifier = modifier
             .pointerHoverIcon(PointerIcon.Hand)
             .onGloballyPositioned { anchorBounds = it.boundsInWindow() }
-            .lightMenuHandOffTrigger(
-                handOff = handOff,
-                onDownReset = { openedByHold = false },
-                onTriggerHold = {
-                    openedByHold = true
-                    openMenu()
+            .pointerInput(handOff, entries) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    openedByHold = false
+                    val startPos = down.position
+                    val slop = viewConfiguration.touchSlop
+                    var lastLocalPos = startPos
+                    val holdOutcome = withTimeoutOrNull(180L) {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                            lastLocalPos = change.position
+                            if (!change.pressed) {
+                                return@withTimeoutOrNull false
+                            }
+                            if ((change.position - startPos).getDistance() > slop) {
+                                return@withTimeoutOrNull true
+                            }
+                        }
+                    }
+                    if (holdOutcome == null) {
+                        openedByHold = true
+                        handOff.start((anchorBounds?.topLeft ?: Offset.Zero) + lastLocalPos)
+                        openMenu()
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                                change.consume()
+                                handOff.move((anchorBounds?.topLeft ?: Offset.Zero) + change.position)
+                                if (!change.pressed) {
+                                    handOff.finish()
+                                    break
+                                }
+                            }
+                        } finally {
+                            if (handOff.active) {
+                                handOff.cancel()
+                            }
+                        }
+                    }
                 }
-            )
+            }
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             modifier = Modifier.size(iconSize)
         )
+    }
+}
+
+internal fun formatLanguageDropdownTrailing(
+    language: AppLanguage,
+    resolvedSystemCode: String
+): String {
+    val rawCode = if (language == AppLanguage.SYSTEM) resolvedSystemCode else language.code
+    return rawCode.uppercase(Locale.ROOT)
+}
+
+internal fun formatRimTypeDropdownTrailing(
+    rimType: RimType,
+    pressureUnit: PressureUnit,
+    tubelessBadge: String
+): String? = when {
+    rimType.isHookless -> when (pressureUnit) {
+        PressureUnit.BAR -> "≤ 5.0 bar"
+        PressureUnit.PSI -> "≤ 72.5 psi"
+        PressureUnit.KPA -> "≤ 500 kPa"
+    }
+    rimType == RimType.TUBELESS_CROCHET -> tubelessBadge
+    else -> null
+}
+
+/**
+ * Unified Precision Cockpit dropdown trigger backed by a translucent Liquid Glass [AppGlassMenu].
+ * Supports tap-to-open and stationary-hold [AppMenuHandOff] slide selection, with pure left edge
+ * typography, slow horizontal marquee on overflowing text, and an unboxed accent-colored rotating chevron.
+ */
+@Composable
+fun AppDropdownField(
+    entries: List<LightMenuEntry>,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    value: String = "",
+    supportingText: String? = null,
+    leadingInlineIcon: ImageVector? = null,
+    enabled: Boolean = true,
+    compact: Boolean = false,
+    content: (@Composable ColumnScope.() -> Unit)? = null
+) {
+    val menuHost = LocalLightMenuHostState.current
+    val handOff = rememberAppMenuHandOff()
+    val haptics = rememberBounceHaptics()
+    val ownerToken = remember { Any() }
+
+    var anchorBounds by remember { mutableStateOf<Rect?>(null) }
+    var anchorWidthPx by remember { mutableIntStateOf(0) }
+    var popupExpanded by remember { mutableStateOf(false) }
+    var openedByHold by remember { mutableStateOf(false) }
+
+    val isExpanded = if (menuHost != null) {
+        menuHost.currentRequest?.ownerToken === ownerToken
+    } else {
+        popupExpanded && enabled
+    }
+
+    fun openMenu() {
+        if (!enabled) return
+        haptics.press()
+        if (menuHost != null) {
+            val bounds = anchorBounds ?: return
+            menuHost.show(
+                anchorBoundsInWindow = bounds,
+                entries = entries,
+                handOff = handOff,
+                matchAnchorMinWidth = true,
+                minWidth = if (compact) 148.dp else 216.dp,
+                ownerToken = ownerToken
+            )
+        } else {
+            popupExpanded = true
+        }
+    }
+
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val shape = RoundedCornerShape(14.dp)
+    val defaultLightBorder = Color(0xFFE2E8F0)
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.20f)
+            isExpanded -> MaterialTheme.colorScheme.primary
+            isDark -> MaterialTheme.colorScheme.outline.copy(alpha = 0.36f)
+            else -> defaultLightBorder
+        },
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "AppDropdownBorder"
+    )
+    val borderWidth = if (isExpanded && enabled) 1.5.dp else 1.dp
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (isExpanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "AppDropdownChevron"
+    )
+
+    val holdTriggerModifier = if (enabled && menuHost != null) {
+        Modifier.pointerInput(handOff, entries) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                openedByHold = false
+                val startPos = down.position
+                val slop = viewConfiguration.touchSlop
+                var lastLocalPos = startPos
+                val holdTimedOut = withTimeoutOrNull(220L) {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                        lastLocalPos = change.position
+                        if (!change.pressed || (change.position - startPos).getDistance() > slop) {
+                            return@withTimeoutOrNull false
+                        }
+                    }
+                }
+                if (holdTimedOut == null) {
+                    openedByHold = true
+                    handOff.start((anchorBounds?.topLeft ?: Offset.Zero) + lastLocalPos)
+                    openMenu()
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                            change.consume()
+                            handOff.move((anchorBounds?.topLeft ?: Offset.Zero) + change.position)
+                            if (!change.pressed) {
+                                handOff.finish()
+                                break
+                            }
+                        }
+                    } finally {
+                        if (handOff.active) {
+                            handOff.cancel()
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(if (enabled) 1f else 0.45f)
+                .onGloballyPositioned {
+                    anchorBounds = it.boundsInWindow()
+                    anchorWidthPx = it.size.width
+                }
+                .clip(shape)
+                .then(
+                    if (enabled) {
+                        Modifier
+                            .pointerHoverIcon(PointerIcon.Hand)
+                            .then(holdTriggerModifier)
+                            .clickable {
+                                if (openedByHold) {
+                                    openedByHold = false
+                                } else {
+                                    openMenu()
+                                }
+                            }
+                    } else {
+                        Modifier
+                    }
+                ),
+            shape = shape,
+            color = if (isDark) Color(0xFF15171F) else Color.White,
+            shadowElevation = if (!enabled) 0.dp else if (isDark) 2.dp else 3.dp,
+            border = BorderStroke(borderWidth, borderColor)
+        ) {
+            val containerModifier = if (isDark) {
+                Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xFF1A1D26), Color(0xFF13151C))
+                        )
+                    )
+            } else {
+                Modifier.fillMaxWidth()
+            }
+
+            Row(
+                modifier = containerModifier.padding(
+                    horizontal = if (compact) 12.dp else 14.dp,
+                    vertical = if (compact) 9.dp else 12.dp
+                ),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    if (label != null) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (content != null) {
+                        content()
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            if (leadingInlineIcon != null) {
+                                Icon(
+                                    imageVector = leadingInlineIcon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clipToBounds()
+                                    .slowDropdownMarquee()
+                            )
+                        }
+                        if (supportingText != null) {
+                            Text(
+                                text = supportingText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clipToBounds()
+                                    .slowDropdownMarquee()
+                            )
+                        }
+                    }
+                }
+
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = if (enabled) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    },
+                    modifier = Modifier
+                        .size(20.dp)
+                        .rotate(chevronRotation)
+                )
+            }
+        }
+
+        if (menuHost == null) {
+            LightMenuPopup(
+                expanded = popupExpanded && enabled,
+                onDismissRequest = { popupExpanded = false },
+                entries = entries,
+                anchorWidthPx = anchorWidthPx,
+                minWidth = if (compact) 148.dp else 220.dp
+            )
+        }
     }
 }
 

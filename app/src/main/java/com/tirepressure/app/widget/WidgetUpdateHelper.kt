@@ -6,33 +6,53 @@ import android.content.Context
 import com.tirepressure.app.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 object WidgetUpdateHelper {
 
+    internal val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var singleBikeUpdateJob: Job? = null
+
+    @Volatile
+    private var allBikesUpdateJob: Job? = null
+
+    fun trimPendingWork() {
+        singleBikeUpdateJob?.cancel()
+        singleBikeUpdateJob = null
+        allBikesUpdateJob?.cancel()
+        allBikesUpdateJob = null
+    }
+
     @Suppress("DEPRECATION")
     fun updateAllWidgets(context: Context) {
-        val appWidgetManager = AppWidgetManager.getInstance(context) ?: return
+        val appContext = context.applicationContext ?: context
+        val appWidgetManager = AppWidgetManager.getInstance(appContext) ?: return
 
         // 1. Single Bike Widgets
-        val singleBikeComponent = ComponentName(context, SingleBikeWidgetReceiver::class.java)
+        val singleBikeComponent = ComponentName(appContext, SingleBikeWidgetReceiver::class.java)
         val singleBikeIds = appWidgetManager.getAppWidgetIds(singleBikeComponent)
         if (singleBikeIds.isNotEmpty()) {
-            CoroutineScope(Dispatchers.IO).launch {
+            singleBikeUpdateJob?.cancel()
+            singleBikeUpdateJob = widgetScope.launch {
                 for (id in singleBikeIds) {
-                    SingleBikeWidgetReceiver.updateWidget(context, appWidgetManager, id)
+                    SingleBikeWidgetReceiver.updateWidget(appContext, appWidgetManager, id)
                 }
                 appWidgetManager.notifyAppWidgetViewDataChanged(singleBikeIds, R.id.widget_setups_list)
             }
         }
 
         // 2. All Bikes Widgets
-        val allBikesComponent = ComponentName(context, AllBikesWidgetReceiver::class.java)
+        val allBikesComponent = ComponentName(appContext, AllBikesWidgetReceiver::class.java)
         val allBikesIds = appWidgetManager.getAppWidgetIds(allBikesComponent)
         if (allBikesIds.isNotEmpty()) {
-            CoroutineScope(Dispatchers.IO).launch {
+            allBikesUpdateJob?.cancel()
+            allBikesUpdateJob = widgetScope.launch {
                 for (id in allBikesIds) {
-                    AllBikesWidgetReceiver.updateWidget(context, appWidgetManager, id)
+                    AllBikesWidgetReceiver.updateWidget(appContext, appWidgetManager, id)
                 }
                 appWidgetManager.notifyAppWidgetViewDataChanged(allBikesIds, R.id.widget_all_bikes_list)
             }

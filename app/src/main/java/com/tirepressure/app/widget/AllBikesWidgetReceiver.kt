@@ -11,7 +11,7 @@ import com.tirepressure.app.MainActivity
 import com.tirepressure.app.R
 import com.tirepressure.app.data.repository.PreferencesRepositoryImpl
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 class AllBikesWidgetReceiver : AppWidgetProvider() {
 
@@ -24,8 +24,16 @@ class AllBikesWidgetReceiver : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        for (appWidgetId in appWidgetIds) {
-            updateWidget(context, appWidgetManager, appWidgetId)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext ?: context
+        WidgetUpdateHelper.widgetScope.launch {
+            try {
+                for (appWidgetId in appWidgetIds) {
+                    updateWidget(appContext, appWidgetManager, appWidgetId)
+                }
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
@@ -38,7 +46,7 @@ class AllBikesWidgetReceiver : AppWidgetProvider() {
 
     companion object {
         @Suppress("DEPRECATION")
-        fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
+        suspend fun updateWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             val isDark = WidgetPreferencesHelper.isDarkTheme(context, appWidgetId)
             val rootLayoutId = if (isDark) R.layout.widget_all_bikes_dark else R.layout.widget_all_bikes_light
             val remoteViews = RemoteViews(context.packageName, rootLayoutId)
@@ -46,7 +54,7 @@ class AllBikesWidgetReceiver : AppWidgetProvider() {
             val (locContext, _) = WidgetUpdateHelper.getWidgetLocalizedContext(context)
 
             val prefs = PreferencesRepositoryImpl(context)
-            val accentColor = runBlocking { prefs.accentColorFlow.first() }
+            val accentColor = prefs.accentColorFlow.first()
             val accentColorInt = accentColor.getPrimaryColorInt(isDark)
 
             remoteViews.setInt(R.id.widget_bike_icon, "setColorFilter", accentColorInt)

@@ -1,0 +1,3 @@
+- Added 5 new languages: Dutch, German, Italian, Spanish & Portuguese (7 languages total, bundled offline across app & widgets)
+- Redesigned all dropdown selectors with translucent Liquid Glass menus, rotating chevrons, contextual badges & smooth text scrolling
+- Improved performance & memory efficiency: stricter R8 DEX optimization, lower bitmap RAM usage & lifecycle-aware widget/background updates

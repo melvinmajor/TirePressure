@@ -35,8 +35,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -92,6 +95,7 @@ import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.bikes.BikeEditScreen
 import com.tirepressure.app.ui.bikes.BikeEditViewModel
+import com.tirepressure.app.ui.components.GlassAlertDialog
 import com.tirepressure.app.ui.components.KeyboardShortcutsDialog
 import com.tirepressure.app.ui.components.LocalGlassBackdrop
 import com.tirepressure.app.ui.info.AppInfoScreen
@@ -107,6 +111,11 @@ import io.github.angelomarzocchi.flight.FlightNavDisplay
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
 import io.github.angelomarzocchi.lumen.rememberBounceHaptics
+
+internal fun shouldConfirmUnsavedBeforeWorkshop(
+    currentDetailScreen: Screen?,
+    hasUnsavedBikeEdits: Boolean
+): Boolean = currentDetailScreen is Screen.BikeEdit && hasUnsavedBikeEdits
 
 /**
  * Computes the Material 3 Adaptive [PaneScaffoldDirective] tailored to the device form factor,
@@ -370,16 +379,30 @@ fun AppNavigation(
         var isWorkshopOpenedManually by rememberSaveable { mutableStateOf(false) }
         var workshopInitialBikeId by rememberSaveable { mutableStateOf<String?>(null) }
         var workshopInitialSetupId by rememberSaveable { mutableStateOf<String?>(null) }
+        var pendingWorkshopRequest by remember { mutableStateOf<Pair<String?, String?>?>(null) }
         LaunchedEffect(isTabletopActive) {
             if (!isTabletopActive) {
                 tabletopDismissedForCurrentFold = false
             }
         }
-        fun openWorkshopMode(bikeId: String? = null, setupId: String? = null) {
+        fun commitOpenWorkshopMode(bikeId: String? = null, setupId: String? = null) {
+            if (currentDetailScreen is Screen.BikeEdit) {
+                bikeEditViewModel.reset()
+            }
+            while (backStack.size > 1) {
+                backStack.removeAt(backStack.lastIndex)
+            }
             workshopInitialBikeId = bikeId
             workshopInitialSetupId = setupId
             tabletopDismissedForCurrentFold = false
             isWorkshopOpenedManually = true
+        }
+        fun openWorkshopMode(bikeId: String? = null, setupId: String? = null) {
+            if (shouldConfirmUnsavedBeforeWorkshop(currentDetailScreen, bikeEditState.hasUnsavedChanges)) {
+                pendingWorkshopRequest = bikeId to setupId
+            } else {
+                commitOpenWorkshopMode(bikeId, setupId)
+            }
         }
         fun exitWorkshopMode() {
             isWorkshopOpenedManually = false
@@ -396,8 +419,9 @@ fun AppNavigation(
 
         var showKeyboardShortcutsDialog by rememberSaveable { mutableStateOf(false) }
 
-        BackHandler(enabled = showTabletopWorkshop || currentDetailScreen != null || showKeyboardShortcutsDialog) {
+        BackHandler(enabled = showTabletopWorkshop || currentDetailScreen != null || showKeyboardShortcutsDialog || pendingWorkshopRequest != null) {
             when {
+                pendingWorkshopRequest != null -> pendingWorkshopRequest = null
                 showKeyboardShortcutsDialog -> showKeyboardShortcutsDialog = false
                 showTabletopWorkshop -> exitWorkshopMode()
                 else -> popDetail()
@@ -443,6 +467,7 @@ fun AppNavigation(
             overviewState.showWhatsNewDialog ||
             isAppInfoPopupActive ||
             showKeyboardShortcutsDialog ||
+            pendingWorkshopRequest != null ||
             settingsState.showResetConfirmation ||
             settingsState.pendingImportPayload != null ||
             bikeEditState.showDeleteBikeConfirmation ||
@@ -528,6 +553,10 @@ fun AppNavigation(
                         when {
                             keyEvent.key == Key.Escape -> {
                                 when {
+                                    pendingWorkshopRequest != null -> {
+                                        pendingWorkshopRequest = null
+                                        true
+                                    }
                                     showKeyboardShortcutsDialog -> {
                                         showKeyboardShortcutsDialog = false
                                         true
@@ -588,10 +617,12 @@ fun AppNavigation(
                                 true
                             }
                             keyEvent.isCtrlPressed && keyEvent.key == Key.N -> {
+                                isWorkshopOpenedManually = false
                                 navigateToDetail(Screen.BikeEdit("new"))
                                 true
                             }
                             keyEvent.isCtrlPressed && keyEvent.key == Key.Comma -> {
+                                isWorkshopOpenedManually = false
                                 navigateToDetail(Screen.Settings)
                                 true
                             }
@@ -865,6 +896,36 @@ fun AppNavigation(
             if (showKeyboardShortcutsDialog) {
                 KeyboardShortcutsDialog(
                     onDismiss = { showKeyboardShortcutsDialog = false }
+                )
+            }
+
+            pendingWorkshopRequest?.let { (requestedBikeId, requestedSetupId) ->
+                GlassAlertDialog(
+                    onDismissRequest = { pendingWorkshopRequest = null },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    title = { Text(stringResource(id = R.string.unsaved_changes_workshop_title)) },
+                    text = { Text(stringResource(id = R.string.unsaved_changes_workshop_message)) },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                pendingWorkshopRequest = null
+                                commitOpenWorkshopMode(requestedBikeId, requestedSetupId)
+                            }
+                        ) {
+                            Text(stringResource(id = R.string.unsaved_changes_workshop_confirm))
+                        }
+                    },
+                    dismissButton = {
+                        OutlinedButton(onClick = { pendingWorkshopRequest = null }) {
+                            Text(stringResource(id = R.string.unsaved_changes_workshop_stay))
+                        }
+                    }
                 )
             }
             }

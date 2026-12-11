@@ -110,12 +110,12 @@ Inspired by modern smartphone UI innovations:
 - **Clean Material 3 Typography**: Legible typography with spacious touch targets designed for gloved fingers and quick glanceability.
 - **Adaptive System Themes**: Seamless automatic switching between Dark and Light themes following your device preferences.
 
-## 🌐 Full Bilingual Support (English & French)
+## 🌐 Multi-Language Support (7 Languages)
 
-TirePressure is fully bilingual:
-- **Automatic System Detection:** Defaults to French if your device system language is French; otherwise defaults to English.
-- **In-App Language Selector:** Change the app language anytime in the Settings screen (*Auto*, *Français*, *English*).
-- **Android 13+ Per-App Language:** Integrates natively with the Android OS system settings (*App Languages*) via `locales_config.xml`.
+TirePressure is localized across 7 languages: **English, French, Dutch, German, Italian, Spanish, and Portuguese**.
+- **Automatic System Detection:** Automatically matches your device system language across all 7 supported locales (defaulting to English otherwise).
+- **In-App Language Selector:** Switch languages anytime in **Settings** via the dropdown selector showing each language in its native name (*Auto, English, Français, Nederlands, Deutsch, Italiano, Español, Português*).
+- **Android 13+ Per-App Language & Full Offline Bundle:** Integrates natively with Android OS system settings (*App Languages*) via `locales_config.xml`, with all 7 languages bundled offline in the release APK and AAB.
 
 ## 📐 The Frank Berto 15% Tire Drop Open-Source Physics Engine
 

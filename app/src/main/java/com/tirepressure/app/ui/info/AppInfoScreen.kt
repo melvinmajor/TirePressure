@@ -151,8 +151,8 @@ fun AppInfoScreen(
     }
 
     val parentGlassBackdrop = LocalGlassBackdrop.current
-    val localGlassBackdrop = rememberGlassBackdrop()
-    val effectiveGlassBackdrop = parentGlassBackdrop ?: localGlassBackdrop
+    val localGlassBackdrop = if (parentGlassBackdrop == null) rememberGlassBackdrop() else null
+    val effectiveGlassBackdrop = parentGlassBackdrop ?: localGlassBackdrop!!
     val blurRadius by animateDpAsState(
         targetValue = if (isAnyPopupActive && parentGlassBackdrop == null) 14.dp else 0.dp,
         animationSpec = tween(250),
@@ -163,7 +163,7 @@ fun AppInfoScreen(
     // freely behind the transparent header all the way to the top of the display without clipping.
     CompositionLocalProvider(
         LocalGlassBackdrop provides effectiveGlassBackdrop,
-        LocalScreenGlassBackdrop provides localGlassBackdrop
+        LocalScreenGlassBackdrop provides effectiveGlassBackdrop
     ) {
         Box(
             modifier = Modifier
@@ -175,7 +175,7 @@ fun AppInfoScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .glassBackdrop(localGlassBackdrop)
+                    .then(if (localGlassBackdrop != null) Modifier.glassBackdrop(localGlassBackdrop) else Modifier)
                     .background(MaterialTheme.colorScheme.background)
                     .blur(blurRadius),
                 contentAlignment = Alignment.TopCenter

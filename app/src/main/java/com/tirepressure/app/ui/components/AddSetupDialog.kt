@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -15,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,7 +56,6 @@ fun AddSetupDialog(
     val selectedTemplateIndex = draft.selectedTemplateIndex
     val setupRideStyle = draft.setupRideStyle ?: bikeCategory.defaultRideStyle
 
-    var styleMenuExpanded by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
     GlassAlertDialog(
@@ -101,17 +97,16 @@ fun AddSetupDialog(
                 // Sélecteur de discipline / usage pour ce profil
                 Column {
                     val styleHeaderTitle = stringResource(id = R.string.add_setup_discipline_title)
-                    val defaultCategoryBadge = "${stringResource(R.string.overview_badge_default)} ${stringResource(bikeCategory.labelRes)}"
+                    val defaultBadgeLabel = stringResource(id = R.string.setup_default_badge)
                     val styleMenuEntries: List<LightMenuEntry> = listOf(LightMenuHeader(title = styleHeaderTitle)) +
                         RideStyle.entries.map { style ->
                             LightMenuItem(
                                 label = stringResource(id = style.labelRes),
-                                trailing = if (style == bikeCategory.defaultRideStyle) defaultCategoryBadge else null,
+                                trailing = if (style == bikeCategory.defaultRideStyle) defaultBadgeLabel else null,
                                 checked = style == setupRideStyle,
                                 onClick = { onDraftChange(draft.copy(setupRideStyle = style)) }
                             )
                         }
-                    var styleCardWidthPx by remember { mutableIntStateOf(0) }
 
                     Text(
                         text = styleHeaderTitle,
@@ -119,62 +114,24 @@ fun AddSetupDialog(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .onGloballyPositioned { styleCardWidthPx = it.size.width }
-                    ) {
-                        OutlinedCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { styleMenuExpanded = true },
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.outlinedCardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    AppDropdownField(
+                        entries = styleMenuEntries,
+                        value = stringResource(id = setupRideStyle.labelRes),
+                        supportingText = if (setupRideStyle == bikeCategory.defaultRideStyle) {
+                            stringResource(
+                                id = R.string.bike_setup_style_default,
+                                stringResource(id = bikeCategory.labelRes),
+                                stringResource(id = bikeCategory.defaultRideStyle.labelRes)
                             )
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(
-                                        text = stringResource(id = setupRideStyle.labelRes),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = if (setupRideStyle == bikeCategory.defaultRideStyle) {
-                                            stringResource(
-                                                id = R.string.bike_setup_style_default,
-                                                stringResource(id = bikeCategory.labelRes),
-                                                stringResource(id = bikeCategory.defaultRideStyle.labelRes)
-                                            )
-                                        } else {
-                                            stringResource(
-                                                id = R.string.bike_setup_style_custom,
-                                                stringResource(id = setupRideStyle.labelRes)
-                                            )
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                            }
-                        }
-
-                        LightMenuPopup(
-                            expanded = styleMenuExpanded,
-                            onDismissRequest = { styleMenuExpanded = false },
-                            entries = styleMenuEntries,
-                            anchorWidthPx = styleCardWidthPx
-                        )
-                    }
+                        } else {
+                            stringResource(
+                                id = R.string.bike_setup_style_custom,
+                                stringResource(id = setupRideStyle.labelRes)
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
 
                 Text(

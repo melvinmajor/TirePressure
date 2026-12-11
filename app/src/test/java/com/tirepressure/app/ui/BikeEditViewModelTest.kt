@@ -174,6 +174,51 @@ class BikeEditViewModelTest {
         assertEquals("55mm", savedBike.setups.first().frontTire.formatWidthWithUnit(RideStyle.XC_MTB, " in", "mm"))
     }
 
+    @Test
+    fun testHasUnsavedChangesTracksEditsRevertsAndSave() = runTest {
+        val bike = BikeProfile(
+            id = "bike-dirty-check",
+            name = "Endurace",
+            category = BikeCategory.ROAD,
+            bikeWeightKg = 8.0,
+            setups = listOf(WheelSetup(id = "s1", name = "Race", isDefault = true))
+        )
+        fakeBikeRepo.insertBike(bike)
+
+        // Freshly loaded existing bike has no unsaved edits
+        viewModel.loadBikeIfNeeded(bike.id, MassUnit.KG, "Default Setup")
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+
+        // UI-only expand/collapse toggles must not count as unsaved edits
+        viewModel.toggleGeneralInfoExpanded()
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+
+        // Editing bike name or tire width marks state as dirty
+        viewModel.setName("Endurace CF SLX")
+        assertTrue(viewModel.uiState.value.hasUnsavedChanges)
+
+        // Reverting back to initial name clears unsaved flag
+        viewModel.setName("Endurace")
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+
+        // Editing setup tire width marks state as dirty
+        val setup = viewModel.uiState.value.setups.first()
+        viewModel.updateSetups(listOf(setup.copy(frontTire = setup.frontTire.copy(widthMm = 32.0))))
+        assertTrue(viewModel.uiState.value.hasUnsavedChanges)
+
+        // Saving clears unsaved state via reset
+        var saved = false
+        viewModel.saveBike(
+            massUnit = MassUnit.KG,
+            nameRequiredError = "Name required",
+            onSaved = { saved = true }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(saved)
+        assertFalse(viewModel.uiState.value.hasUnsavedChanges)
+    }
+
     private class FakeBikeRepository : BikeRepository {
         private val bikes = mutableListOf<BikeProfile>()
         private val flow = MutableStateFlow<List<BikeProfile>>(emptyList())

@@ -61,103 +61,157 @@ private data class OverviewDisplayOptions(
     val showSnow: Boolean,
     val defaultCompact: Boolean,
     val filterFavoritesOnly: Boolean,
-    val showUpdateBanner: Boolean
+    val showUpdateBanner: Boolean,
+    val bannerEpoch: Int
+)
+
+private data class BannerSignal(
+    val show: Boolean,
+    val epoch: Int
+)
+
+private data class OverviewTransientState(
+    val showWhatsNewDialog: Boolean = false,
+    val dismissedBannerEpoch: Int? = null,
+    val bikeToDelete: BikeProfile? = null,
+    val setupToDelete: Pair<BikeProfile, WheelSetup>? = null,
+    val editingBikeDraft: EditBikeDraft? = null,
+    val addSetupDraft: AddSetupDraft? = null
+)
+
+private data class BaseOverviewPayload(
+    val uiState: OverviewUiState,
+    val bannerEpoch: Int
 )
 
 class OverviewViewModel(
     private val bikeRepository: BikeRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val calculator: TirePressureCalculator = BertoTirePressureCalculator()
+    private val calculator: TirePressureCalculator = BertoTirePressureCalculator(),
+    sharingStarted: SharingStarted = SharingStarted.WhileSubscribed(5_000)
 ) : ViewModel() {
 
     private val _filterFavoritesOnly = MutableStateFlow(false)
-    private val _uiState = MutableStateFlow(OverviewUiState())
-    val uiState: StateFlow<OverviewUiState> = _uiState.asStateFlow()
+    private val _transientState = MutableStateFlow(OverviewTransientState())
 
-    init {
-        viewModelScope.launch {
-            combine(
-                bikeRepository.getAllBikes(),
-                preferencesRepository.riderWeightFlow,
-                preferencesRepository.massUnitFlow,
-                preferencesRepository.pressureUnitFlow,
-                combine(
-                    preferencesRepository.showWetSurfaceFlow,
-                    preferencesRepository.showSnowSurfaceFlow,
-                    preferencesRepository.defaultOverviewCompactFlow,
-                    _filterFavoritesOnly,
-                    combine(
-                        preferencesRepository.isOnboardingCompletedFlow,
-                        preferencesRepository.lastSeenVersionCodeFlow
-                    ) { onboardingDone, lastSeenCode ->
-                        onboardingDone && lastSeenCode < com.tirepressure.app.core.AppVersion.VERSION_CODE
-                    }
-                ) { wet, snow, defaultCompact, favOnly, showUpdateBanner ->
-                    OverviewDisplayOptions(wet, snow, defaultCompact, favOnly, showUpdateBanner)
-                }
-            ) { bikes, riderWeight, massUnit, pressureUnit, options ->
-                val showWet = options.showWet
-                val showSnow = options.showSnow
-                val defaultCompact = options.defaultCompact
-                val hasFavorites = bikes.any { it.isDefault }
-                val effectiveFavoritesOnly = options.filterFavoritesOnly && hasFavorites
-                if (options.filterFavoritesOnly && !hasFavorites) {
-                    _filterFavoritesOnly.value = false
-                }
-                val list = bikes.map { bike ->
-                    val setupsWithPressures = bike.sortedSetups.map { setup ->
-                        val effectiveStyle = setup.getEffectiveRideStyle(bike.category)
-                        val baseInput = PressureCalculationInput(
-                            riderWeightKg = riderWeight,
-                            bikeWeightKg = bike.bikeWeightKg,
-                            luggageWeightKg = setup.luggageWeightKg,
-                            rideStyle = effectiveStyle,
-                            frontTire = setup.frontTire,
-                            rearTire = setup.rearTire,
-                            frontWheel = setup.frontWheel,
-                            rearWheel = setup.rearWheel
-                        )
+    @Volatile
+    private var latestBannerEpoch: Int = 0
 
-                        val dryRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.DRY))
-                        val wetRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.WET))
-                        val snowRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.SNOW))
-
-                        SetupMultiSurfaceResult(
-                            setup = setup,
-                            dryResult = dryRes,
-                            wetResult = wetRes,
-                            snowResult = snowRes
-                        )
-                    }
-
-                    BikeOverviewData(
-                        bike = bike,
-                        setupsWithPressures = setupsWithPressures
-                    )
-                }
-
-                _uiState.update { current ->
-                    current.copy(
-                        bikesWithPressures = list,
-                        riderWeightKg = riderWeight,
-                        massUnit = massUnit,
-                        pressureUnit = pressureUnit,
-                        showWetSurface = showWet,
-                        showSnowSurface = showSnow,
-                        defaultOverviewCompact = defaultCompact,
-                        filterFavoritesOnly = effectiveFavoritesOnly,
-                        showUpdateBanner = options.showUpdateBanner,
-                        isLoading = false
-                    )
-                }
-            }.collect()
-        }
+    private val bannerSignalFlow: Flow<BannerSignal> = combine(
+        preferencesRepository.isOnboardingCompletedFlow,
+        preferencesRepository.lastSeenVersionCodeFlow
+    ) { onboardingDone, lastSeenCode ->
+        onboardingDone && lastSeenCode < com.tirepressure.app.core.AppVersion.VERSION_CODE
     }
+        .distinctUntilChanged()
+        .runningFold(BannerSignal(show = false, epoch = 0)) { acc, show ->
+            BannerSignal(show = show, epoch = acc.epoch + 1)
+        }
+        .drop(1)
+        .onEach { latestBannerEpoch = it.epoch }
+
+    private val baseOverviewFlow: Flow<BaseOverviewPayload> = combine(
+        bikeRepository.getAllBikes(),
+        preferencesRepository.riderWeightFlow,
+        preferencesRepository.massUnitFlow,
+        preferencesRepository.pressureUnitFlow,
+        combine(
+            preferencesRepository.showWetSurfaceFlow,
+            preferencesRepository.showSnowSurfaceFlow,
+            preferencesRepository.defaultOverviewCompactFlow,
+            _filterFavoritesOnly,
+            bannerSignalFlow
+        ) { wet, snow, defaultCompact, favOnly, bannerSignal ->
+            OverviewDisplayOptions(
+                wet,
+                snow,
+                defaultCompact,
+                favOnly,
+                bannerSignal.show,
+                bannerSignal.epoch
+            )
+        }
+    ) { bikes, riderWeight, massUnit, pressureUnit, options ->
+        val showWet = options.showWet
+        val showSnow = options.showSnow
+        val defaultCompact = options.defaultCompact
+        val hasFavorites = bikes.any { it.isDefault }
+        val effectiveFavoritesOnly = options.filterFavoritesOnly && hasFavorites
+        if (options.filterFavoritesOnly && !hasFavorites) {
+            _filterFavoritesOnly.value = false
+        }
+        val list = bikes.map { bike ->
+            val setupsWithPressures = bike.sortedSetups.map { setup ->
+                val effectiveStyle = setup.getEffectiveRideStyle(bike.category)
+                val baseInput = PressureCalculationInput(
+                    riderWeightKg = riderWeight,
+                    bikeWeightKg = bike.bikeWeightKg,
+                    luggageWeightKg = setup.luggageWeightKg,
+                    rideStyle = effectiveStyle,
+                    frontTire = setup.frontTire,
+                    rearTire = setup.rearTire,
+                    frontWheel = setup.frontWheel,
+                    rearWheel = setup.rearWheel
+                )
+
+                val dryRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.DRY))
+                val wetRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.WET))
+                val snowRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.SNOW))
+
+                SetupMultiSurfaceResult(
+                    setup = setup,
+                    dryResult = dryRes,
+                    wetResult = wetRes,
+                    snowResult = snowRes
+                )
+            }
+
+            BikeOverviewData(
+                bike = bike,
+                setupsWithPressures = setupsWithPressures
+            )
+        }
+
+        BaseOverviewPayload(
+            uiState = OverviewUiState(
+                bikesWithPressures = list,
+                riderWeightKg = riderWeight,
+                massUnit = massUnit,
+                pressureUnit = pressureUnit,
+                showWetSurface = showWet,
+                showSnowSurface = showSnow,
+                defaultOverviewCompact = defaultCompact,
+                filterFavoritesOnly = effectiveFavoritesOnly,
+                showUpdateBanner = options.showUpdateBanner,
+                isLoading = false
+            ),
+            bannerEpoch = options.bannerEpoch
+        )
+    }
+
+    val uiState: StateFlow<OverviewUiState> = combine(
+        baseOverviewFlow,
+        _transientState
+    ) { payload, transient ->
+        val bannerDismissedForCurrentEpoch = transient.dismissedBannerEpoch == payload.bannerEpoch
+        payload.uiState.copy(
+            showUpdateBanner = payload.uiState.showUpdateBanner && !bannerDismissedForCurrentEpoch,
+            showWhatsNewDialog = transient.showWhatsNewDialog,
+            bikeToDelete = transient.bikeToDelete,
+            setupToDelete = transient.setupToDelete,
+            editingBikeDraft = transient.editingBikeDraft,
+            addSetupDraft = transient.addSetupDraft
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = sharingStarted,
+        initialValue = OverviewUiState()
+    )
 
     fun startEditBikeInfo(bike: BikeProfile, massUnit: MassUnit) {
         val initialWeightInUserUnit = UnitConverter.fromKg(bike.bikeWeightKg, massUnit)
         val weightStr = String.format(java.util.Locale.US, "%.1f", initialWeightInUserUnit).replace(',', '.')
-        _uiState.update {
+        _transientState.update {
             it.copy(
                 editingBikeDraft = EditBikeDraft(
                     bikeId = bike.id,
@@ -175,22 +229,22 @@ class OverviewViewModel(
     }
 
     fun updateEditBikeDraft(draft: EditBikeDraft) {
-        _uiState.update { it.copy(editingBikeDraft = draft) }
+        _transientState.update { it.copy(editingBikeDraft = draft) }
     }
 
     fun cancelEditBikeInfo() {
-        _uiState.update { it.copy(editingBikeDraft = null) }
+        _transientState.update { it.copy(editingBikeDraft = null) }
     }
 
     fun confirmEditBikeInfo(updatedBike: BikeProfile) {
         viewModelScope.launch {
             bikeRepository.updateBike(updatedBike)
-            _uiState.update { it.copy(editingBikeDraft = null) }
+            _transientState.update { it.copy(editingBikeDraft = null) }
         }
     }
 
     fun startAddSetup(bike: BikeProfile, defaultSetupPrefix: String) {
-        _uiState.update {
+        _transientState.update {
             it.copy(
                 addSetupDraft = AddSetupDraft(
                     bikeId = bike.id,
@@ -208,11 +262,11 @@ class OverviewViewModel(
     }
 
     fun updateAddSetupDraft(draft: AddSetupDraft) {
-        _uiState.update { it.copy(addSetupDraft = draft) }
+        _transientState.update { it.copy(addSetupDraft = draft) }
     }
 
     fun cancelAddSetup() {
-        _uiState.update { it.copy(addSetupDraft = null) }
+        _transientState.update { it.copy(addSetupDraft = null) }
     }
 
     fun setPressureUnit(unit: PressureUnit) {
@@ -222,18 +276,18 @@ class OverviewViewModel(
     }
 
     fun requestDeleteBike(bike: BikeProfile) {
-        _uiState.update { it.copy(bikeToDelete = bike) }
+        _transientState.update { it.copy(bikeToDelete = bike) }
     }
 
     fun cancelDeleteBike() {
-        _uiState.update { it.copy(bikeToDelete = null) }
+        _transientState.update { it.copy(bikeToDelete = null) }
     }
 
     fun confirmDeleteBike() {
-        val bike = _uiState.value.bikeToDelete ?: return
+        val bike = _transientState.value.bikeToDelete ?: return
         viewModelScope.launch {
             bikeRepository.deleteBike(bike.id)
-            _uiState.update { it.copy(bikeToDelete = null) }
+            _transientState.update { it.copy(bikeToDelete = null) }
         }
     }
 
@@ -332,18 +386,18 @@ class OverviewViewModel(
     }
 
     fun requestDeleteSetup(bike: BikeProfile, setup: WheelSetup) {
-        _uiState.update { it.copy(setupToDelete = Pair(bike, setup)) }
+        _transientState.update { it.copy(setupToDelete = Pair(bike, setup)) }
     }
 
     fun cancelDeleteSetup() {
-        _uiState.update { it.copy(setupToDelete = null) }
+        _transientState.update { it.copy(setupToDelete = null) }
     }
 
     fun confirmDeleteSetup() {
-        val pair = _uiState.value.setupToDelete ?: return
+        val pair = _transientState.value.setupToDelete ?: return
         val (bike, setup) = pair
         if (bike.setups.size <= 1) {
-            _uiState.update { it.copy(setupToDelete = null) }
+            _transientState.update { it.copy(setupToDelete = null) }
             return
         }
         viewModelScope.launch {
@@ -352,7 +406,7 @@ class OverviewViewModel(
                 updatedAt = System.currentTimeMillis()
             )
             bikeRepository.updateBike(updated)
-            _uiState.update { it.copy(setupToDelete = null) }
+            _transientState.update { it.copy(setupToDelete = null) }
         }
     }
 
@@ -375,21 +429,21 @@ class OverviewViewModel(
     }
 
     fun openWhatsNewDialog() {
-        _uiState.update { it.copy(showWhatsNewDialog = true, showUpdateBanner = false) }
+        _transientState.update { it.copy(showWhatsNewDialog = true, dismissedBannerEpoch = latestBannerEpoch) }
         viewModelScope.launch {
             preferencesRepository.setLastSeenVersionCode(com.tirepressure.app.core.AppVersion.VERSION_CODE)
         }
     }
 
     fun dismissWhatsNewDialog() {
-        _uiState.update { it.copy(showWhatsNewDialog = false, showUpdateBanner = false) }
+        _transientState.update { it.copy(showWhatsNewDialog = false, dismissedBannerEpoch = latestBannerEpoch) }
         viewModelScope.launch {
             preferencesRepository.setLastSeenVersionCode(com.tirepressure.app.core.AppVersion.VERSION_CODE)
         }
     }
 
     fun dismissUpdateBanner() {
-        _uiState.update { it.copy(showUpdateBanner = false) }
+        _transientState.update { it.copy(dismissedBannerEpoch = latestBannerEpoch) }
         viewModelScope.launch {
             preferencesRepository.setLastSeenVersionCode(com.tirepressure.app.core.AppVersion.VERSION_CODE)
         }

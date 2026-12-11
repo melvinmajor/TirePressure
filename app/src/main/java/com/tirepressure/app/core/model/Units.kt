@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.tirepressure.app.R
 import com.tirepressure.app.core.util.UnitConverter
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 @Serializable
 enum class PressureUnit(val symbol: String, val displayName: String, @StringRes val labelRes: Int, val decimals: Int) {
@@ -41,9 +42,31 @@ enum class AppTheme(val displayName: String, @StringRes val labelRes: Int) {
 
 @Serializable
 enum class AppLanguage(val code: String, val displayName: String, @StringRes val labelRes: Int) {
-    SYSTEM("", "Système (automatique)", R.string.settings_lang_system),
+    SYSTEM("", "Auto", R.string.settings_lang_system),
+    ENGLISH("en", "English", R.string.settings_lang_en),
     FRENCH("fr", "Français", R.string.settings_lang_fr),
-    ENGLISH("en", "English", R.string.settings_lang_en)
+    DUTCH("nl", "Nederlands", R.string.settings_lang_nl),
+    GERMAN("de", "Deutsch", R.string.settings_lang_de),
+    ITALIAN("it", "Italiano", R.string.settings_lang_it),
+    SPANISH("es", "Español", R.string.settings_lang_es),
+    PORTUGUESE("pt", "Português", R.string.settings_lang_pt);
+
+    fun toLocaleOrNull(): Locale? =
+        if (code.isBlank()) null else Locale.forLanguageTag(code)
+
+    companion object {
+        val supportedLanguages: List<AppLanguage> = entries.filter { it != SYSTEM }
+
+        fun fromLanguageCode(languageCode: String?): AppLanguage? {
+            if (languageCode.isNullOrBlank()) return null
+            val normalized = languageCode.lowercase(Locale.ROOT)
+            return supportedLanguages.firstOrNull {
+                normalized == it.code ||
+                    normalized.startsWith("${it.code}-") ||
+                    normalized.startsWith("${it.code}_")
+            }
+        }
+    }
 }
 
 @Serializable

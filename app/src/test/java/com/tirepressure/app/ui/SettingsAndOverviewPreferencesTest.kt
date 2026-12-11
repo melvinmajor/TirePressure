@@ -38,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -91,11 +92,13 @@ class SettingsAndOverviewPreferencesTest {
         settingsViewModel = SettingsViewModel(
             preferencesRepository = fakePrefsRepo,
             bikeRepository = fakeBikeRepo,
-            backupManager = backupManager
+            backupManager = backupManager,
+            sharingStarted = SharingStarted.Eagerly
         )
         overviewViewModel = OverviewViewModel(
             bikeRepository = fakeBikeRepo,
-            preferencesRepository = fakePrefsRepo
+            preferencesRepository = fakePrefsRepo,
+            sharingStarted = SharingStarted.Eagerly
         )
     }
 
@@ -104,15 +107,22 @@ class SettingsAndOverviewPreferencesTest {
         assertEquals(AppLanguage.SYSTEM, settingsViewModel.uiState.value.language)
         assertEquals("", AppLanguage.SYSTEM.code)
 
-        settingsViewModel.setLanguage(AppLanguage.FRENCH)
-        assertEquals(AppLanguage.FRENCH, settingsViewModel.uiState.value.language)
-        assertEquals(AppLanguage.FRENCH, fakePrefsRepo.appLanguageFlow.value)
-        assertEquals("fr", AppLanguage.FRENCH.code)
+        val expectedCodes = mapOf(
+            AppLanguage.ENGLISH to "en",
+            AppLanguage.FRENCH to "fr",
+            AppLanguage.DUTCH to "nl",
+            AppLanguage.GERMAN to "de",
+            AppLanguage.ITALIAN to "it",
+            AppLanguage.SPANISH to "es",
+            AppLanguage.PORTUGUESE to "pt"
+        )
 
-        settingsViewModel.setLanguage(AppLanguage.ENGLISH)
-        assertEquals(AppLanguage.ENGLISH, settingsViewModel.uiState.value.language)
-        assertEquals(AppLanguage.ENGLISH, fakePrefsRepo.appLanguageFlow.value)
-        assertEquals("en", AppLanguage.ENGLISH.code)
+        expectedCodes.forEach { (lang, code) ->
+            settingsViewModel.setLanguage(lang)
+            assertEquals(lang, settingsViewModel.uiState.value.language)
+            assertEquals(lang, fakePrefsRepo.appLanguageFlow.value)
+            assertEquals(code, lang.code)
+        }
 
         settingsViewModel.setLanguage(AppLanguage.SYSTEM)
         assertEquals(AppLanguage.SYSTEM, settingsViewModel.uiState.value.language)
@@ -266,7 +276,8 @@ class SettingsAndOverviewPreferencesTest {
         val restartedViewModel = SettingsViewModel(
             preferencesRepository = fakePrefsRepo,
             bikeRepository = fakeBikeRepo,
-            backupManager = backupManager
+            backupManager = backupManager,
+            sharingStarted = SharingStarted.Eagerly
         )
         assertEquals(
             TwoPaneSplitRatio.HALF_HALF,

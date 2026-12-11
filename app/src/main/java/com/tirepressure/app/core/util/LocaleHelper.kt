@@ -12,6 +12,7 @@ import java.util.Locale
 object LocaleHelper {
     private const val PREFS_NAME = "locale_prefs"
     private const val KEY_APP_LANGUAGE = "app_language"
+    private val initialSystemLocale: Locale = Locale.getDefault()
 
     fun getSavedLanguage(context: Context): AppLanguage {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -19,15 +20,40 @@ object LocaleHelper {
         return runCatching { AppLanguage.valueOf(raw) }.getOrDefault(AppLanguage.SYSTEM)
     }
 
-    fun resolveLocale(context: Context? = null, language: AppLanguage): Locale {
-        return when (language) {
-            AppLanguage.FRENCH -> Locale.FRENCH
-            AppLanguage.ENGLISH -> Locale.ENGLISH
-            AppLanguage.SYSTEM -> {
-                val sysLoc = Resources.getSystem().configuration.locales[0] ?: Locale.getDefault()
-                if (sysLoc.language.startsWith("fr")) Locale.FRENCH else Locale.ENGLISH
+    fun resolveSystemLocale(systemLanguageCode: String?): Locale =
+        AppLanguage.fromLanguageCode(systemLanguageCode)?.toLocaleOrNull() ?: Locale.ENGLISH
+
+    fun resolveSystemLocaleFromTags(systemLanguageTags: List<String>): Locale {
+        val primaryTag = systemLanguageTags.firstOrNull { it.isNotBlank() }
+        return resolveSystemLocale(primaryTag)
+    }
+
+    fun resolveDeviceSystemLocale(context: Context? = null): Locale {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && context != null) {
+            val sysLocales = runCatching {
+                val targetContext = context.applicationContext ?: context
+                targetContext.getSystemService(LocaleManager::class.java)?.systemLocales
+            }.getOrNull()
+            if (sysLocales != null && !sysLocales.isEmpty) {
+                val primary = sysLocales[0]
+                if (primary != null) {
+                    return resolveSystemLocale(primary.toLanguageTag().ifBlank { primary.language })
+                }
             }
         }
+        val resSysLocale = runCatching {
+            val locales = Resources.getSystem()?.configuration?.locales
+            if (locales != null && !locales.isEmpty) locales[0] else null
+        }.getOrNull()
+        if (resSysLocale != null) {
+            return resolveSystemLocale(resSysLocale.toLanguageTag().ifBlank { resSysLocale.language })
+        }
+        return resolveSystemLocale(initialSystemLocale.toLanguageTag().ifBlank { initialSystemLocale.language })
+    }
+
+    fun resolveLocale(context: Context? = null, language: AppLanguage): Locale {
+        language.toLocaleOrNull()?.let { return it }
+        return resolveDeviceSystemLocale(context)
     }
 
     fun getSavedLocale(context: Context): Locale {
@@ -72,10 +98,11 @@ object LocaleHelper {
             try {
                 val localeManager = context.getSystemService(LocaleManager::class.java)
                 val savedLang = getSavedLanguage(context)
-                val targetLocaleList = when (savedLang) {
-                    AppLanguage.FRENCH -> LocaleList(Locale.FRENCH)
-                    AppLanguage.ENGLISH -> LocaleList(Locale.ENGLISH)
-                    AppLanguage.SYSTEM -> LocaleList.getEmptyLocaleList()
+                val targetLocale = savedLang.toLocaleOrNull()
+                val targetLocaleList = if (targetLocale != null) {
+                    LocaleList(targetLocale)
+                } else {
+                    LocaleList.getEmptyLocaleList()
                 }
                 if (localeManager != null && localeManager.applicationLocales != targetLocaleList) {
                     localeManager.applicationLocales = targetLocaleList

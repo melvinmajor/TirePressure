@@ -9,7 +9,7 @@ Features:
 • Hookless rim safety limits: Instant safety alerts if recommended pressure exceeds Hookless straight-side thresholds (max 5.0 bar / 72.5 psi).
 • Home Screen Widgets: Sleek widgets for a single bike or your entire garage, supporting system, light, and dark modes with customizable accent colors.
 • Clean Material 3 UI with glassmorphism design and customisable interface (light/dark mode and accent color).
-• Full bilingual support: Seamless English and French localization with in-app language switching and Android 13+ per-app language integration.
+• Multi-language support (7 languages): Seamless English, French, Dutch, German, Italian, Spanish, and Portuguese localization with in-app native-name switching and Android 13+ per-app language integration.
 • 100% Offline & Private: No internet permission required, zero tracking, zero analytics, zero ads.
 • JSON Backup & Restore: Easily export and restore your entire garage via Android's Storage Access Framework.
 
