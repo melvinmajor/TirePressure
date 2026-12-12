@@ -91,6 +91,35 @@ class OptimizationComplianceTest {
     }
 
     @Test
+    fun `fdroid integrity requirements hold for gradle wrapper dependenciesInfo and debug symbols`() {
+        val root = resolveProjectRoot()
+        val wrapperProps = File(root, "gradle/wrapper/gradle-wrapper.properties").readText()
+        val gradleBuild = File(root, "app/build.gradle.kts").readText()
+        val gitignore = File(root, ".gitignore").readText()
+
+        assertTrue(
+            "gradle-wrapper.properties must specify a 64-hex distributionSha256Sum for F-Droid security verification",
+            Regex("""distributionSha256Sum=[0-9a-fA-F]{64}""").containsMatchIn(wrapperProps)
+        )
+        assertTrue(
+            "app/build.gradle.kts must configure dependenciesInfo block",
+            gradleBuild.contains("dependenciesInfo")
+        )
+        assertTrue(
+            "dependenciesInfo must disable includeInApk for F-Droid compatibility",
+            gradleBuild.contains("includeInApk = false")
+        )
+        assertTrue(
+            "dependenciesInfo must disable includeInBundle for F-Droid compatibility",
+            gradleBuild.contains("includeInBundle = false")
+        )
+        assertTrue(
+            ".gitignore must exclude files/native-debug-symbols.zip to avoid F-Droid scanner errors",
+            gitignore.contains("files/native-debug-symbols.zip")
+        )
+    }
+
+    @Test
     fun `no oversized raster drawables in unqualified mdpi folder and nodpi bitmaps stay under 2 MB decoded`() {
         val root = resolveProjectRoot()
         val rasterExts = setOf("png", "jpg", "jpeg", "webp")

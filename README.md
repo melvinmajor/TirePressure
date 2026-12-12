@@ -214,7 +214,6 @@ The official pre-compiled release artifacts built with full R8 optimization, res
 - **Google Play Store:** [Get TirePressure on Google Play](https://play.google.com/store/apps/details?id=com.mcc.tirepressure)
 - **Direct APK:** [`files/TirePressure.apk`](files/TirePressure.apk)
 - **Play Store Bundle (AAB):** [`files/TirePressure.aab`](files/TirePressure.aab)
-- **Native Debug Symbols:** [`files/native-debug-symbols.zip`](files/native-debug-symbols.zip)
 
 Install directly onto a connected device via ADB:
 ```powershell

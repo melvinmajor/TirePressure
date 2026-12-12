@@ -91,3 +91,4 @@ __pycache__/
 # ==============================================================================
 *.psd
 files/store-presentation/screenshots/*
+files/native-debug-symbols.zip

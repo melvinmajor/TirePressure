@@ -96,6 +96,12 @@ android {
         }
     }
 
+    dependenciesInfo {
+        // Exclude Google Play proprietary encrypted dependency metadata block for F-Droid compatibility
+        includeInApk = false
+        includeInBundle = false
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"

@@ -3,7 +3,7 @@ It delivers laboratory-grade tire pressure recommendations based on Frank Berto'
 
 Features:
 • Zero-friction pre-ride dashboard: Instant optimal pressures for all your bikes and wheelset profiles at a glance.
-• Multi-surface conditions: Calculate pressures for Dry tarmac/trails, Wet/rainy roads (90% pressure for mechanical grip), or Snow/mud (55% pressure for maximum contact patch).
+• Multi-surface conditions: Calculate pressures for Dry tarmac/trails, Wet/rainy roads (90% pressure for mechanical grip), or Snow/mud (50% pressure for maximum contact patch).
 • Full Mullet / MX support: Configure mixed wheel diameters (e.g. 29" front with 27.5" rear) with independent rim widths, tire widths, and casing structures.
 • Emerging 32" wheel standard: Full compatibility with modern 32-inch wheels (686 mm ISO).
 • Hookless rim safety limits: Instant safety alerts if recommended pressure exceeds Hookless straight-side thresholds (max 5.0 bar / 72.5 psi).
