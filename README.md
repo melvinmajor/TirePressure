@@ -20,7 +20,7 @@
 ## 🤖 AI-Assisted Development
 
 > [!NOTE]
-> This application was designed, engineered, and tested with **AI-assisted coding** using Google DeepMind's **Antigravity** Advanced Agentic Coding environment. The entire development workflow—including implementation and validation of the open-source Frank Berto 15% Tire Drop physics model, Clean Architecture design, Jetpack Compose Material 3 UI/UX, native OxygenOS/ColorOS 16 & 17 style Home Screen widgets, full offline sandbox security, and 100% unit test coverage—was executed through human-AI collaborative pair programming.
+> This application was designed, engineered, and tested with **AI-assisted coding** using Google DeepMind's **Antigravity** Advanced Agentic Coding environment. The entire development workflow—including implementation and validation of the open-source SI-metric pneumatic volume model, Clean Architecture design, Jetpack Compose Material 3 UI/UX, native OxygenOS/ColorOS 16 & 17 style Home Screen widgets, full offline sandbox security, and comprehensive unit test coverage—was executed through human-AI collaborative pair programming.
 
 ## 🚴‍♂️ What TirePressure Solves: The End-User Experience
 
@@ -28,7 +28,7 @@ Every cyclist knows the feeling: you are gearing up for a ride, pumping your tir
 - **Too high:** You bounce across chip-seal roads, sacrifice precious cornering grip, fatigue your upper body over gravel washboards, and risk blowing off hookless tubeless rims.
 - **Too low:** You risk catastrophic rim strikes, pinch flats, tire squirm through fast berms, and sluggish rolling resistance on smooth tarmac.
 
-**TirePressure** eliminates guesswork in seconds before you head out the door. It delivers laboratory-grade tire pressure recommendations based on **Frank Berto's renowned 15% Tire Drop physics model** combined with modern bicycle impedance and ETRTO standards, packaged in a sleek, minimalist Android app designed for effortless single-hand usage.
+**TirePressure** eliminates guesswork in seconds before you head out the door. It delivers practical starting-point tire pressure recommendations powered by an **open-source SI-metric pneumatic volume model** with continuous **ETRTO / ISO** rim calibration and safety limits, packaged in a sleek, minimalist Android app designed for effortless single-hand usage.
 
 ### 🌟 Key End-User Features & Workflow
 
@@ -56,7 +56,7 @@ Modern cyclists swap wheels, ride mixed wheel sizes, or ride different disciplin
 - *Real-World Scenarios Supported:*
   - **Mullet Enduro Bike:** A 29" front wheel (63.5 mm / 2.5" tire, EXO+ casing) paired with a 27.5" rear wheel (60.9 mm / 2.4" tire, DoubleDown casing).
   - **Multiple Wheelsets:** A gravel bike with a **"Summer 38mm Slicks"** wheelset and a **"Winter 45mm Knobbies"** wheelset.
-  - **Discipline Variations on the Same Wheelset:** An XC mountain bike ridden for **XC Racing** (supple 0.95 factor for compliance) vs. **Trail / All-Mountain** (1.02 factor for heavier drops and berm support) vs. road training with locked suspensions.
+  - **Discipline Variations on the Same Wheelset:** An XC mountain bike ridden for **XC Racing** (0.90 factor for trail compliance) vs. **Trail / Enduro** (1.05 factor for heavier drops and berm support) vs. road training with locked suspensions.
 
 #### 3. Android Widgets
 
@@ -117,20 +117,16 @@ TirePressure is localized across 7 languages: **English, French, Dutch, German, 
 - **In-App Language Selector:** Switch languages anytime in **Settings** via the dropdown selector showing each language in its native name (*Auto, English, Français, Nederlands, Deutsch, Italiano, Español, Português*).
 - **Android 13+ Per-App Language & Full Offline Bundle:** Integrates natively with Android OS system settings (*App Languages*) via `locales_config.xml`, with all 7 languages bundled offline in the release APK and AAB.
 
-## 📐 The Frank Berto 15% Tire Drop Open-Source Physics Engine
+## 📐 Tire Pressure Calculation Engine
 
-TirePressure builds upon **Frank Berto's renowned open-source 15% Tire Drop physics model** (originally published in *Bicycling Magazine* and *Bicycle Quarterly*), which establishes that a pneumatic bicycle tire achieves optimal rolling resistance, grip, and comfort when it deflects by roughly **15% of its cross-sectional height** under load.
+TirePressure runs an **independent, open-source SI-metric pneumatic volume model** (`bar`, `kg`, `mm`) 100% offline:
 
-Because Berto's original formula only accounts for static load and nominal tire width, **TirePressure integrates several key engineering layers** to make calculations tailored and far more accurate for modern cycling:
+- **Volumetric Base Scaling:** Computes baseline pressure from wheel bead-seat diameter, effective inflated tire width, total system mass ($\text{Rider} + \text{Bike} + \text{Luggage}$), and a `0.94 / 1.00` front/rear axle ratio.
+- **Continuous ETRTO Rim Calibration:** Adjusts effective tire casing width smoothly via piecewise-linear interpolation across nominal ISO/ETRTO rim widths—eliminating discrete step jumps between tire sizes.
+- **Equipment & Terrain Modifiers:** Applies calibrated factors for all 9 riding disciplines, rim bed types (*Hookless, Hooked, Tubes, Tubular, Wide Aero Hookless*), tire casings, and surfaces (*Dry 100%, Wet 90%, Snow/Mud 50%*).
+- **Safety Guards:** Enforces gap-free ETRTO hookless pressure ceilings (`5.5` down to `1.5 bar`) and ISO 5775 rim-to-tire compatibility checks.
 
-- **Discipline-Specific Axle Load Distribution:** Automatically splits total system mass ($\text{Rider} + \text{Bike} + \text{Luggage}$) between front and rear wheels according to riding posture—ranging from **42% / 58%** (Road) and **44% / 56%** (Gravel & Cyclocross) to **45% / 55%** (MTB) and **48% / 52%** (Fat Bike).
-- **Modern Rim-to-Tire Volume Calibration (ETRTO / ISO 5775):** Computes the *effective* inflated tire width ($W_{eff}$) based on your actual inner rim width ($0.4\text{ mm}$ effective tire width change per $1\text{ mm}$ difference from discipline reference rims), fully supporting wide modern rims, mixed **Mullet / MX** setups, and **32"** wheels.
-- **Dynamic Discipline Adaptation:** In a purely static formula, wider gravity tires compute lower pressures—which in real-world riding would cause rim strikes and tire squirm under 2.5–3.5G cornering and high-speed square-edge impacts. TirePressure applies calibrated dynamic multipliers across all 9 disciplines (**Road, Gravel, Cyclocross, XC, Trail, Enduro, Downhill, Fat Bike, Urban**) to balance low-pressure trail compliance against high-speed rim protection.
-- **Casing, Rim Bed & Surface Modifiers:** Fine-tunes recommendations for tire casing construction (*Supple/Race, Standard, Reinforced, DoubleDown*), rim bed architecture (*Clincher Tubes, Tubular, Hooked Tubeless, Hookless, Wide Aero Hookless*), and surface grip (*Dry 100%, Wet 90%, Mud 50%*).
-- **ETRTO Hookless Safety Guard:** Enforces the strict **5.0 bar (72.5 psi)** safety ceiling on hookless straight-side rims for tires $\le 29\text{ mm}$ and displays immediate visual warnings if system weight pushes pressures above safe limits.
-
-> [!NOTE]
-> **Independent Clean-Room Implementation:** TirePressure is a 100% offline, independent open-source project calibrated against empirical industry benchmarks (including reference curves from the SRAM AXS calculator). It does not use, copy, or interface with any proprietary third-party code or APIs.
+For the full mathematical equations, continuous rim-width curve, multiplier tables, and worked examples, see **[ALGORITHM.md](ALGORITHM.md)**.
 
 ## 🛠️ Tech Stack & Architecture
 
@@ -166,7 +162,7 @@ app/src/main/java/com/tirepressure/app/
 │   └── util/           # Unit conversions & math helpers
 ├── domain/
 │   ├── model/          # Domain models (BikeProfile, WheelSetup, TireConfig, WheelConfig...)
-│   ├── calculator/     # Frank Berto 15% tire drop calculation engine implementation & validator
+│   ├── calculator/     # SI-metric pneumatic calculation engine implementation & validator
 │   └── repository/     # Repository contracts (BikeRepository, PreferencesRepository)
 ├── data/
 │   ├── local/          # Room DB (AppDatabase, BikeDao, BikeEntity with serialized setups)
@@ -204,7 +200,7 @@ $env:ANDROID_HOME = "C:\Android"
 ```
 
 ### Running Unit Tests
-Execute the automated test suite verifying Berto 15% drop mathematical accuracy, Hookless safety rules, widget preferences, unit conversions, and JSON import/export:
+Execute the automated test suite verifying pneumatic model accuracy, monotonic smoothness, Hookless/ISO 5775 safety rules, widget preferences, unit conversions, and JSON import/export:
 ```powershell
 .\gradlew.bat testDebugUnitTest
 ```

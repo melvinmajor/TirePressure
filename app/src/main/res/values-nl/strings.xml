@@ -108,7 +108,7 @@
     <string name="rim_tubeless_crochet">Tubeless met haak</string>
     <string name="rim_tubes">Binnenband (Clincher)</string>
     <string name="rim_tubular">Tube (Tubular)</string>
-    <string name="rim_zipp_303_xplr">Brede Aero Hookless (32mm+)</string>
+    <string name="rim_wide_aero_hookless">Brede Aero Hookless (32mm+)</string>
 
     <!-- Casings -->
     <string name="casing_standard">Standaard</string>
@@ -232,7 +232,7 @@
     <string name="overview_toast_copied">Spanningen gekopieerd!</string>
     <string name="overview_toast_setup_created">Profiel \"%1$s\" aangemaakt!</string>
     <string name="overview_toast_bike_updated">Fiets bijgewerkt!</string>
-    <string name="overview_subtitle">Berto 15% Drop • Multi-ondergrond</string>
+    <string name="overview_subtitle">Pneumatisch volumemodel • Multi-ondergrond</string>
     <string name="overview_view_simplified">Compacte weergave</string>
     <string name="overview_view_detailed">Gedetailleerde weergave</string>
     <string name="bike_edit_live_preview_title">Live berekende spanningen</string>
@@ -279,7 +279,7 @@
     <string name="about_offline_title">🔒 100% Offline • Geen tracking</string>
     <string name="about_offline_desc">Deze app vereist geen internetverbinding, geen account, verstuurt geen gegevens en bevat geen advertenties of trackers.</string>
     <string name="about_physics_title">⚙️ Bandenfysica &amp; Open Source-model</string>
-    <string name="about_physics_desc" formatted="false">Open-source algoritme gebaseerd op onderzoek van Frank Berto (15% optimale tire-drop doorbuiging), rolweerstandsmodellen en ETRTO / ISO-veiligheidsnormen. Betrouwbare adviezen 100% offline berekend.</string>
+    <string name="about_physics_desc" formatted="false">Open-source SI-metrisch pneumatisch volumemodel met vloeiende ETRTO-velgkalibratie, discipline- en ondergrondaanpassingen en ISO 5775 hookless-veiligheidslimieten. 100% offline berekend.</string>
     <string name="about_version_license">Versie %1$s • Open Source (MIT-licentie)</string>
     <string name="overview_front">Voor</string>
     <string name="overview_rear">Achter</string>
@@ -288,8 +288,8 @@
     <string name="app_info_title">App-info</string>
     <string name="app_info_github_title">GitHub</string>
     <string name="app_info_github_url">melvinmajor/TirePressure</string>
-    <string name="app_info_algorithm_title">📐 Aanpassingen van Frank Berto\'s algoritme</string>
-    <string name="app_info_algorithm_desc">De klassieke formule van Frank Berto is ontworpen voor statisch evenwicht op een trainer. TirePressure verbetert dit met dynamische souplesse, rolweerstands-kantelpunten, de invloed van interne velgbreedte en ETRTO hookless veiligheidsgrenzen.\n\nVoor realistische spanningen in uiteenlopende moderne disciplines (Race, Gravel, Enduro, Downhill) is ons model gekalibreerd op industriële referenties (zoals de SRAM AXS-app) met behoud van een 100% clean-room, open-source fysische berekening die volledig offline werkt.</string>
+    <string name="app_info_algorithm_title">📐 Pneumatisch rekenmodel</string>
+    <string name="app_info_algorithm_desc">TirePressure gebruikt een onafhankelijk, open-source SI-metrisch pneumatisch volumemodel dat 100% offline werkt. Het combineert wieldiameter, effectieve bandbreedte (via een vloeiende ETRTO-velgcurve), totaal systeemgewicht (rijder, fiets en bagage), discipline, karkas, velgtype en ondergrond.\n\nAanbevolen drukken zijn een praktisch uitgangspunt: blijf altijd binnen de minimum- en maximumlimieten op je band en velg, zeker bij hookless tubeless wielen.</string>
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Standaardoverzicht</string>
@@ -430,8 +430,8 @@
     <string name="whats_new_141_offline_desc">Alle 7 talen zijn volledig offline gebundeld voor elk scherm, startschermwidgets en Android 13+ app-talen.</string>
     <string name="whats_new_141_optim_title">Prestatie- &amp; geheugenoptimalisatie</string>
     <string name="whats_new_141_optim_desc">Diepere R8-codeoptimalisatie, 99% lager geheugengebruik voor logo- en widgetafbeeldingen en levenscyclusbewuste achtergrondtaken.</string>
-    <string name="whats_new_141_algo_title">Nauwkeurigere drukberekening</string>
-    <string name="whats_new_141_algo_desc">Gekalibreerde berekeningen voor brede race-, cyclocross-, fatbike- en MTB-velgen, plus doorlopende ETRTO hookless-veiligheidswaarschuwingen.</string>
+    <string name="whats_new_141_algo_title">Vloeiend pneumatisch rekenmodel</string>
+    <string name="whats_new_141_algo_desc">Nieuw SI-metrisch volumemodel met doorlopende ETRTO-velgkalibratie (zonder druksprongen tussen bandmaten) en doorlopende hookless-waarschuwingen.</string>
     <string name="unsaved_changes_workshop_title">Niet-opgeslagen wijzigingen</string>
     <string name="unsaved_changes_workshop_message">Je hebt niet-opgeslagen wijzigingen aan deze fiets of configuratie. Als je de Werkplaatsmodus opent, gaan ze verloren. Wil je doorgaan?</string>
     <string name="unsaved_changes_workshop_confirm">Werkplaats openen</string>

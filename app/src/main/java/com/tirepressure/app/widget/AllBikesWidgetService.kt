@@ -12,7 +12,7 @@ import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.data.local.AppDatabase
 import com.tirepressure.app.data.repository.PreferencesRepositoryImpl
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.model.BikeProfile
 import com.tirepressure.app.domain.model.PressureCalculationInput
 import com.tirepressure.app.domain.model.SurfaceCondition
@@ -39,7 +39,7 @@ class AllBikesRemoteViewsFactory(
         AppWidgetManager.INVALID_APPWIDGET_ID
     )
 
-    private val calculator = BertoTirePressureCalculator()
+    private val calculator = PneumaticTirePressureCalculator()
     private var bikes: List<BikeProfile> = emptyList()
     private var riderWeight: Double = 75.0
     private var pressureUnit: PressureUnit = PressureUnit.BAR

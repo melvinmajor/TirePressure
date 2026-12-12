@@ -342,7 +342,7 @@ fun AppInfoScreen(
                 )
             }
 
-            // Section Adaptations Algorithme Frank Berto directe (sans contour de carte)
+            // Section Modèle de calcul pneumatique directe (sans contour de carte)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

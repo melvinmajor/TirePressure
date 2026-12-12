@@ -1,5 +1,5 @@
 TirePressure is an offline, privacy-first tire pressure companion for Road, Gravel, Mountain Biking and Commute bikes.
-It delivers laboratory-grade tire pressure recommendations based on Frank Berto's renowned 15% Tire Drop deflection model, modern rolling impedance research, algorithm optimisation based on gold standards and ETRTO / ISO safety standards.
+It delivers practical starting-point tire pressure recommendations powered by an independent, open-source SI-metric pneumatic volume model with continuous ETRTO / ISO rim calibration and safety limits.
 
 Features:
 • Zero-friction pre-ride dashboard: Instant optimal pressures for all your bikes and wheelset profiles at a glance.

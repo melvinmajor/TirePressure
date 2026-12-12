@@ -1,0 +1,3 @@
+- Nouveau moteur volumétrique continu en unités SI avec étalonnage ETRTO fluide des jantes (sans sauts entre largeurs) et alertes hookless sans angle mort
+- Inclut toutes les nouveautés v1.4.1.0 : 7 langues hors-ligne, menus déroulants Liquid Glass et optimisations R8/mémoire
+- Documentation du modèle de calcul et notes de sécurité mises à jour dans les 7 langues

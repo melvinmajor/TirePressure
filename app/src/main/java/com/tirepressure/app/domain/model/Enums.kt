@@ -50,7 +50,7 @@ enum class RimType(val displayName: String, @StringRes val labelRes: Int, val is
     TUBELESS_CROCHET("Tubeless Crocheted", R.string.rim_tubeless_crochet, false),
     TUBES("Tubes (Clincher)", R.string.rim_tubes, false),
     TUBULAR("Tubular", R.string.rim_tubular, false),
-    WIDE_AERO_HOOKLESS("Wide Aero Hookless (32mm+)", R.string.rim_zipp_303_xplr, true);
+    WIDE_AERO_HOOKLESS("Wide Aero Hookless (32mm+)", R.string.rim_wide_aero_hookless, true);
 }
 
 @Serializable

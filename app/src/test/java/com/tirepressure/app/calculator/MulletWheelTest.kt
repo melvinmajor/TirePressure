@@ -1,13 +1,13 @@
 package com.tirepressure.app.calculator
 
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.model.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class MulletWheelTest {
 
-    private val calculator = BertoTirePressureCalculator()
+    private val calculator = PneumaticTirePressureCalculator()
 
     @Test
     fun testWheelDiameter32InchesSupported() {
@@ -38,8 +38,7 @@ class MulletWheelTest {
 
         val result = calculator.calculate(mulletInput)
 
-        // Front: 45% load on 2.5" tire with 1.10 Enduro factor
-        // Rear: 55% load on 2.4" DoubleDown tire with 1.10 Enduro factor
+        // Front (0.94 factor) on 2.5" EXO+ tire, Rear on 2.4" DoubleDown tire (1.05 Enduro factor)
         assertTrue("Front pressure should be valid positive value", result.front.pressureBar > 1.0)
         assertTrue("Rear pressure should be higher than front due to 55% load distribution", result.rear.pressureBar > result.front.pressureBar)
         assertFalse("Should be well within safe limits", result.hasHooklessWarning)

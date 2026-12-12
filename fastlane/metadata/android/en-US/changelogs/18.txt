@@ -1,0 +1,3 @@
+- New smooth SI-metric pneumatic volume engine with continuous ETRTO rim calibration (no step jumps between tire widths) & gap-free hookless safety alerts
+- Includes all v1.4.1.0 additions: 7 offline languages, redesigned Liquid Glass dropdown selectors, and R8/memory optimizations
+- Updated in-app calculation model guide and safety notes across all 7 languages

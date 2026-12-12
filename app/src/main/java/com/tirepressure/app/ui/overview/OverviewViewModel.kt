@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.util.UnitConverter
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.calculator.TirePressureCalculator
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.domain.repository.BikeRepository
@@ -87,7 +87,7 @@ private data class BaseOverviewPayload(
 class OverviewViewModel(
     private val bikeRepository: BikeRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val calculator: TirePressureCalculator = BertoTirePressureCalculator(),
+    private val calculator: TirePressureCalculator = PneumaticTirePressureCalculator(),
     sharingStarted: SharingStarted = SharingStarted.WhileSubscribed(5_000)
 ) : ViewModel() {
 

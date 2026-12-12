@@ -42,7 +42,7 @@ Because TirePressure does not collect any personal data from any user, it does n
 
 ### 5. Third-Party Services & Links
 
-TirePressure does not integrate third-party SDKs, APIs, or analytics services. External links found in the "About" screen (such as links to GitHub or scientific tire deflection papers) will open in your default web browser under the respective privacy policies of those external websites.
+TirePressure does not integrate third-party SDKs, APIs, or analytics services. External links found in the "About" screen (such as GitHub or project documentation) will open in your default web browser under the respective privacy policies of those external websites.
 
 ---
 

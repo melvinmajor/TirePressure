@@ -108,7 +108,7 @@
     <string name="rim_tubeless_crochet">Tubeless Crocheted</string>
     <string name="rim_tubes">Clincher (Tubes)</string>
     <string name="rim_tubular">Tubular</string>
-    <string name="rim_zipp_303_xplr">Wide Aero Hookless (32mm+)</string>
+    <string name="rim_wide_aero_hookless">Wide Aero Hookless (32mm+)</string>
 
     <!-- Casings -->
     <string name="casing_standard">Standard</string>
@@ -232,7 +232,7 @@
     <string name="overview_toast_copied">Pressures copied!</string>
     <string name="overview_toast_setup_created">Setup \"%1$s\" created!</string>
     <string name="overview_toast_bike_updated">Bike updated!</string>
-    <string name="overview_subtitle">Berto 15% Drop • Multi-Surfaces</string>
+    <string name="overview_subtitle">Pneumatic Volume Model • Multi-Surfaces</string>
     <string name="overview_view_simplified">Simplified view</string>
     <string name="overview_view_detailed">Detailed view</string>
     <string name="bike_edit_live_preview_title">Live Calculated Pressures</string>
@@ -279,7 +279,7 @@
     <string name="about_offline_title">🔒 100% Offline • Zero Tracking</string>
     <string name="about_offline_desc">This application requires no internet connection, no account, transmits zero data, and contains no ads or trackers.</string>
     <string name="about_physics_title">⚙️ Tire Physics &amp; Open Source Model</string>
-    <string name="about_physics_desc" formatted="false">Open source algorithm based on Frank Berto\'s research (15% optimal tire drop deflection), rolling impedance modeling, and ETRTO / ISO safety standards. Reliable recommendations calculated 100% offline.</string>
+    <string name="about_physics_desc" formatted="false">Open-source SI-metric pneumatic volume engine with continuous ETRTO rim-width calibration, discipline/surface adjustments, and ISO 5775 hookless safety limits. Calculated 100% offline.</string>
     <string name="about_version_license">Version %1$s • Open Source (MIT License)</string>
     <string name="overview_front">Front</string>
     <string name="overview_rear">Rear</string>
@@ -288,8 +288,8 @@
     <string name="app_info_title">App Info</string>
     <string name="app_info_github_title">GitHub</string>
     <string name="app_info_github_url">melvinmajor/TirePressure</string>
-    <string name="app_info_algorithm_title">📐 Frank Berto Algorithm Adaptations</string>
-    <string name="app_info_algorithm_desc">Frank Berto\'s classical formula was designed for static trainer equilibrium. TirePressure enhances it with dynamic compliance, rolling impedance break-points, internal rim width influence, and ETRTO hookless safety boundaries.\n\nTo ensure realistic pressures across diverse modern disciplines (Road, Gravel, Enduro, Downhill), our model is calibrated against real-world industry reference benchmarks (such as SRAM AXS App reference points) while maintaining its own 100% clean-room, open-source mathematical physics implementation computed fully offline.</string>
+    <string name="app_info_algorithm_title">📐 Pneumatic Calculation Model</string>
+    <string name="app_info_algorithm_desc">TirePressure uses an independent, open-source SI-metric pneumatic volume model computed 100% offline. It combines wheel diameter, effective inflated tire width (via a smooth continuous ETRTO inner rim width curve), total system weight (rider, bike, and luggage), riding discipline, casing structure, rim bed type, and surface condition.\n\nPressures are provided as practical starting points—always stay within the maximum and minimum limits printed on your tire sidewall and rim, especially on hookless tubeless wheels.</string>
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Default Overview Layout</string>
@@ -430,8 +430,8 @@
     <string name="whats_new_141_offline_desc">All 7 languages are bundled offline across every screen, Home Screen widgets, and Android 13+ per-app language settings.</string>
     <string name="whats_new_141_optim_title">Performance &amp; Memory Optimization</string>
     <string name="whats_new_141_optim_desc">Deeper R8 code optimization, 99% lower logo &amp; widget bitmap RAM usage, and lifecycle-aware background updates.</string>
-    <string name="whats_new_141_algo_title">Calibrated Pressure Accuracy</string>
-    <string name="whats_new_141_algo_desc">Refined calculations across wide road, cyclocross, fat bike, and MTB rims, plus gap-free ETRTO hookless safety warnings.</string>
+    <string name="whats_new_141_algo_title">Smooth Pneumatic Pressure Engine</string>
+    <string name="whats_new_141_algo_desc">New SI-metric pneumatic volume model with continuous ETRTO rim calibration (no step jumps between tire widths) and gap-free hookless safety alerts.</string>
     <string name="unsaved_changes_workshop_title">Unsaved changes</string>
     <string name="unsaved_changes_workshop_message">You have unsaved changes on this bike or setup. Opening Workshop Mode will discard them. Do you want to continue?</string>
     <string name="unsaved_changes_workshop_confirm">Open Workshop</string>

@@ -108,7 +108,7 @@
     <string name="rim_tubeless_crochet">Tubeless com gancho</string>
     <string name="rim_tubes">Câmara de ar (Clincher)</string>
     <string name="rim_tubular">Tubular</string>
-    <string name="rim_zipp_303_xplr">Wide Aero Hookless (32mm+)</string>
+    <string name="rim_wide_aero_hookless">Wide Aero Hookless (32mm+)</string>
 
     <!-- Casings -->
     <string name="casing_standard">Padrão</string>
@@ -232,7 +232,7 @@
     <string name="overview_toast_copied">Pressões copiadas!</string>
     <string name="overview_toast_setup_created">Perfil \"%1$s\" criado!</string>
     <string name="overview_toast_bike_updated">Bike atualizada!</string>
-    <string name="overview_subtitle">Berto 15% Drop • Multi-superfície</string>
+    <string name="overview_subtitle">Modelo pneumático • Multi-superfície</string>
     <string name="overview_view_simplified">Visão compacta</string>
     <string name="overview_view_detailed">Visão detalhada</string>
     <string name="bike_edit_live_preview_title">Pressões calculadas ao vivo</string>
@@ -279,7 +279,7 @@
     <string name="about_offline_title">🔒 100% Offline • Zero rastreamento</string>
     <string name="about_offline_desc">Este aplicativo não exige conexão com a internet nem conta, não envia dados e não contém anúncios nem rastreadores.</string>
     <string name="about_physics_title">⚙️ Física do Pneu e Modelo Open Source</string>
-    <string name="about_physics_desc" formatted="false">Algoritmo de código aberto baseado na pesquisa de Frank Berto (15% de deformação ideal do pneu), modelagem de impedância ao rolamento e padrões ETRTO / ISO. Recomendações confiáveis calculadas 100% offline.</string>
+    <string name="about_physics_desc" formatted="false">Motor físico open source em unidades SI baseado no volume pneumático, calibração contínua ETRTO de aros, ajustes por modalidade/superfície e limites hookless ISO 5775. Calculado 100% offline.</string>
     <string name="about_version_license">Versão %1$s • Código aberto (Licença MIT)</string>
     <string name="overview_front">Diant.</string>
     <string name="overview_rear">Tras.</string>
@@ -288,8 +288,8 @@
     <string name="app_info_title">Info do app</string>
     <string name="app_info_github_title">GitHub</string>
     <string name="app_info_github_url">melvinmajor/TirePressure</string>
-    <string name="app_info_algorithm_title">📐 Adaptações do algoritmo de Frank Berto</string>
-    <string name="app_info_algorithm_desc">A fórmula clássica de Frank Berto foi pensada para equilíbrio estático. O TirePressure a aprimora com flexibilidade dinâmica, limiares de resistência ao rolamento, influência da largura interna do aro e limites de segurança ETRTO hookless.\n\nPara garantir pressões realistas nas diversas modalidades modernas (Estrada, Gravel, Enduro, Downhill), nosso modelo é calibrado com referências do setor (como o app SRAM AXS) mantendo uma implementação física matemática própria, clean-room e de código aberto executada totalmente offline.</string>
+    <string name="app_info_algorithm_title">📐 Modelo de cálculo pneumático</string>
+    <string name="app_info_algorithm_desc">O TirePressure usa um modelo pneumático open source independente em unidades SI calculado 100% offline. Ele combina diâmetro da roda, largura efetiva do pneu (por meio de uma curva ETRTO contínua de largura interna do aro), peso total do sistema (ciclista, bike e bagagem), modalidade, carcaça, tipo de aro e superfície.\n\nAs pressões são um ponto de partida prático: respeite sempre os limites mínimos e máximos indicados no pneu e no aro, especialmente em rodas tubeless hookless.</string>
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Layout padrão da Visão Geral</string>
@@ -430,8 +430,8 @@
     <string name="whats_new_141_offline_desc">Todos os 7 idiomas integrados offline em cada tela, widgets da tela inicial e idiomas por app no Android 13+.</string>
     <string name="whats_new_141_optim_title">Otimização de memória e desempenho</string>
     <string name="whats_new_141_optim_desc">Otimização R8 mais profunda, 99% menos memória de imagens no logo e widgets e atualizações em segundo plano ligadas ao ciclo de vida.</string>
-    <string name="whats_new_141_algo_title">Cálculo de pressão calibrado</string>
-    <string name="whats_new_141_algo_desc">Cálculos refinados para estrada larga, ciclocross, fat bike e MTB, com alertas de segurança hookless ETRTO sem lacunas.</string>
+    <string name="whats_new_141_algo_title">Motor pneumático contínuo</string>
+    <string name="whats_new_141_algo_desc">Novo modelo volumétrico em unidades SI com calibração ETRTO contínua dos aros (sem saltos entre larguras) e alertas hookless sem lacunas.</string>
     <string name="unsaved_changes_workshop_title">Alterações não salvas</string>
     <string name="unsaved_changes_workshop_message">Você tem alterações não salvas nesta bike ou configuração. Abrir o Modo Oficina irá descartá-las. Deseja continuar?</string>
     <string name="unsaved_changes_workshop_confirm">Abrir Oficina</string>

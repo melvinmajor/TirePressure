@@ -1,7 +1,7 @@
 package com.tirepressure.app.widget
 
 import com.tirepressure.app.core.model.PressureUnit
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.model.PressureCalculationInput
 import com.tirepressure.app.domain.model.RideStyle
 import com.tirepressure.app.domain.model.SurfaceCondition
@@ -47,7 +47,7 @@ class WidgetTest {
 
     @Test
     fun testWidgetCalculationWithDiscipline() {
-        val calc = BertoTirePressureCalculator()
+        val calc = PneumaticTirePressureCalculator()
         val input = PressureCalculationInput(
             riderWeightKg = 75.0,
             bikeWeightKg = 9.0,

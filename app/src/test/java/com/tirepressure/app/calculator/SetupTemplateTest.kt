@@ -1,6 +1,6 @@
 package com.tirepressure.app.calculator
 
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.model.*
 import org.junit.Assert.*
 import org.junit.Before
@@ -9,11 +9,11 @@ import java.util.UUID
 
 class SetupTemplateTest {
 
-    private lateinit var calculator: BertoTirePressureCalculator
+    private lateinit var calculator: PneumaticTirePressureCalculator
 
     @Before
     fun setUp() {
-        calculator = BertoTirePressureCalculator()
+        calculator = PneumaticTirePressureCalculator()
     }
 
     @Test

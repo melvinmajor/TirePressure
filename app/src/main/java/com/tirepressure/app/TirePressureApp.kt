@@ -6,7 +6,7 @@ import com.tirepressure.app.data.backup.BackupManager
 import com.tirepressure.app.data.local.AppDatabase
 import com.tirepressure.app.data.repository.BikeRepositoryImpl
 import com.tirepressure.app.data.repository.PreferencesRepositoryImpl
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.calculator.TirePressureCalculator
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
@@ -33,7 +33,7 @@ class TirePressureApp : Application() {
         private set
 
     val calculator: TirePressureCalculator by lazy {
-        BertoTirePressureCalculator()
+        PneumaticTirePressureCalculator()
     }
 
     override fun onCreate() {

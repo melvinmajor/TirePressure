@@ -108,7 +108,7 @@
     <string name="rim_tubeless_crochet">Tubeless mit Felgenhaken</string>
     <string name="rim_tubes">Schlauch (Clincher)</string>
     <string name="rim_tubular">Schlauchreifen (Tubular)</string>
-    <string name="rim_zipp_303_xplr">Breite Aero Hookless (32mm+)</string>
+    <string name="rim_wide_aero_hookless">Breite Aero Hookless (32mm+)</string>
 
     <!-- Casings -->
     <string name="casing_standard">Standard</string>
@@ -232,7 +232,7 @@
     <string name="overview_toast_copied">Drücke kopiert!</string>
     <string name="overview_toast_setup_created">Setup \"%1$s\" erstellt!</string>
     <string name="overview_toast_bike_updated">Rad aktualisiert!</string>
-    <string name="overview_subtitle">Berto 15% Drop • Multi-Untergrund</string>
+    <string name="overview_subtitle">Pneumatisches Volumenmodell • Multi-Untergrund</string>
     <string name="overview_view_simplified">Kompakte Ansicht</string>
     <string name="overview_view_detailed">Detailansicht</string>
     <string name="bike_edit_live_preview_title">Live berechnete Drücke</string>
@@ -279,7 +279,7 @@
     <string name="about_offline_title">🔒 100% Offline • Kein Tracking</string>
     <string name="about_offline_desc">Diese App benötigt keine Internetverbindung, kein Konto, überträgt keinerlei Daten und enthält weder Werbung noch Tracker.</string>
     <string name="about_physics_title">⚙️ Reifenphysik &amp; Open-Source-Modell</string>
-    <string name="about_physics_desc" formatted="false">Open-Source-Algorithmus basierend auf Frank Bertos Forschung (15% optimaler Tire Drop), Rollwiderstandsmodellierung und ETRTO / ISO-Sicherheitsnormen. Zuverlässige Empfehlungen 100% offline berechnet.</string>
+    <string name="about_physics_desc" formatted="false">Open-Source-SI-Volumenmodell mit stufenloser ETRTO-Felgenkalibrierung, Disziplin- und Untergrundfaktoren sowie ISO-5775-Hookless-Sicherheitsgrenzen. 100% offline berechnet.</string>
     <string name="about_version_license">Version %1$s • Open Source (MIT-Lizenz)</string>
     <string name="overview_front">Vorne</string>
     <string name="overview_rear">Hinten</string>
@@ -288,8 +288,8 @@
     <string name="app_info_title">App-Info</string>
     <string name="app_info_github_title">GitHub</string>
     <string name="app_info_github_url">melvinmajor/TirePressure</string>
-    <string name="app_info_algorithm_title">📐 Anpassungen des Frank-Berto-Algorithmus</string>
-    <string name="app_info_algorithm_desc">Frank Bertos klassische Formel wurde für statisches Gleichgewicht entwickelt. TirePressure erweitert sie um dynamische Nachgiebigkeit, Rollwiderstands-Knickpunkte, den Einfluss der Felgenmaulweite und ETRTO-Hookless-Sicherheitsgrenzen.\n\nFür realistische Drücke in modernen Disziplinen (Rennrad, Gravel, Enduro, Downhill) ist unser Modell gegen Branchen-Referenzen (wie die SRAM AXS App) kalibriert und bewahrt dabei eine eigene, komplett offline laufende Open-Source-Implementierung.</string>
+    <string name="app_info_algorithm_title">📐 Pneumatisches Rechenmodell</string>
+    <string name="app_info_algorithm_desc">TirePressure nutzt ein unabhängiges, quelloffenes SI-Volumenmodell, das zu 100% offline rechnet. Es berücksichtigt Laufraddurchmesser, effektive Reifenbreite (über eine stufenlose ETRTO-Felgenkurve), Gesamtgewicht (Fahrer, Fahrrad und Gepäck), Disziplin, Karkasse, Felgentyp und Untergrund.\n\nDie Werte dienen als praxisnaher Ausgangspunkt – überschreite niemals die auf Reifenflanke oder Felge angegebenen Grenzwerte, insbesondere bei Hookless-Tubeless-Laufrädern.</string>
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Standardansicht Übersicht</string>
@@ -430,8 +430,8 @@
     <string name="whats_new_141_offline_desc">Alle 7 Sprachen sind offline auf jedem Bildschirm, in Startbildschirm-Widgets und unter Android 13+ App-Sprachen verfügbar.</string>
     <string name="whats_new_141_optim_title">Leistungs- &amp; Speicheroptimierung</string>
     <string name="whats_new_141_optim_desc">Tiefere R8-Codeoptimierung, 99 % weniger Bitmap-Speicher für Logo &amp; Widgets sowie lebenszyklusgesteuerte Hintergrund-Updates.</string>
-    <string name="whats_new_141_algo_title">Präzisere Druckberechnung</string>
-    <string name="whats_new_141_algo_desc">Neu kalibrierte Werte für breite Rennrad-, Cyclocross-, Fatbike- und MTB-Felgen sowie lückenlose ETRTO-Hookless-Warnungen.</string>
+    <string name="whats_new_141_algo_title">Stufenloses Pneumatik-Rechenmodell</string>
+    <string name="whats_new_141_algo_desc">Neues SI-Volumenmodell mit kontinuierlicher ETRTO-Felgenkalibrierung (ohne Sprünge zwischen Reifenbreiten) und lückenlosen Hookless-Warnungen.</string>
     <string name="unsaved_changes_workshop_title">Ungespeicherte Änderungen</string>
     <string name="unsaved_changes_workshop_message">Du hast ungespeicherte Änderungen an diesem Fahrrad oder Setup. Beim Öffnen des Werkstattmodus gehen sie verloren. Möchtest du fortfahren?</string>
     <string name="unsaved_changes_workshop_confirm">Werkstatt öffnen</string>

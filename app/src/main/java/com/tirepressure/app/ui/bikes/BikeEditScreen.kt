@@ -41,7 +41,7 @@ import com.tirepressure.app.R
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.util.UnitConverter
-import com.tirepressure.app.domain.calculator.BertoTirePressureCalculator
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
@@ -175,7 +175,7 @@ fun BikeEditScreen(
     val effectiveGlassBackdrop = parentGlassBackdrop ?: localGlassBackdrop
 
     val activeSetup = setups.getOrNull(selectedSetupIndex) ?: setups.firstOrNull() ?: WheelSetup(id = "default", name = "Default")
-    val calculator = remember { BertoTirePressureCalculator() }
+    val calculator = remember { PneumaticTirePressureCalculator() }
     val liveCalculationResult = remember(bikeCategory, bikeWeightInput, massUnit, activeSetup, riderWeightKg) {
         try {
             val weightKg = UnitConverter.toKg(bikeWeightInput.toDoubleOrNull() ?: 10.0, massUnit)
