@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">All 7 languages are bundled offline across every screen, Home Screen widgets, and Android 13+ per-app language settings.</string>
     <string name="whats_new_141_optim_title">Performance &amp; Memory Optimization</string>
     <string name="whats_new_141_optim_desc">Deeper R8 code optimization, 99% lower logo &amp; widget bitmap RAM usage, and lifecycle-aware background updates.</string>
+    <string name="whats_new_141_algo_title">Calibrated Pressure Accuracy</string>
+    <string name="whats_new_141_algo_desc">Refined calculations across wide road, cyclocross, fat bike, and MTB rims, plus gap-free ETRTO hookless safety warnings.</string>
     <string name="unsaved_changes_workshop_title">Unsaved changes</string>
     <string name="unsaved_changes_workshop_message">You have unsaved changes on this bike or setup. Opening Workshop Mode will discard them. Do you want to continue?</string>
     <string name="unsaved_changes_workshop_confirm">Open Workshop</string>

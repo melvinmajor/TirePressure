@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Alle 7 Sprachen sind offline auf jedem Bildschirm, in Startbildschirm-Widgets und unter Android 13+ App-Sprachen verfügbar.</string>
     <string name="whats_new_141_optim_title">Leistungs- &amp; Speicheroptimierung</string>
     <string name="whats_new_141_optim_desc">Tiefere R8-Codeoptimierung, 99 % weniger Bitmap-Speicher für Logo &amp; Widgets sowie lebenszyklusgesteuerte Hintergrund-Updates.</string>
+    <string name="whats_new_141_algo_title">Präzisere Druckberechnung</string>
+    <string name="whats_new_141_algo_desc">Neu kalibrierte Werte für breite Rennrad-, Cyclocross-, Fatbike- und MTB-Felgen sowie lückenlose ETRTO-Hookless-Warnungen.</string>
     <string name="unsaved_changes_workshop_title">Ungespeicherte Änderungen</string>
     <string name="unsaved_changes_workshop_message">Du hast ungespeicherte Änderungen an diesem Fahrrad oder Setup. Beim Öffnen des Werkstattmodus gehen sie verloren. Möchtest du fortfahren?</string>
     <string name="unsaved_changes_workshop_confirm">Werkstatt öffnen</string>

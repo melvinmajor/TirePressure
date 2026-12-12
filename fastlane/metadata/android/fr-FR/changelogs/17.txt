@@ -1,3 +1,4 @@
-- 5 nouvelles langues : néerlandais, allemand, italien, espagnol et portugais (7 langues intégrées hors-ligne sur app et widgets)
-- Refonte des menus déroulants : Liquid Glass translucide, chevrons animés, infos contextuelles et défilement fluide des textes longs
-- Optimisation performances & mémoire : R8 renforcé, empreinte bitmap réduite de 99 % et mises à jour widgets/arrière-plan optimisées
+- 5 nouvelles langues : néerlandais, allemand, italien, espagnol et portugais (7 langues hors-ligne sur app et widgets)
+- Refonte des menus déroulants : Liquid Glass translucide, chevrons animés, infos contextuelles et défilement fluide
+- Précision de calcul recalibrée (route large, cyclocross, fat bike, VTT) et alertes hookless sans angle mort
+- Performances & mémoire : R8 renforcé, empreinte bitmap réduite de 99 % et mises à jour optimisées

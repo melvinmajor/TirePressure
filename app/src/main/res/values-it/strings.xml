@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Tutte e 7 le lingue sono integrate offline in ogni schermata, nei widget Home e nelle lingue per app di Android 13+.</string>
     <string name="whats_new_141_optim_title">Ottimizzazione memoria e prestazioni</string>
     <string name="whats_new_141_optim_desc">Ottimizzazione R8 più profonda, memoria bitmap di logo e widget ridotta del 99% e aggiornamenti in background legati al ciclo di vita.</string>
+    <string name="whats_new_141_algo_title">Calcolo pressione più preciso</string>
+    <string name="whats_new_141_algo_desc">Calibrazione perfezionata per strada larga, ciclocross, fat bike e MTB, con avvisi di sicurezza hookless ETRTO senza lacune.</string>
     <string name="unsaved_changes_workshop_title">Modifiche non salvate</string>
     <string name="unsaved_changes_workshop_message">Hai modifiche non salvate su questa bici o configurazione. Aprendo la Modalità Officina andranno perse. Vuoi continuare?</string>
     <string name="unsaved_changes_workshop_confirm">Apri Officina</string>

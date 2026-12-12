@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Alle 7 talen zijn volledig offline gebundeld voor elk scherm, startschermwidgets en Android 13+ app-talen.</string>
     <string name="whats_new_141_optim_title">Prestatie- &amp; geheugenoptimalisatie</string>
     <string name="whats_new_141_optim_desc">Diepere R8-codeoptimalisatie, 99% lager geheugengebruik voor logo- en widgetafbeeldingen en levenscyclusbewuste achtergrondtaken.</string>
+    <string name="whats_new_141_algo_title">Nauwkeurigere drukberekening</string>
+    <string name="whats_new_141_algo_desc">Gekalibreerde berekeningen voor brede race-, cyclocross-, fatbike- en MTB-velgen, plus doorlopende ETRTO hookless-veiligheidswaarschuwingen.</string>
     <string name="unsaved_changes_workshop_title">Niet-opgeslagen wijzigingen</string>
     <string name="unsaved_changes_workshop_message">Je hebt niet-opgeslagen wijzigingen aan deze fiets of configuratie. Als je de Werkplaatsmodus opent, gaan ze verloren. Wil je doorgaan?</string>
     <string name="unsaved_changes_workshop_confirm">Werkplaats openen</string>

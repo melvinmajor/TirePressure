@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Todos os 7 idiomas integrados offline em cada tela, widgets da tela inicial e idiomas por app no Android 13+.</string>
     <string name="whats_new_141_optim_title">Otimização de memória e desempenho</string>
     <string name="whats_new_141_optim_desc">Otimização R8 mais profunda, 99% menos memória de imagens no logo e widgets e atualizações em segundo plano ligadas ao ciclo de vida.</string>
+    <string name="whats_new_141_algo_title">Cálculo de pressão calibrado</string>
+    <string name="whats_new_141_algo_desc">Cálculos refinados para estrada larga, ciclocross, fat bike e MTB, com alertas de segurança hookless ETRTO sem lacunas.</string>
     <string name="unsaved_changes_workshop_title">Alterações não salvas</string>
     <string name="unsaved_changes_workshop_message">Você tem alterações não salvas nesta bike ou configuração. Abrir o Modo Oficina irá descartá-las. Deseja continuar?</string>
     <string name="unsaved_changes_workshop_confirm">Abrir Oficina</string>

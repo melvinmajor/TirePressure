@@ -4,6 +4,7 @@ import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.util.UnitConverter
 import com.tirepressure.app.domain.model.*
 import kotlin.math.PI
+import kotlin.math.floor
 import kotlin.math.pow
 
 /**
@@ -18,16 +19,16 @@ class BertoTirePressureCalculator : TirePressureCalculator {
 
     companion object {
         // Multiplicateurs dynamiques de discipline
-        fun getDisciplineMultiplier(discipline: RideStyle, tireWidthMm: Double): Double {
+        fun getDisciplineMultiplier(discipline: RideStyle, @Suppress("UNUSED_PARAMETER") tireWidthMm: Double): Double {
             return when (discipline) {
-                RideStyle.ROAD -> if (tireWidthMm > 40.0) 1.2541 else 1.00
-                RideStyle.XC_MTB -> 0.945
-                RideStyle.ENDURO_MTB -> 1.10
+                RideStyle.ROAD -> 1.00
+                RideStyle.XC_MTB -> 0.90
+                RideStyle.ENDURO_MTB -> 1.05
                 RideStyle.TRAIL_MTB -> 1.05
-                RideStyle.DOWNHILL_MTB -> 1.15
+                RideStyle.DOWNHILL_MTB -> 1.10
                 RideStyle.GRAVEL -> 0.90
-                RideStyle.CYCLOCROSS -> 0.75
-                RideStyle.FAT_BIKE -> 0.85
+                RideStyle.CYCLOCROSS -> 0.60
+                RideStyle.FAT_BIKE -> 1.00
                 RideStyle.COMMUTE -> 1.05
             }
         }
@@ -38,8 +39,19 @@ class BertoTirePressureCalculator : TirePressureCalculator {
             RimType.TUBELESS_STRAIGHT_SIDE to 0.955,
             RimType.TUBES to 1.05,
             RimType.TUBULAR to 1.10,
-            RimType.WIDE_AERO_HOOKLESS to 0.955
+            RimType.WIDE_AERO_HOOKLESS to 1.00
         )
+
+        /**
+         * Retourne le multiplicateur de type de jante pour une discipline donnée.
+         * En cyclocross sur boyau (Tubular), la pression est abaissée à 0.90 pour maximiser l'adhérence sans risque de pincement.
+         */
+        fun getRimTypeMultiplier(discipline: RideStyle, rimType: RimType): Double {
+            if (discipline == RideStyle.CYCLOCROSS && rimType == RimType.TUBULAR) {
+                return 0.90
+            }
+            return RIM_TYPE_MULTIPLIERS[rimType] ?: 1.0
+        }
 
         // Multiplicateurs de structure de carcasse
         val CASING_MULTIPLIERS = mapOf(
@@ -59,38 +71,46 @@ class BertoTirePressureCalculator : TirePressureCalculator {
         // Tableau de correspondance ISO/ETRTO pour la largeur interne de référence
         private data class RimReference(val minTireMm: Double, val maxTireMm: Double, val compatibleRimWidth: Double)
         private val RIM_REFERENCE_TABLE = listOf(
-            RimReference(18.0, 22.0, 15.0),
+            RimReference(0.0, 22.0, 15.0),
             RimReference(22.0, 25.0, 17.0),
             RimReference(25.0, 29.0, 19.0),
             RimReference(29.0, 35.0, 21.0),
             RimReference(35.0, 47.0, 23.0),
             RimReference(47.0, 58.0, 25.0),
-            RimReference(58.0, 66.0, 30.0),
-            RimReference(66.0, 72.0, 35.0),
-            RimReference(72.0, 84.0, 45.0),
-            RimReference(84.0, 96.0, 55.0),
-            RimReference(96.0, 113.0, 76.0),
-            RimReference(114.0, 133.0, 94.0)
+            RimReference(58.0, 66.0, 35.0),
+            RimReference(66.0, 72.0, 45.0),
+            RimReference(72.0, 84.0, 76.0),
+            RimReference(84.0, 112.0, 85.0),
+            RimReference(112.0, Double.POSITIVE_INFINITY, 94.0)
         )
 
         fun getReferenceRimWidth(tireWidthMm: Double): Double {
-            val found = RIM_REFERENCE_TABLE.find { tireWidthMm >= it.minTireMm && tireWidthMm < it.maxTireMm }
-            return found?.compatibleRimWidth ?: 25.0
+            val roundedWidth = floor(tireWidthMm + 0.5)
+            val found = RIM_REFERENCE_TABLE.find { roundedWidth >= it.minTireMm && roundedWidth < it.maxTireMm }
+            return found?.compatibleRimWidth ?: 94.0
         }
 
         // Limites maximales de sécurité pour jantes Hookless sans crochets (Normes ETRTO / ISO 5775)
         private data class HooklessLimit(val minTireMm: Double, val maxTireMm: Double, val maxPressureMbar: Double)
         private val HOOKLESS_SAFETY_LIMITS = listOf(
-            HooklessLimit(18.0, 24.0, 5500.0), // 5.5 bar max
-            HooklessLimit(25.0, 29.0, 5000.0), // 5.0 bar (72.5 psi) - Seuil d'or ETRTO
-            HooklessLimit(30.0, 34.0, 4500.0), // 4.5 bar
-            HooklessLimit(35.0, 39.0, 4000.0), // 4.0 bar
-            HooklessLimit(40.0, 44.0, 3500.0), // 3.5 bar
-            HooklessLimit(45.0, 54.0, 3000.0), // 3.0 bar
-            HooklessLimit(55.0, 69.0, 2500.0), // 2.5 bar
-            HooklessLimit(70.0, 89.0, 2000.0), // 2.0 bar
-            HooklessLimit(90.0, 140.0, 1500.0) // 1.5 bar
+            HooklessLimit(0.0, 25.0, 5500.0),    // < 25 mm: 5.5 bar max
+            HooklessLimit(25.0, 30.0, 5000.0),   // 25–29.9 mm: 5.0 bar (72.5 psi) ETRTO limit
+            HooklessLimit(30.0, 35.0, 4500.0),   // 30–34.9 mm: 4.5 bar
+            HooklessLimit(35.0, 40.0, 4000.0),   // 35–39.9 mm: 4.0 bar
+            HooklessLimit(40.0, 45.0, 3500.0),   // 40–44.9 mm: 3.5 bar
+            HooklessLimit(45.0, 55.0, 3000.0),   // 45–54.9 mm: 3.0 bar
+            HooklessLimit(55.0, 65.0, 2500.0),   // 55–64.9 mm: 2.5 bar
+            HooklessLimit(65.0, 75.0, 2000.0),   // 65–74.9 mm: 2.0 bar
+            HooklessLimit(75.0, Double.POSITIVE_INFINITY, 1500.0) // >= 75 mm: 1.5 bar
         )
+
+        /**
+         * Retourne le plafond maximal de sécurité (en mbar) pour une jante sans crochets selon la largeur du pneu.
+         */
+        fun getHooklessMaxPressureMbar(tireWidthMm: Double): Double {
+            val found = HOOKLESS_SAFETY_LIMITS.find { tireWidthMm >= it.minTireMm && tireWidthMm < it.maxTireMm }
+            return found?.maxPressureMbar ?: 1500.0
+        }
 
         // Compatibilité largeur jante / pneu ISO 5775
         private data class RimCompatibility(val minRim: Double, val maxRim: Double, val minTire: Double, val maxTire: Double)
@@ -168,7 +188,7 @@ class BertoTirePressureCalculator : TirePressureCalculator {
 
         // 3. Application des coefficients d'ajustement physique et matériel
         val disciplineMultiplier = getDisciplineMultiplier(discipline, tireConfig.widthMm)
-        val rimMultiplier = RIM_TYPE_MULTIPLIERS[wheelConfig.rimType] ?: 1.0
+        val rimMultiplier = getRimTypeMultiplier(discipline, wheelConfig.rimType)
         val casingMultiplier = CASING_MULTIPLIERS[tireConfig.casing] ?: 1.0
         val surfaceMultiplier = SURFACE_MULTIPLIERS[surface] ?: 1.0
 
@@ -184,14 +204,10 @@ class BertoTirePressureCalculator : TirePressureCalculator {
         var isHooklessExceeded = false
         var hooklessThresholdBar: Double? = null
         if (wheelConfig.rimType.isHookless) {
-            val limit = HOOKLESS_SAFETY_LIMITS.find {
-                tireConfig.widthMm >= it.minTireMm && tireConfig.widthMm <= it.maxTireMm
-            }
-            if (limit != null) {
-                hooklessThresholdBar = limit.maxPressureMbar / 1000.0
-                if (pressureMbar > limit.maxPressureMbar) {
-                    isHooklessExceeded = true
-                }
+            val maxPressureMbar = getHooklessMaxPressureMbar(tireConfig.widthMm)
+            hooklessThresholdBar = maxPressureMbar / 1000.0
+            if (pressureMbar >= maxPressureMbar) {
+                isHooklessExceeded = true
             }
         }
 

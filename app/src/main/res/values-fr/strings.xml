@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Les 7 langues sont intégrées hors-ligne sur tous les écrans, widgets et paramètres de langue par app.</string>
     <string name="whats_new_141_optim_title">Optimisation mémoire &amp; performances</string>
     <string name="whats_new_141_optim_desc">Optimisation R8 renforcée, empreinte mémoire des images réduite de 99 % et mises à jour en arrière-plan adaptées au cycle de vie.</string>
+    <string name="whats_new_141_algo_title">Précision de calcul affinée</string>
+    <string name="whats_new_141_algo_desc">Calculs recalibrés pour route large, cyclocross, fat bike et VTT, avec alertes de sécurité hookless ETRTO sans angle mort.</string>
     <string name="unsaved_changes_workshop_title">Modifications non enregistrées</string>
     <string name="unsaved_changes_workshop_message">Vous avez des modifications non enregistrées sur ce vélo ou cette configuration. Ouvrir le mode Atelier les annulera. Voulez-vous continuer ?</string>
     <string name="unsaved_changes_workshop_confirm">Ouvrir l\'Atelier</string>

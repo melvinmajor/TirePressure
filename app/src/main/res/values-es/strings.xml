@@ -430,6 +430,8 @@
     <string name="whats_new_141_offline_desc">Los 7 idiomas están integrados sin conexión en todas las pantallas, widgets y ajustes de idioma de Android 13+.</string>
     <string name="whats_new_141_optim_title">Optimización de memoria y rendimiento</string>
     <string name="whats_new_141_optim_desc">Optimización R8 más profunda, 99 % menos memoria en imágenes de logo y widgets, y actualizaciones en segundo plano conscientes del ciclo de vida.</string>
+    <string name="whats_new_141_algo_title">Mayor precisión de cálculo</string>
+    <string name="whats_new_141_algo_desc">Cálculos recalibrados para carretera ancha, ciclocross, fat bike y MTB, con alertas de seguridad hookless ETRTO sin brechas.</string>
     <string name="unsaved_changes_workshop_title">Cambios sin guardar</string>
     <string name="unsaved_changes_workshop_message">Tienes cambios sin guardar en esta bici o configuración. Al abrir el Modo Taller se descartarán. ¿Quieres continuar?</string>
     <string name="unsaved_changes_workshop_confirm">Abrir Taller</string>

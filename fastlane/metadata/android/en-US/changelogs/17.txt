@@ -1,3 +1,4 @@
-- Added 5 new languages: Dutch, German, Italian, Spanish & Portuguese (7 languages total, bundled offline across app & widgets)
-- Redesigned all dropdown selectors with translucent Liquid Glass menus, rotating chevrons, contextual badges & smooth text scrolling
-- Improved performance & memory efficiency: stricter R8 DEX optimization, lower bitmap RAM usage & lifecycle-aware widget/background updates
+- Added 5 new languages: Dutch, German, Italian, Spanish & Portuguese (7 languages offline across app & widgets)
+- Redesigned dropdown selectors with Liquid Glass menus, animated chevrons, contextual badges & smooth text scrolling
+- Calibrated pressure accuracy for wide road, cyclocross, fat bike & MTB rims, plus gap-free hookless safety warnings
+- Improved performance & memory: stricter R8 optimization, lower bitmap RAM usage & lifecycle-aware updates

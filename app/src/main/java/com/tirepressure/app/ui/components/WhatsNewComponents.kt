@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Speed
@@ -67,6 +68,11 @@ private val LATEST_HIGHLIGHTS = listOf(
         icon = Icons.Default.Speed,
         titleRes = R.string.whats_new_141_optim_title,
         descRes = R.string.whats_new_141_optim_desc
+    ),
+    WhatsNewHighlight(
+        icon = Icons.Default.CheckCircle,
+        titleRes = R.string.whats_new_141_algo_title,
+        descRes = R.string.whats_new_141_algo_desc
     )
 )
 
