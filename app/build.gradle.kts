@@ -16,8 +16,8 @@ android {
         applicationId = "com.mcc.tirepressure"
         minSdk = 26
         targetSdk = 37
-        versionCode = 18
-        versionName = "1.4.1.1"
+        versionCode = 19
+        versionName = "1.5.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -90,6 +90,18 @@ android {
         buildConfig = true
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("foss") {
+            dimension = "distribution"
+            buildConfigField("boolean", "WEAR_SYNC_ENABLED", "false")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "WEAR_SYNC_ENABLED", "true")
+        }
+    }
+
     bundle {
         language {
             enableSplit = false
@@ -148,6 +160,10 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
 
+    // Wear OS companion sync (Play distribution only; strictly excluded from FOSS builds)
+    "playImplementation"(libs.play.services.wearable)
+    "playImplementation"(libs.kotlinx.coroutines.play.services)
+
     // Tests
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -162,10 +178,10 @@ dependencies {
 val packageNativeDebugSymbols = tasks.register<Zip>("packageNativeDebugSymbols") {
     archiveFileName.set("native-debug-symbols.zip")
     destinationDirectory.set(rootProject.file("files"))
-    from(layout.buildDirectory.dir("intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib"))
+    from(layout.buildDirectory.dir("intermediates/merged_native_libs/playRelease/mergePlayReleaseNativeLibs/out/lib"))
 }
 
-tasks.matching { it.name == "bundleRelease" }.configureEach {
+tasks.matching { it.name == "bundlePlayRelease" }.configureEach {
     finalizedBy(packageNativeDebugSymbols)
 }
 

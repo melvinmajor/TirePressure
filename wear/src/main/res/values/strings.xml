@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Tire Pressure</string>
+    <string name="tile_description">Quick glance at your bike\'s front and rear tire pressures with live surface toggle.</string>
+
+    <string name="wear_front_short">FRONT</string>
+    <string name="wear_rear_short">REAR</string>
+    <string name="wear_surface_dry">Dry</string>
+    <string name="wear_surface_wet">Wet</string>
+    <string name="wear_surface_snow">Snow</string>
+
+    <string name="wear_pick_bike_title">Select Bike</string>
+    <string name="wear_pick_setup_title">Select Setup</string>
+    <string name="wear_warning_hookless">Hookless limit exceeded</string>
+    <string name="wear_warning_compat">Rim / tire mismatch</string>
+    <string name="wear_warning_short">Check limit</string>
+
+    <string name="wear_sync_title">Sync with Phone</string>
+    <string name="wear_sync_message">Open TirePressure on your phone to sync your bikes</string>
+    <string name="wear_sync_button">Sync now</string>
+    <string name="wear_sync_open_phone">Open on phone</string>
+    <string name="wear_sync_requested">Sync requested…</string>
+    <string name="wear_tile_tap_to_open">Tap to open</string>
+    <string name="wear_tile_sync_needed">Open on phone to sync</string>
+    <string name="wear_change_bike_cd">Change bike</string>
+    <string name="wear_change_setup_cd">Change setup</string>
+    <string name="wear_cycle_surface_cd">Cycle surface condition</string>
+</resources>

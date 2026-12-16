@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Bandenspanning</string>
+    <string name="tile_description">Snelle blik op je voor- en achterbandspanning met directe ondergrondwissel.</string>
+
+    <string name="wear_front_short">VOOR</string>
+    <string name="wear_rear_short">ACHTER</string>
+    <string name="wear_surface_dry">Droog</string>
+    <string name="wear_surface_wet">Nat</string>
+    <string name="wear_surface_snow">Sneeuw</string>
+
+    <string name="wear_pick_bike_title">Kies fiets</string>
+    <string name="wear_pick_setup_title">Kies configuratie</string>
+    <string name="wear_warning_hookless">Hookless-limiet overschreden</string>
+    <string name="wear_warning_compat">Velg / band incompatibel</string>
+    <string name="wear_warning_short">Controleer limiet</string>
+
+    <string name="wear_sync_title">Synchroniseren</string>
+    <string name="wear_sync_message">Open TirePressure op je telefoon om je fietsen te synchroniseren</string>
+    <string name="wear_sync_button">Nu synchroniseren</string>
+    <string name="wear_sync_open_phone">Open op telefoon</string>
+    <string name="wear_sync_requested">Synchronisatie aangevraagd…</string>
+    <string name="wear_tile_tap_to_open">Tik om te openen</string>
+    <string name="wear_tile_sync_needed">Open op telefoon</string>
+    <string name="wear_change_bike_cd">Fiets wijzigen</string>
+    <string name="wear_change_setup_cd">Configuratie wijzigen</string>
+    <string name="wear_cycle_surface_cd">Ondergrond wijzigen</string>
+</resources>

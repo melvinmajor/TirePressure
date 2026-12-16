@@ -1,0 +1,3 @@
+- Nouvelle app compagnon Wear OS & Tuile : consultez vos pressions AV/AR au poignet avec cartes Liquid Glass et changement rapide de surface (Sec, Mouillé, Neige)
+- Moteur volumétrique continu en unités SI avec étalonnage ETRTO fluide des jantes et alertes hookless sans angle mort
+- Séparation nette FOSS / Play gardant F-Droid 100 % libre sans services Google

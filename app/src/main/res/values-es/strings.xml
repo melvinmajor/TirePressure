@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Tienes cambios sin guardar en esta bici o configuración. Al abrir el Modo Taller se descartarán. ¿Quieres continuar?</string>
     <string name="unsaved_changes_workshop_confirm">Abrir Taller</string>
     <string name="unsaved_changes_workshop_stay">Seguir editando</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">App complementaria Wear OS</string>
+    <string name="whats_new_150_wear_desc">Consulta tus bicis sincronizadas, configuraciones, superficies activas y alertas hookless directamente desde tu reloj, con diseño Liquid Glass y tu color de acento.</string>
+    <string name="whats_new_150_tile_title">Tarjeta Wear OS instantánea</string>
+    <string name="whats_new_150_tile_desc">Añade el mosaico TirePressure a tu reloj para ver las presiones delantera y trasera de un vistazo y alternar superficies activas con un toque.</string>
 </resources>

@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Você tem alterações não salvas nesta bike ou configuração. Abrir o Modo Oficina irá descartá-las. Deseja continuar?</string>
     <string name="unsaved_changes_workshop_confirm">Abrir Oficina</string>
     <string name="unsaved_changes_workshop_stay">Continuar editando</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">App complementar Wear OS</string>
+    <string name="whats_new_150_wear_desc">Confira suas bikes sincronizadas, configurações, superfícies ativas e alertas hookless direto no relógio — com visual Liquid Glass e sua cor de destaque.</string>
+    <string name="whats_new_150_tile_title">Bloco Wear OS instantâneo</string>
+    <string name="whats_new_150_tile_desc">Adicione o bloco TirePressure ao carrossel do relógio para ver as pressões dianteira/traseira e alternar superfícies ativas com um toque.</string>
 </resources>

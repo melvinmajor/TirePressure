@@ -1,0 +1,3 @@
+- New Wear OS Companion App & Tile: glance at Front/Rear pressures right from your wrist with Liquid Glass cards & 1-tap surface cycling (Dry, Wet, Snow)
+- Smooth SI-metric pneumatic volume engine with continuous ETRTO rim calibration (eliminating pressure jumps) & gap-free hookless alerts
+- Clean FOSS/Play variant split keeping F-Droid 100% open-source & Google-services-free

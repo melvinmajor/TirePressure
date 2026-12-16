@@ -1,0 +1,344 @@
+package com.tirepressure.wear.ui.screens
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
+import androidx.wear.compose.foundation.rotary.rotaryScrollable
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TimeText
+import com.tirepressure.wear.R
+import com.tirepressure.wear.data.WatchBikeSnapshot
+import com.tirepressure.wear.data.WatchSetupSnapshot
+import com.tirepressure.wear.data.WatchSurfacePressure
+import com.tirepressure.wear.ui.components.WearGlassSurface
+import com.tirepressure.wear.ui.components.surfaceEmoji
+import com.tirepressure.wear.ui.components.surfaceLabel
+import com.tirepressure.wear.ui.theme.HubotSans
+import com.tirepressure.wear.ui.theme.Inter
+import com.tirepressure.wear.ui.theme.WearTextPrimary
+import com.tirepressure.wear.ui.theme.WearTextSecondary
+import com.tirepressure.wear.ui.theme.WearWarningAmber
+import com.tirepressure.wear.ui.theme.categoryColor
+import io.github.angelomarzocchi.lumen.rememberBounceHaptics
+
+@Composable
+fun PressureGlanceScreen(
+    bike: WatchBikeSnapshot,
+    setup: WatchSetupSnapshot,
+    surface: WatchSurfacePressure,
+    unitSymbol: String,
+    accentColor: Color,
+    hasMultipleBikes: Boolean,
+    hasMultipleSetups: Boolean,
+    onHeaderClick: () -> Unit,
+    onCycleSurfaceClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val haptics = rememberBounceHaptics()
+    val canCycleSurface = setup.surfaces.size > 1
+    val catColor = categoryColor(bike.categoryName)
+    val scrollState = rememberScrollState()
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
+
+    ScreenScaffold(
+        scrollState = scrollState,
+        timeText = { TimeText() }
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = contentPadding.calculateTopPadding(),
+                    bottom = 12.dp,
+                    start = 14.dp,
+                    end = 14.dp
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .rotaryScrollable(
+                        behavior = RotaryScrollableDefaults.behavior(scrollState),
+                        focusRequester = focusRequester
+                    )
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (surface.hasAnyWarning) 3.dp else 6.dp)
+            ) {
+                // Unified 2-line Bike & Setup header pill
+                val canSwitchHeader = hasMultipleBikes || hasMultipleSetups
+                WearGlassSurface(
+                    modifier = Modifier.defaultMinSize(minWidth = 120.dp, minHeight = 46.dp),
+                    cornerRadius = 24.dp,
+                    accentColor = accentColor,
+                    highlighted = false,
+                    onClick = if (canSwitchHeader) {
+                        {
+                            haptics.bounce(0.75f, true)
+                            onHeaderClick()
+                        }
+                    } else null
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(catColor)
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = bike.name,
+                                fontFamily = HubotSans,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.5.sp,
+                                color = WearTextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (canSwitchHeader) {
+                                Spacer(modifier = Modifier.width(3.dp))
+                                Icon(
+                                    imageVector = Icons.Default.KeyboardArrowDown,
+                                    contentDescription = stringResource(R.string.wear_change_setup_cd),
+                                    tint = accentColor,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = if (hasMultipleSetups) setup.name else "${setup.rideStyleLabel} · ${setup.name}",
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.5.sp,
+                            color = WearTextSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                // Center hero pressure cards: Front & Rear
+                AnimatedContent(
+                    targetState = Triple(setup.id, surface.conditionName, unitSymbol),
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    label = "WearPressureSwap"
+                ) { _ ->
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            WheelPressureCard(
+                                label = stringResource(R.string.wear_front_short),
+                                pressureValue = surface.frontFormatted,
+                                unitSymbol = unitSymbol,
+                                tireWidth = setup.frontTireLabel,
+                                accentColor = accentColor,
+                                hasWarning = surface.hasFrontWarning,
+                                modifier = Modifier.weight(1f)
+                            )
+                            WheelPressureCard(
+                                label = stringResource(R.string.wear_rear_short),
+                                pressureValue = surface.rearFormatted,
+                                unitSymbol = unitSymbol,
+                                tireWidth = setup.rearTireLabel,
+                                accentColor = accentColor,
+                                hasWarning = surface.hasRearWarning,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        if (surface.hasAnyWarning) {
+                            val warningText = if (surface.frontHooklessWarning || surface.rearHooklessWarning) {
+                                stringResource(R.string.wear_warning_hookless)
+                            } else {
+                                stringResource(R.string.wear_warning_compat)
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = WearWarningAmber,
+                                    modifier = Modifier.size(11.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = warningText,
+                                    fontFamily = Inter,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 9.5.sp,
+                                    color = WearWarningAmber,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Bottom Surface Condition Pill
+                WearGlassSurface(
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 36.dp),
+                    cornerRadius = 50.dp,
+                    accentColor = accentColor,
+                    highlighted = false,
+                    onClick = if (canCycleSurface) {
+                        {
+                            haptics.bounce(0.85f, true)
+                            onCycleSurfaceClick()
+                        }
+                    } else null
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "${surfaceEmoji(surface.conditionName)} ${surfaceLabel(surface.conditionName, context)}",
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.5.sp,
+                            color = WearTextPrimary,
+                            maxLines = 1
+                        )
+                        if (canCycleSurface) {
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Icon(
+                                imageVector = Icons.Default.SwapHoriz,
+                                contentDescription = stringResource(R.string.wear_cycle_surface_cd),
+                                tint = accentColor,
+                                modifier = Modifier.size(13.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WheelPressureCard(
+    label: String,
+    pressureValue: String,
+    unitSymbol: String,
+    tireWidth: String,
+    accentColor: Color,
+    hasWarning: Boolean,
+    modifier: Modifier = Modifier
+) {
+    WearGlassSurface(
+        modifier = modifier,
+        cornerRadius = 16.dp,
+        accentColor = if (hasWarning) WearWarningAmber else accentColor,
+        highlighted = true
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = label,
+                    fontFamily = Inter,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 9.sp,
+                    color = WearTextSecondary,
+                    letterSpacing = 0.5.sp
+                )
+                if (hasWarning) {
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = stringResource(R.string.wear_warning_short),
+                        tint = WearWarningAmber,
+                        modifier = Modifier.size(10.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(1.dp))
+            Text(
+                text = pressureValue,
+                fontFamily = HubotSans,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = if (pressureValue.length >= 5) 19.sp else 22.sp,
+                color = if (hasWarning) WearWarningAmber else accentColor,
+                maxLines = 1
+            )
+            Text(
+                text = "$unitSymbol · $tireWidth",
+                fontFamily = Inter,
+                fontWeight = FontWeight.Medium,
+                fontSize = 9.5.sp,
+                color = WearTextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

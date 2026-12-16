@@ -17,9 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -50,24 +48,14 @@ private data class WhatsNewHighlight(
 
 private val LATEST_HIGHLIGHTS = listOf(
     WhatsNewHighlight(
-        icon = Icons.Default.Language,
-        titleRes = R.string.whats_new_141_languages_title,
-        descRes = R.string.whats_new_141_languages_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.Tune,
-        titleRes = R.string.whats_new_141_picker_title,
-        descRes = R.string.whats_new_141_picker_desc
+        icon = Icons.Default.Watch,
+        titleRes = R.string.whats_new_150_wear_title,
+        descRes = R.string.whats_new_150_wear_desc
     ),
     WhatsNewHighlight(
         icon = Icons.Default.Widgets,
-        titleRes = R.string.whats_new_141_offline_title,
-        descRes = R.string.whats_new_141_offline_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.Speed,
-        titleRes = R.string.whats_new_141_optim_title,
-        descRes = R.string.whats_new_141_optim_desc
+        titleRes = R.string.whats_new_150_tile_title,
+        descRes = R.string.whats_new_150_tile_desc
     ),
     WhatsNewHighlight(
         icon = Icons.Default.CheckCircle,

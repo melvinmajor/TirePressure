@@ -96,6 +96,11 @@ Modern cyclists swap wheels, ride mixed wheel sizes, or ride different disciplin
 - **"Workshop Mode" (Tabletop & On-Demand):** Fold your foldable halfway horizontally to automatically launch a hands-free pump-stand readout on the upper screen and thumb-friendly dropdown controls on the lower deck, or open Workshop Mode on demand on tablets, foldables, and desktops via the Overview mode switcher or any bike/setup menu.
 - **Desktop Input & Keyboard Shortcuts:** Hover states with pointer icons and Material 3 tooltips, `Esc` dismissal, and productivity shortcuts (`Ctrl+N`, `Ctrl+,`, `Ctrl+S`, `Ctrl+1/2/3`, `Ctrl+F`, `Ctrl+/` or `F1`).
 
+#### 9. Wear OS Companion App & Quick-Glance Tile (Google Play Release)
+- **Phone-Master Companion Architecture:** Your phone remains the single source of truth for bike management and pressure calculation. Whenever you add, edit, reorder, or switch units/accent colors on your phone, the encrypted snapshot is pushed automatically to your smartwatch via the Wearable Data Layer.
+- **Instant Wrist Glance & Quick Tile:** Check **Front** and **Rear** pressures on round OLED Wear OS watches styled with **Compose Glass 2.0**, **Compose Flight**, **Compose Lumen** haptics, Hubot Sans typography, and your synced phone accent color. Switch bikes, setups, or cycle activated surface conditions (`Dry`, `Wet`, `Snow`) directly from the **Pressure Glance** screen or one-tap **Wear OS Tile**.
+- **Strict FOSS Isolation (`foss` vs `play` Flavors):** F-Droid / FOSS builds compile the `foss` product flavor (zero Google Play Services dependencies, zero Wear OS bridge code, and `:wear` excluded automatically via `settings.gradle.kts`). Google Play builds use the `play` flavor and ship alongside the standalone `:wear` module.
+
 ## 🎨 Design & Aesthetic
 
 Inspired by modern smartphone UI innovations:
@@ -200,30 +205,48 @@ $env:ANDROID_HOME = "C:\Android"
 ```
 
 ### Running Unit Tests
-Execute the automated test suite verifying pneumatic model accuracy, monotonic smoothness, Hookless/ISO 5775 safety rules, widget preferences, unit conversions, and JSON import/export:
+Execute the automated test suite verifying pneumatic model accuracy, monotonic smoothness, Hookless/ISO 5775 safety rules, widget preferences, unit conversions, JSON import/export, Wear snapshot syncing, 7-language parity across `:app` and `:wear`, and FOSS GMS isolation:
 ```powershell
-.\gradlew.bat testDebugUnitTest
+.\gradlew.bat :app:testFossDebugUnitTest :app:testPlayDebugUnitTest :wear:testDebugUnitTest
 ```
 
 ### 📲 Ready-to-Test Release Artifacts
 The official pre-compiled release artifacts built with full R8 optimization, resource shrinking, and baseline profiles are provided directly in the repository for immediate installation and testing:
 - **Google Play Store:** [Get TirePressure on Google Play](https://play.google.com/store/apps/details?id=com.mcc.tirepressure)
-- **Direct APK:** [`files/TirePressure.apk`](files/TirePressure.apk)
-- **Play Store Bundle (AAB):** [`files/TirePressure.aab`](files/TirePressure.aab)
+- **Phone APK — Google Play Flavor (with Wear OS sync):** [`files/TirePressure-play.apk`](files/TirePressure-play.apk)
+- **Phone APK — FOSS Flavor (100% GMS-free / F-Droid parity):** [`files/TirePressure-foss.apk`](files/TirePressure-foss.apk)
+- **Phone Play Store Bundle (AAB):** [`files/TirePressure.aab`](files/TirePressure.aab)
+- **Wear OS Smartwatch APK:** [`files/TirePressure-Wear.apk`](files/TirePressure-Wear.apk)
+- **Wear OS Play Store Bundle (AAB):** [`files/TirePressure-Wear.aab`](files/TirePressure-Wear.aab)
 
-Install directly onto a connected device via ADB:
+Install directly onto connected devices via ADB:
 ```powershell
-adb install -r files/TirePressure.apk
+adb install -r files/TirePressure-play.apk
+adb -s <watch-serial> install -r files/TirePressure-Wear.apk
+```
+
+### Building Flavor APKs & Bundles
+```powershell
+# 100% GMS-free FOSS APK
+.\gradlew.bat :app:assembleFossRelease
+
+# Google Play Phone APK & Bundle (with Wear OS sync)
+.\gradlew.bat :app:assemblePlayRelease :app:bundlePlayRelease
+
+# Wear OS Companion App APK & Bundle
+.\gradlew.bat :wear:assembleRelease :wear:bundleRelease
 ```
 
 ### Building the Debug APK
-Compile and package the debug APK:
+Compile and package the debug APKs:
 ```powershell
-.\gradlew.bat assembleDebug
+.\gradlew.bat :app:assembleFossDebug :app:assemblePlayDebug :wear:assembleDebug
 ```
-The output APK is located at:
+The output APKs are located at:
 ```
-app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/foss/debug/app-foss-debug.apk
+app/build/outputs/apk/play/debug/app-play-debug.apk
+wear/build/outputs/apk/debug/wear-debug.apk
 ```
 
 Install directly onto a connected device via ADB:

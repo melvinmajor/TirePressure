@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Reifendruck</string>
+    <string name="tile_description">Schneller Blick auf Vorder- und Hinterreifendruck mit Untergrundwechsel.</string>
+
+    <string name="wear_front_short">VORNE</string>
+    <string name="wear_rear_short">HINTEN</string>
+    <string name="wear_surface_dry">Trocken</string>
+    <string name="wear_surface_wet">Nass</string>
+    <string name="wear_surface_snow">Schnee</string>
+
+    <string name="wear_pick_bike_title">Fahrrad wählen</string>
+    <string name="wear_pick_setup_title">Setup wählen</string>
+    <string name="wear_warning_hookless">Hookless-Limit überschritten</string>
+    <string name="wear_warning_compat">Felge / Reifen unpassend</string>
+    <string name="wear_warning_short">Limit prüfen</string>
+
+    <string name="wear_sync_title">Mit Handy syncen</string>
+    <string name="wear_sync_message">Öffne TirePressure auf deinem Handy, um deine Räder zu synchronisieren</string>
+    <string name="wear_sync_button">Jetzt syncen</string>
+    <string name="wear_sync_open_phone">Auf Handy öffnen</string>
+    <string name="wear_sync_requested">Sync angefragt…</string>
+    <string name="wear_tile_tap_to_open">Zum Öffnen tippen</string>
+    <string name="wear_tile_sync_needed">Auf Handy öffnen</string>
+    <string name="wear_change_bike_cd">Fahrrad wechseln</string>
+    <string name="wear_change_setup_cd">Setup wechseln</string>
+    <string name="wear_cycle_surface_cd">Untergrund wechseln</string>
+</resources>

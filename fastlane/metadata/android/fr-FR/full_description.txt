@@ -7,6 +7,7 @@ Fonctionnalités :
 • Prise en charge Mullet / MX : Configurez des diamètres de roues mixtes (ex. 29" avant et 27.5" arrière) avec largeurs de jantes, largeurs de pneus et carcasses indépendantes.
 • Standard émergent 32" : Compatibilité totale avec les roues modernes de 32 pouces (686 mm ISO).
 • Alertes de sécurité jantes Hookless : Avertissements immédiats en cas de dépassement des limites de pression des jantes sans crochet (max 5,0 bar / 72,5 psi).
+• Application compagnon & Tuile Wear OS (édition Google Play) : Consultez vos vélos synchronisés, configurations, conditions activées et alertes hookless directement au poignet grâce à une tuile Wear OS interactive et un cache hors-ligne.
 • Widgets pour écran d'accueil : Widgets élégants pour un vélo ou l'ensemble de votre garage, avec modes clair, sombre ou système et couleur d'accentuation personnalisable.
 • Interface Material 3 épurée avec design neumorphique / glassmorphism et personnalisation (mode clair/sombre et couleur d'accent).
 • Support multilingue (7 langues) : Localisation soignée en français, anglais, néerlandais, allemand, italien, espagnol et portugais avec sélecteur natif dans l'application et intégration par application Android 13+.

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Pressione gomme</string>
+    <string name="tile_description">Colpo d\'occhio rapido su pressione anteriore e posteriore con cambio superficie.</string>
+
+    <string name="wear_front_short">ANT.</string>
+    <string name="wear_rear_short">POST.</string>
+    <string name="wear_surface_dry">Asciutto</string>
+    <string name="wear_surface_wet">Bagnato</string>
+    <string name="wear_surface_snow">Neve</string>
+
+    <string name="wear_pick_bike_title">Scegli bici</string>
+    <string name="wear_pick_setup_title">Scegli profilo</string>
+    <string name="wear_warning_hookless">Limite hookless superato</string>
+    <string name="wear_warning_compat">Cerchio / gomma incompatibili</string>
+    <string name="wear_warning_short">Verifica limite</string>
+
+    <string name="wear_sync_title">Sincronizza</string>
+    <string name="wear_sync_message">Apri TirePressure sul telefono per sincronizzare le tue bici</string>
+    <string name="wear_sync_button">Sincronizza ora</string>
+    <string name="wear_sync_open_phone">Apri su telefono</string>
+    <string name="wear_sync_requested">Richiesta inviata…</string>
+    <string name="wear_tile_tap_to_open">Tocca per aprire</string>
+    <string name="wear_tile_sync_needed">Apri su telefono</string>
+    <string name="wear_change_bike_cd">Cambia bici</string>
+    <string name="wear_change_setup_cd">Cambia profilo</string>
+    <string name="wear_cycle_surface_cd">Cambia superficie</string>
+</resources>

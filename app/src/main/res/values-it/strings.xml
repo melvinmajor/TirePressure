@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Hai modifiche non salvate su questa bici o configurazione. Aprendo la Modalità Officina andranno perse. Vuoi continuare?</string>
     <string name="unsaved_changes_workshop_confirm">Apri Officina</string>
     <string name="unsaved_changes_workshop_stay">Continua a modificare</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">App companion Wear OS</string>
+    <string name="whats_new_150_wear_desc">Consulta bici sincronizzate, configurazioni, superfici attive e avvisi hookless direttamente dall\'orologio, con stile Liquid Glass e il tuo colore d\'accento.</string>
+    <string name="whats_new_150_tile_title">Scheda Wear OS istantanea</string>
+    <string name="whats_new_150_tile_desc">Aggiungi il riquadro TirePressure al carosello dello smartwatch per leggere le pressioni anteriore/posteriore e cambiare superficie con un tocco.</string>
 </resources>

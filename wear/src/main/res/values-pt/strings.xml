@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Pressão dos pneus</string>
+    <string name="tile_description">Visão rápida da pressão dianteira e traseira com troca de superfície.</string>
+
+    <string name="wear_front_short">DIANT.</string>
+    <string name="wear_rear_short">TRAS.</string>
+    <string name="wear_surface_dry">Seco</string>
+    <string name="wear_surface_wet">Molhado</string>
+    <string name="wear_surface_snow">Neve</string>
+
+    <string name="wear_pick_bike_title">Escolher bike</string>
+    <string name="wear_pick_setup_title">Escolher perfil</string>
+    <string name="wear_warning_hookless">Limite hookless excedido</string>
+    <string name="wear_warning_compat">Aro / pneu incompatível</string>
+    <string name="wear_warning_short">Verificar limite</string>
+
+    <string name="wear_sync_title">Sincronizar</string>
+    <string name="wear_sync_message">Abra o TirePressure no celular para sincronizar suas bikes</string>
+    <string name="wear_sync_button">Sincronizar agora</string>
+    <string name="wear_sync_open_phone">Abrir no celular</string>
+    <string name="wear_sync_requested">Pedido enviado…</string>
+    <string name="wear_tile_tap_to_open">Toque para abrir</string>
+    <string name="wear_tile_sync_needed">Abrir no celular</string>
+    <string name="wear_change_bike_cd">Trocar de bike</string>
+    <string name="wear_change_setup_cd">Trocar de perfil</string>
+    <string name="wear_cycle_surface_cd">Trocar superfície</string>
+</resources>

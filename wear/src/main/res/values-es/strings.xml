@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Presión de ruedas</string>
+    <string name="tile_description">Vista rápida de la presión delantera y trasera con cambio de superficie.</string>
+
+    <string name="wear_front_short">DEL.</string>
+    <string name="wear_rear_short">TRAS.</string>
+    <string name="wear_surface_dry">Seco</string>
+    <string name="wear_surface_wet">Mojado</string>
+    <string name="wear_surface_snow">Nieve</string>
+
+    <string name="wear_pick_bike_title">Elegir bici</string>
+    <string name="wear_pick_setup_title">Elegir perfil</string>
+    <string name="wear_warning_hookless">Límite hookless superado</string>
+    <string name="wear_warning_compat">Llanta / cubierta incompatibles</string>
+    <string name="wear_warning_short">Revisar límite</string>
+
+    <string name="wear_sync_title">Sincronizar</string>
+    <string name="wear_sync_message">Abre TirePressure en tu teléfono para sincronizar tus bicis</string>
+    <string name="wear_sync_button">Sincronizar ahora</string>
+    <string name="wear_sync_open_phone">Abrir en teléfono</string>
+    <string name="wear_sync_requested">Solicitud enviada…</string>
+    <string name="wear_tile_tap_to_open">Toca para abrir</string>
+    <string name="wear_tile_sync_needed">Abrir en teléfono</string>
+    <string name="wear_change_bike_cd">Cambiar de bici</string>
+    <string name="wear_change_setup_cd">Cambiar de perfil</string>
+    <string name="wear_cycle_surface_cd">Cambiar superficie</string>
+</resources>

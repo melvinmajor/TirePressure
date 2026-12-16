@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Je hebt niet-opgeslagen wijzigingen aan deze fiets of configuratie. Als je de Werkplaatsmodus opent, gaan ze verloren. Wil je doorgaan?</string>
     <string name="unsaved_changes_workshop_confirm">Werkplaats openen</string>
     <string name="unsaved_changes_workshop_stay">Verder bewerken</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">Wear OS-begeleidende app</string>
+    <string name="whats_new_150_wear_desc">Bekijk je gesynchroniseerde fietsen, wielsets, actieve ondergronden en hookless-waarschuwingen direct vanaf je horloge — in Liquid Glass-stijl met je eigen accentkleur.</string>
+    <string name="whats_new_150_tile_title">Directe Wear OS-tegel</string>
+    <string name="whats_new_150_tile_desc">Voeg de TirePressure-tegel toe aan je horlogecarrousel om voor- en achterdruk af te lezen en met één tik van ondergrond te wisselen.</string>
 </resources>

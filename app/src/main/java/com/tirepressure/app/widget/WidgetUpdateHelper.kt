@@ -25,11 +25,13 @@ object WidgetUpdateHelper {
         singleBikeUpdateJob = null
         allBikesUpdateJob?.cancel()
         allBikesUpdateJob = null
+        com.tirepressure.app.wearsync.WearSyncManager.trimPendingWork()
     }
 
     @Suppress("DEPRECATION")
     fun updateAllWidgets(context: Context) {
         val appContext = context.applicationContext ?: context
+        com.tirepressure.app.wearsync.WearSyncManager.scheduleSync(appContext)
         val appWidgetManager = AppWidgetManager.getInstance(appContext) ?: return
 
         // 1. Single Bike Widgets

@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">You have unsaved changes on this bike or setup. Opening Workshop Mode will discard them. Do you want to continue?</string>
     <string name="unsaved_changes_workshop_confirm">Open Workshop</string>
     <string name="unsaved_changes_workshop_stay">Keep editing</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">Wear OS Companion App</string>
+    <string name="whats_new_150_wear_desc">Read your synced bikes, wheelset setups, active surface conditions, and hookless warnings directly from your watch — with Liquid Glass styling matching your phone accent color.</string>
+    <string name="whats_new_150_tile_title">Instant Wear OS Tile</string>
+    <string name="whats_new_150_tile_desc">Add the TirePressure Tile to your watch carousel to glance at Front/Rear pressures and cycle enabled surfaces with a single tap.</string>
 </resources>

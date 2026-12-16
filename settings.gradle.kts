@@ -22,4 +22,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "TirePressure"
 include(":app")
+if (file("wear").isDirectory) {
+    include(":wear")
+}
 

@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Vous avez des modifications non enregistrées sur ce vélo ou cette configuration. Ouvrir le mode Atelier les annulera. Voulez-vous continuer ?</string>
     <string name="unsaved_changes_workshop_confirm">Ouvrir l\'Atelier</string>
     <string name="unsaved_changes_workshop_stay">Continuer l\'édition</string>
+    <!-- v1.5.0.0 Nouveautés -->
+    <string name="whats_new_150_wear_title">Application compagnon Wear OS</string>
+    <string name="whats_new_150_wear_desc">Consultez vos vélos synchronisés, configurations, conditions de surface activées et alertes hookless directement au poignet, avec le style Liquid Glass et votre couleur d\'accentuation.</string>
+    <string name="whats_new_150_tile_title">Tuile Wear OS instantanée</string>
+    <string name="whats_new_150_tile_desc">Ajoutez la tuile TirePressure à votre montre pour voir vos pressions Avant/Arrière en un coup d\'œil et changer de surface d\'un simple toucher.</string>
 </resources>

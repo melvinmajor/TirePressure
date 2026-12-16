@@ -120,6 +120,43 @@ class OptimizationComplianceTest {
     }
 
     @Test
+    fun `foss flavor isolates play-services-wearable and settings guards wear module`() {
+        val root = resolveProjectRoot()
+        val gradleBuild = File(root, "app/build.gradle.kts").readText()
+        val settingsGradle = File(root, "settings.gradle.kts").readText()
+
+        assertTrue("app/build.gradle.kts must declare foss flavor", gradleBuild.contains("create(\"foss\")"))
+        assertTrue("app/build.gradle.kts must declare play flavor", gradleBuild.contains("create(\"play\")"))
+        assertTrue(
+            "play-services-wearable must be restricted strictly to playImplementation",
+            gradleBuild.contains("\"playImplementation\"(libs.play.services.wearable)")
+        )
+        assertFalse(
+            "play-services-wearable must never appear in general implementation",
+            Regex("""\bimplementation\s*\(\s*libs\.play\.services\.wearable""").containsMatchIn(gradleBuild)
+        )
+        assertTrue(
+            "settings.gradle.kts must conditionally include :wear only when directory exists for F-Droid rm: - wear",
+            settingsGradle.contains("file(\"wear\").isDirectory")
+        )
+
+        listOf("app/src/main", "app/src/foss").forEach { relDir ->
+            val srcDir = File(root, relDir)
+            if (srcDir.exists()) {
+                val gmsRefs = srcDir.walkTopDown()
+                    .filter { it.isFile && it.extension in setOf("kt", "java", "xml") }
+                    .filter { it.readText().contains("com.google.android.gms") }
+                    .map { it.name }
+                    .toList()
+                assertTrue(
+                    "GMS references found in FOSS-shared path $relDir: $gmsRefs",
+                    gmsRefs.isEmpty()
+                )
+            }
+        }
+    }
+
+    @Test
     fun `no oversized raster drawables in unqualified mdpi folder and nodpi bitmaps stay under 2 MB decoded`() {
         val root = resolveProjectRoot()
         val rasterExts = setOf("png", "jpg", "jpeg", "webp")

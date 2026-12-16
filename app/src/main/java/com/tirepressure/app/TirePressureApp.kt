@@ -49,6 +49,7 @@ class TirePressureApp : Application() {
         applicationScope.launch {
             prepareGlass()
         }
+        com.tirepressure.app.wearsync.WearSyncManager.scheduleSync(this)
     }
 
     override fun onTrimMemory(level: Int) {

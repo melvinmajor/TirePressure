@@ -436,4 +436,9 @@
     <string name="unsaved_changes_workshop_message">Du hast ungespeicherte Änderungen an diesem Fahrrad oder Setup. Beim Öffnen des Werkstattmodus gehen sie verloren. Möchtest du fortfahren?</string>
     <string name="unsaved_changes_workshop_confirm">Werkstatt öffnen</string>
     <string name="unsaved_changes_workshop_stay">Weiter bearbeiten</string>
+    <!-- v1.5.0.0 What's New Highlights -->
+    <string name="whats_new_150_wear_title">Wear OS-Begleit-App</string>
+    <string name="whats_new_150_wear_desc">Sieh deine synchronisierten Fahrräder, Laufrad-Setups, aktiven Untergründe und Hookless-Warnungen direkt auf der Smartwatch — im Liquid-Glass-Stil mit deiner Akzentfarbe.</string>
+    <string name="whats_new_150_tile_title">Schnelle Wear OS-Kachel</string>
+    <string name="whats_new_150_tile_desc">Füge die TirePressure-Kachel deiner Uhr hinzu, um Vorder- und Hinterdruck auf einen Blick zu sehen und aktivierte Untergründe per Tippen zu wechseln.</string>
 </resources>

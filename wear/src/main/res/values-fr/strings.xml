@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TirePressure</string>
+    <string name="tile_label">Pression des pneus</string>
+    <string name="tile_description">Aperçu rapide des pressions avant et arrière de votre vélo avec changement de surface.</string>
+
+    <string name="wear_front_short">AVANT</string>
+    <string name="wear_rear_short">ARRIÈRE</string>
+    <string name="wear_surface_dry">Sec</string>
+    <string name="wear_surface_wet">Mouillé</string>
+    <string name="wear_surface_snow">Neige</string>
+
+    <string name="wear_pick_bike_title">Choisir un vélo</string>
+    <string name="wear_pick_setup_title">Choisir un profil</string>
+    <string name="wear_warning_hookless">Limite hookless dépassée</string>
+    <string name="wear_warning_compat">Jante / pneu incompatible</string>
+    <string name="wear_warning_short">Vérifier limite</string>
+
+    <string name="wear_sync_title">Synchroniser</string>
+    <string name="wear_sync_message">Ouvrez TirePressure sur votre téléphone pour synchroniser vos vélos</string>
+    <string name="wear_sync_button">Synchroniser</string>
+    <string name="wear_sync_open_phone">Ouvrir sur téléphone</string>
+    <string name="wear_sync_requested">Demande envoyée…</string>
+    <string name="wear_tile_tap_to_open">Toucher pour ouvrir</string>
+    <string name="wear_tile_sync_needed">Ouvrir sur téléphone</string>
+    <string name="wear_change_bike_cd">Changer de vélo</string>
+    <string name="wear_change_setup_cd">Changer de profil</string>
+    <string name="wear_cycle_surface_cd">Changer la surface</string>
+</resources>
