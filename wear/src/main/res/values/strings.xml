@@ -26,4 +26,26 @@
     <string name="wear_change_bike_cd">Change bike</string>
     <string name="wear_change_setup_cd">Change setup</string>
     <string name="wear_cycle_surface_cd">Cycle surface condition</string>
+
+    <string name="wear_settings_title">Settings</string>
+    <string name="wear_settings_cd">Open settings</string>
+    <string name="wear_settings_phone_connected">Phone connected</string>
+    <string name="wear_settings_phone_disconnected">Phone disconnected</string>
+    <string name="wear_settings_connect_to_sync">Connect your phone to sync</string>
+    <string name="wear_settings_last_sync">Last sync</string>
+    <string name="wear_settings_never_synced">Never</string>
+    <string name="wear_sync_just_now">Just now</string>
+    <string name="wear_sync_minutes_ago">%1$dm ago</string>
+    <string name="wear_sync_hours_ago">%1$dh ago</string>
+    <string name="wear_sync_days_ago">%1$dd ago</string>
+    <string name="wear_settings_accent_title">Accent Color</string>
+    <string name="wear_settings_accent_sync_phone">Sync with phone</string>
+    <string name="wear_settings_accent_sync_phone_desc">Matches phone color</string>
+    <string name="wear_accent_lime">Electric Lime</string>
+    <string name="wear_accent_blue">Sky Blue</string>
+    <string name="wear_accent_orange">Pastel Orange</string>
+    <string name="wear_accent_green">Emerald Green</string>
+    <string name="wear_accent_purple">Royal Purple</string>
+    <string name="wear_accent_monochrome">Monochrome</string>
+    <string name="wear_settings_version_format">Wear OS Companion | v%1$s</string>
 </resources>

@@ -58,10 +58,38 @@ data class WatchSurfacePressure(
         get() = rearHooklessWarning || rearCompatWarning
 }
 
+sealed interface WatchSnapshotLoadState {
+    data object Loading : WatchSnapshotLoadState
+    data class Loaded(val snapshot: WatchSyncSnapshot?) : WatchSnapshotLoadState
+}
+
+enum class WearAccentOption(val id: String, val hex: Long) {
+    ELECTRIC_LIME("lime", 0xFFD4FF00L),
+    LIGHT_BLUE("blue", 0xFF38BDF8L),
+    PASTEL_ORANGE("orange", 0xFFFB923CL),
+    GREEN("green", 0xFF34D399L),
+    PURPLE("purple", 0xFFA78BFAL),
+    MONOCHROME("monochrome", 0xFFCBD5E1L);
+
+    companion object {
+        fun fromId(id: String?): WearAccentOption? =
+            if (id.isNullOrBlank()) null else entries.firstOrNull { it.id.equals(id, ignoreCase = true) }
+    }
+}
+
+sealed interface RelativeSyncBucket {
+    data object JustNow : RelativeSyncBucket
+    data class Minutes(val minutes: Int) : RelativeSyncBucket
+    data class Hours(val hours: Int) : RelativeSyncBucket
+    data class Days(val days: Int) : RelativeSyncBucket
+    data object ExactDate : RelativeSyncBucket
+}
+
 data class WatchSelectionState(
     val selectedBikeId: String? = null,
     val selectedSetupId: String? = null,
-    val selectedSurfaceCondition: String = "DRY"
+    val selectedSurfaceCondition: String = "DRY",
+    val accentOverrideId: String? = null
 )
 
 fun resolveActiveBike(
@@ -122,4 +150,31 @@ fun orderSetupsForPicker(
 ): List<WatchSetupSnapshot> {
     if (selectedSetupId == null || setups.size <= 1) return setups
     return setups.sortedByDescending { it.id == selectedSetupId }
+}
+
+fun resolveEffectiveAccentHex(
+    snapshotAccentHex: Long?,
+    overrideColorId: String?
+): Long {
+    val override = WearAccentOption.fromId(overrideColorId)
+    if (override != null) return override.hex
+    if (snapshotAccentHex != null && snapshotAccentHex != 0L) return snapshotAccentHex
+    return WearAccentOption.ELECTRIC_LIME.hex
+}
+
+fun computeRelativeSyncBucket(
+    syncedAtEpochMs: Long,
+    nowEpochMs: Long
+): RelativeSyncBucket {
+    val diffMs = (nowEpochMs - syncedAtEpochMs).coerceAtLeast(0L)
+    val minutes = diffMs / 60_000L
+    val hours = diffMs / 3_600_000L
+    val days = diffMs / 86_400_000L
+    return when {
+        minutes < 1L -> RelativeSyncBucket.JustNow
+        minutes < 60L -> RelativeSyncBucket.Minutes(minutes.toInt())
+        hours < 24L -> RelativeSyncBucket.Hours(hours.toInt())
+        days < 7L -> RelativeSyncBucket.Days(days.toInt())
+        else -> RelativeSyncBucket.ExactDate
+    }
 }

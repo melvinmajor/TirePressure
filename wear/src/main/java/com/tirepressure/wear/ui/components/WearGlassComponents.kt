@@ -1,6 +1,8 @@
 package com.tirepressure.wear.ui.components
 
 import android.content.Context
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +28,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tirepressure.wear.R
+import com.tirepressure.wear.data.RelativeSyncBucket
+import com.tirepressure.wear.data.WearAccentOption
+import com.tirepressure.wear.data.computeRelativeSyncBucket
 import com.tirepressure.wear.ui.theme.WearOutline
 import com.tirepressure.wear.ui.theme.WearSurfaceDark
 import com.tirepressure.wear.ui.theme.WearSurfaceElevated
@@ -151,4 +156,39 @@ fun surfaceLabel(conditionName: String, context: Context): String = when (condit
     "WET" -> context.getString(R.string.wear_surface_wet)
     "SNOW" -> context.getString(R.string.wear_surface_snow)
     else -> context.getString(R.string.wear_surface_dry)
+}
+
+fun formatRelativeSyncText(
+    context: Context,
+    syncedAtEpochMs: Long,
+    nowEpochMs: Long
+): String = when (val bucket = computeRelativeSyncBucket(syncedAtEpochMs, nowEpochMs)) {
+    RelativeSyncBucket.JustNow -> context.getString(R.string.wear_sync_just_now)
+    is RelativeSyncBucket.Minutes -> context.getString(R.string.wear_sync_minutes_ago, bucket.minutes)
+    is RelativeSyncBucket.Hours -> context.getString(R.string.wear_sync_hours_ago, bucket.hours)
+    is RelativeSyncBucket.Days -> context.getString(R.string.wear_sync_days_ago, bucket.days)
+    RelativeSyncBucket.ExactDate -> DateFormat.getMediumDateFormat(context).format(syncedAtEpochMs)
+}
+
+fun formatShortSyncClockOrDate(
+    context: Context,
+    syncedAtEpochMs: Long,
+    nowEpochMs: Long
+): String {
+    val diffMs = (nowEpochMs - syncedAtEpochMs).coerceAtLeast(0L)
+    return if (diffMs < 86_400_000L) {
+        DateFormat.getTimeFormat(context).format(syncedAtEpochMs)
+    } else {
+        DateFormat.getDateFormat(context).format(syncedAtEpochMs)
+    }
+}
+
+@StringRes
+fun WearAccentOption.labelRes(): Int = when (this) {
+    WearAccentOption.ELECTRIC_LIME -> R.string.wear_accent_lime
+    WearAccentOption.LIGHT_BLUE -> R.string.wear_accent_blue
+    WearAccentOption.PASTEL_ORANGE -> R.string.wear_accent_orange
+    WearAccentOption.GREEN -> R.string.wear_accent_green
+    WearAccentOption.PURPLE -> R.string.wear_accent_purple
+    WearAccentOption.MONOCHROME -> R.string.wear_accent_monochrome
 }

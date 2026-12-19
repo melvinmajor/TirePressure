@@ -26,4 +26,26 @@
     <string name="wear_change_bike_cd">Changer de vélo</string>
     <string name="wear_change_setup_cd">Changer de profil</string>
     <string name="wear_cycle_surface_cd">Changer la surface</string>
+
+    <string name="wear_settings_title">Paramètres</string>
+    <string name="wear_settings_cd">Ouvrir les paramètres</string>
+    <string name="wear_settings_phone_connected">Téléphone connecté</string>
+    <string name="wear_settings_phone_disconnected">Téléphone déconnecté</string>
+    <string name="wear_settings_connect_to_sync">Connectez le téléphone pour synchroniser</string>
+    <string name="wear_settings_last_sync">Dernière sync</string>
+    <string name="wear_settings_never_synced">Jamais</string>
+    <string name="wear_sync_just_now">À l\'instant</string>
+    <string name="wear_sync_minutes_ago">il y a %1$d min</string>
+    <string name="wear_sync_hours_ago">il y a %1$d h</string>
+    <string name="wear_sync_days_ago">il y a %1$d j</string>
+    <string name="wear_settings_accent_title">Couleur d\'accent</string>
+    <string name="wear_settings_accent_sync_phone">Suivre le téléphone</string>
+    <string name="wear_settings_accent_sync_phone_desc">Couleur du téléphone</string>
+    <string name="wear_accent_lime">Citron électrique</string>
+    <string name="wear_accent_blue">Bleu ciel</string>
+    <string name="wear_accent_orange">Orange pastel</string>
+    <string name="wear_accent_green">Vert émeraude</string>
+    <string name="wear_accent_purple">Violet royal</string>
+    <string name="wear_accent_monochrome">Monochrome</string>
+    <string name="wear_settings_version_format">Compagnon Wear OS | v%1$s</string>
 </resources>

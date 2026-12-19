@@ -1,15 +1,19 @@
 package com.tirepressure.wear
 
+import com.tirepressure.wear.data.RelativeSyncBucket
 import com.tirepressure.wear.data.WatchBikeSnapshot
 import com.tirepressure.wear.data.WatchSetupSnapshot
 import com.tirepressure.wear.data.WatchSurfacePressure
 import com.tirepressure.wear.data.WatchSyncSnapshot
+import com.tirepressure.wear.data.WearAccentOption
+import com.tirepressure.wear.data.computeRelativeSyncBucket
 import com.tirepressure.wear.data.nextActiveSurface
 import com.tirepressure.wear.data.orderBikesForPicker
 import com.tirepressure.wear.data.orderSetupsForPicker
 import com.tirepressure.wear.data.resolveActiveBike
 import com.tirepressure.wear.data.resolveActiveSetup
 import com.tirepressure.wear.data.resolveActiveSurface
+import com.tirepressure.wear.data.resolveEffectiveAccentHex
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -152,5 +156,30 @@ class WatchSyncSnapshotTest {
 
         val orderedNull = orderSetupsForPicker(setups, null)
         assertEquals(listOf("setup-race", "setup-hookless-alert"), orderedNull.map { it.id })
+    }
+
+    @Test
+    fun `resolveEffectiveAccentHex prefers watch override over phone accent`() {
+        assertEquals(0xFF38BDF8L, resolveEffectiveAccentHex(0xFFD4FF00L, "blue"))
+        assertEquals(0xFFD4FF00L, resolveEffectiveAccentHex(0xFFD4FF00L, null))
+        assertEquals(0xFFFB923CL, resolveEffectiveAccentHex(0xFFFB923CL, ""))
+        assertEquals(0xFF34D399L, resolveEffectiveAccentHex(0xFF34D399L, "unknown-color"))
+        assertEquals(WearAccentOption.ELECTRIC_LIME.hex, resolveEffectiveAccentHex(null, null))
+        assertEquals(WearAccentOption.PURPLE.hex, resolveEffectiveAccentHex(null, "purple"))
+        assertEquals(WearAccentOption.MONOCHROME.hex, resolveEffectiveAccentHex(0xFFD4FF00L, "monochrome"))
+    }
+
+    @Test
+    fun `computeRelativeSyncBucket classifies elapsed intervals accurately`() {
+        val base = 1_765_800_000_000L
+        assertEquals(RelativeSyncBucket.JustNow, computeRelativeSyncBucket(base, base))
+        assertEquals(RelativeSyncBucket.JustNow, computeRelativeSyncBucket(base, base - 5_000L))
+        assertEquals(RelativeSyncBucket.JustNow, computeRelativeSyncBucket(base, base + 59_999L))
+        assertEquals(RelativeSyncBucket.Minutes(2), computeRelativeSyncBucket(base, base + 120_000L))
+        assertEquals(RelativeSyncBucket.Minutes(59), computeRelativeSyncBucket(base, base + 59 * 60_000L))
+        assertEquals(RelativeSyncBucket.Hours(3), computeRelativeSyncBucket(base, base + 3 * 3_600_000L))
+        assertEquals(RelativeSyncBucket.Hours(23), computeRelativeSyncBucket(base, base + 23 * 3_600_000L))
+        assertEquals(RelativeSyncBucket.Days(2), computeRelativeSyncBucket(base, base + 2 * 86_400_000L))
+        assertEquals(RelativeSyncBucket.ExactDate, computeRelativeSyncBucket(base, base + 7 * 86_400_000L))
     }
 }

@@ -26,4 +26,26 @@
     <string name="wear_change_bike_cd">Fahrrad wechseln</string>
     <string name="wear_change_setup_cd">Setup wechseln</string>
     <string name="wear_cycle_surface_cd">Untergrund wechseln</string>
+
+    <string name="wear_settings_title">Einstellungen</string>
+    <string name="wear_settings_cd">Einstellungen öffnen</string>
+    <string name="wear_settings_phone_connected">Handy verbunden</string>
+    <string name="wear_settings_phone_disconnected">Handy getrennt</string>
+    <string name="wear_settings_connect_to_sync">Handy zum Syncen verbinden</string>
+    <string name="wear_settings_last_sync">Letzter Sync</string>
+    <string name="wear_settings_never_synced">Nie</string>
+    <string name="wear_sync_just_now">Gerade eben</string>
+    <string name="wear_sync_minutes_ago">vor %1$d Min.</string>
+    <string name="wear_sync_hours_ago">vor %1$d Std.</string>
+    <string name="wear_sync_days_ago">vor %1$d T.</string>
+    <string name="wear_settings_accent_title">Akzentfarbe</string>
+    <string name="wear_settings_accent_sync_phone">Wie auf dem Handy</string>
+    <string name="wear_settings_accent_sync_phone_desc">Handy-Akzentfarbe</string>
+    <string name="wear_accent_lime">Elektro-Limette</string>
+    <string name="wear_accent_blue">Himmelblau</string>
+    <string name="wear_accent_orange">Pastellorange</string>
+    <string name="wear_accent_green">Smaragdgrün</string>
+    <string name="wear_accent_purple">Königslila</string>
+    <string name="wear_accent_monochrome">Monochrom</string>
+    <string name="wear_settings_version_format">Wear OS-Begleiter | v%1$s</string>
 </resources>

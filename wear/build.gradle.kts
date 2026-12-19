@@ -15,8 +15,8 @@ android {
         applicationId = "com.mcc.tirepressure"
         minSdk = 30
         targetSdk = 36
-        versionCode = 100019
-        versionName = "1.5.0.0"
+        versionCode = 100020
+        versionName = "1.5.0.1"
     }
 
     val keystorePropertiesFile = rootProject.file("local.properties")

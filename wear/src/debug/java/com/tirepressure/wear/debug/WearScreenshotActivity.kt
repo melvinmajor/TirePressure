@@ -19,11 +19,14 @@ import com.tirepressure.wear.data.WatchSelectionState
 import com.tirepressure.wear.data.WatchSetupSnapshot
 import com.tirepressure.wear.data.WatchSurfacePressure
 import com.tirepressure.wear.data.WatchSyncSnapshot
+import com.tirepressure.wear.data.resolveEffectiveAccentHex
 import com.tirepressure.wear.tile.buildTileLayout
 import com.tirepressure.wear.tile.buildTileResources
 import com.tirepressure.wear.ui.components.LocalWearGlassBackdrop
+import com.tirepressure.wear.ui.screens.AccentPickerScreen
 import com.tirepressure.wear.ui.screens.BikePickerScreen
 import com.tirepressure.wear.ui.screens.PressureGlanceScreen
+import com.tirepressure.wear.ui.screens.SettingsScreen
 import com.tirepressure.wear.ui.screens.SetupPickerScreen
 import com.tirepressure.wear.ui.screens.SyncPromptScreen
 import com.tirepressure.wear.ui.theme.WearBgBlack
@@ -31,6 +34,7 @@ import com.tirepressure.wear.ui.theme.WearTirePressureTheme
 import com.tirepressure.wear.ui.theme.resolvedAccentColor
 import io.github.angelomarzocchi.glass.glassBackdrop
 import io.github.angelomarzocchi.glass.rememberGlassBackdrop
+import java.util.Calendar
 
 /**
  * Debug-only launcher used to render deterministic Wear OS screens and the ProtoLayout Tile
@@ -41,15 +45,18 @@ class WearScreenshotActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val screen = intent.getStringExtra(EXTRA_SCREEN) ?: SCREEN_GLANCE_DRY
-        val snapshot = createSampleSnapshot()
+        val sampleNowMs = sampleNowEpochMs()
+        val snapshot = createSampleSnapshot(sampleNowMs)
 
-        if (screen == SCREEN_TILE) {
-            renderTileScreen(snapshot)
+        if (screen == SCREEN_TILE || screen == SCREEN_TILE_OVERRIDE) {
+            renderTileScreen(snapshot, overrideId = if (screen == SCREEN_TILE_OVERRIDE) "blue" else null)
             return
         }
 
         setContent {
-            val accentColor = resolvedAccentColor(snapshot.accentHex)
+            val overrideId = if (screen == SCREEN_ACCENT_PICKER_OVERRIDE) "blue" else null
+            val effectiveAccentHex = resolveEffectiveAccentHex(snapshot.accentHex, overrideId)
+            val accentColor = resolvedAccentColor(effectiveAccentHex)
             val glassBackdrop = rememberGlassBackdrop()
 
             WearTirePressureTheme(accentColor = accentColor) {
@@ -74,8 +81,11 @@ class WearScreenshotActivity : ComponentActivity() {
                                         accentColor = accentColor,
                                         hasMultipleBikes = true,
                                         hasMultipleSetups = true,
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        nowEpochMsOverride = sampleNowMs,
                                         onHeaderClick = {},
-                                        onCycleSurfaceClick = {}
+                                        onCycleSurfaceClick = {},
+                                        onSettingsClick = {}
                                     )
                                 }
 
@@ -88,8 +98,75 @@ class WearScreenshotActivity : ComponentActivity() {
                                         accentColor = accentColor,
                                         hasMultipleBikes = true,
                                         hasMultipleSetups = true,
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        nowEpochMsOverride = sampleNowMs,
                                         onHeaderClick = {},
-                                        onCycleSurfaceClick = {}
+                                        onCycleSurfaceClick = {},
+                                        onSettingsClick = {}
+                                    )
+                                }
+
+                                SCREEN_GLANCE_SETTINGS_BTN -> {
+                                    PressureGlanceScreen(
+                                        bike = roadBike,
+                                        setup = raceSetup,
+                                        surface = raceSetup.surfaces[0],
+                                        unitSymbol = snapshot.pressureUnitSymbol,
+                                        accentColor = accentColor,
+                                        hasMultipleBikes = true,
+                                        hasMultipleSetups = true,
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        nowEpochMsOverride = sampleNowMs,
+                                        initialScrollToBottom = true,
+                                        onHeaderClick = {},
+                                        onCycleSurfaceClick = {},
+                                        onSettingsClick = {}
+                                    )
+                                }
+
+                                SCREEN_SETTINGS_TOP -> {
+                                    SettingsScreen(
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        selectedAccentOverrideId = null,
+                                        accentColor = accentColor,
+                                        isPhoneConnected = true,
+                                        nowEpochMsOverride = sampleNowMs,
+                                        initialScrollIndex = 0,
+                                        onManualSyncClick = {},
+                                        onOpenAccentPicker = {}
+                                    )
+                                }
+
+                                SCREEN_SETTINGS_VERSION -> {
+                                    SettingsScreen(
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        selectedAccentOverrideId = null,
+                                        accentColor = accentColor,
+                                        isPhoneConnected = true,
+                                        nowEpochMsOverride = sampleNowMs,
+                                        initialScrollIndex = 3,
+                                        onManualSyncClick = {},
+                                        onOpenAccentPicker = {}
+                                    )
+                                }
+
+                                SCREEN_ACCENT_PICKER_TOP -> {
+                                    AccentPickerScreen(
+                                        phoneSyncedAccentHex = snapshot.accentHex,
+                                        selectedAccentOverrideId = null,
+                                        accentColor = accentColor,
+                                        initialScrollIndex = 0,
+                                        onSelectAccentOverride = {}
+                                    )
+                                }
+
+                                SCREEN_ACCENT_PICKER_OVERRIDE -> {
+                                    AccentPickerScreen(
+                                        phoneSyncedAccentHex = snapshot.accentHex,
+                                        selectedAccentOverrideId = "blue",
+                                        accentColor = accentColor,
+                                        initialScrollIndex = 3,
+                                        onSelectAccentOverride = {}
                                     )
                                 }
 
@@ -122,7 +199,8 @@ class WearScreenshotActivity : ComponentActivity() {
                                     SyncPromptScreen(
                                         accentColor = accentColor,
                                         syncRequested = false,
-                                        onRequestSyncClick = {}
+                                        onRequestSyncClick = {},
+                                        onSettingsClick = {}
                                     )
                                 }
 
@@ -135,8 +213,11 @@ class WearScreenshotActivity : ComponentActivity() {
                                         accentColor = accentColor,
                                         hasMultipleBikes = true,
                                         hasMultipleSetups = true,
+                                        syncedAtEpochMs = snapshot.syncedAtEpochMs,
+                                        nowEpochMsOverride = sampleNowMs,
                                         onHeaderClick = {},
-                                        onCycleSurfaceClick = {}
+                                        onCycleSurfaceClick = {},
+                                        onSettingsClick = {}
                                     )
                                 }
                             }
@@ -147,7 +228,7 @@ class WearScreenshotActivity : ComponentActivity() {
         }
     }
 
-    private fun renderTileScreen(snapshot: WatchSyncSnapshot) {
+    private fun renderTileScreen(snapshot: WatchSyncSnapshot, overrideId: String? = null) {
         val container = FrameLayout(this).apply {
             setBackgroundColor(android.graphics.Color.BLACK)
             layoutParams = ViewGroup.LayoutParams(
@@ -160,7 +241,8 @@ class WearScreenshotActivity : ComponentActivity() {
         val selection = WatchSelectionState(
             selectedBikeId = snapshot.bikes.first().id,
             selectedSetupId = snapshot.bikes.first().setups.first().id,
-            selectedSurfaceCondition = "DRY"
+            selectedSurfaceCondition = "DRY",
+            accentOverrideId = overrideId
         )
         val root = buildTileLayout(this, snapshot, selection)
         val layout = LayoutElementBuilders.Layout.Builder()
@@ -176,7 +258,7 @@ class WearScreenshotActivity : ComponentActivity() {
         renderer.inflateAsync(layout, resources, container)
     }
 
-    private fun createSampleSnapshot(): WatchSyncSnapshot {
+    private fun createSampleSnapshot(sampleNowMs: Long): WatchSyncSnapshot {
         val aeroadSetups = listOf(
             WatchSetupSnapshot(
                 id = "setup-race-28",
@@ -248,7 +330,7 @@ class WearScreenshotActivity : ComponentActivity() {
         )
 
         return WatchSyncSnapshot(
-            syncedAtEpochMs = 1_765_800_000_000L,
+            syncedAtEpochMs = sampleNowMs - 2 * 60_000L,
             pressureUnitSymbol = "bar",
             accentColorId = "LIME",
             accentHex = 0xFFD4FF00L,
@@ -265,9 +347,23 @@ class WearScreenshotActivity : ComponentActivity() {
         const val EXTRA_SCREEN = "screen"
         const val SCREEN_GLANCE_DRY = "glance_dry"
         const val SCREEN_GLANCE_WARNING = "glance_warning"
+        const val SCREEN_GLANCE_SETTINGS_BTN = "glance_settings_btn"
+        const val SCREEN_SETTINGS_TOP = "settings_top"
+        const val SCREEN_SETTINGS_VERSION = "settings_version"
+        const val SCREEN_ACCENT_PICKER_TOP = "accent_picker_top"
+        const val SCREEN_ACCENT_PICKER_OVERRIDE = "accent_picker_override"
         const val SCREEN_BIKE_PICKER = "bike_picker"
         const val SCREEN_SETUP_PICKER = "setup_picker"
         const val SCREEN_TILE = "tile"
+        const val SCREEN_TILE_OVERRIDE = "tile_override"
         const val SCREEN_SYNC = "sync"
+
+        private fun sampleNowEpochMs(): Long =
+            Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 9)
+                set(Calendar.MINUTE, 41)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
     }
 }

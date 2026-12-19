@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,14 +20,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +42,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.Icon
@@ -49,6 +61,7 @@ import com.tirepressure.wear.data.WatchBikeSnapshot
 import com.tirepressure.wear.data.WatchSetupSnapshot
 import com.tirepressure.wear.data.WatchSurfacePressure
 import com.tirepressure.wear.ui.components.WearGlassSurface
+import com.tirepressure.wear.ui.components.formatRelativeSyncText
 import com.tirepressure.wear.ui.components.surfaceEmoji
 import com.tirepressure.wear.ui.components.surfaceLabel
 import com.tirepressure.wear.ui.theme.HubotSans
@@ -58,6 +71,7 @@ import com.tirepressure.wear.ui.theme.WearTextSecondary
 import com.tirepressure.wear.ui.theme.WearWarningAmber
 import com.tirepressure.wear.ui.theme.categoryColor
 import io.github.angelomarzocchi.lumen.rememberBounceHaptics
+import kotlinx.coroutines.delay
 
 @Composable
 fun PressureGlanceScreen(
@@ -68,19 +82,50 @@ fun PressureGlanceScreen(
     accentColor: Color,
     hasMultipleBikes: Boolean,
     hasMultipleSetups: Boolean,
+    syncedAtEpochMs: Long,
+    nowEpochMsOverride: Long? = null,
+    initialScrollToBottom: Boolean = false,
     onHeaderClick: () -> Unit,
-    onCycleSurfaceClick: () -> Unit
+    onCycleSurfaceClick: () -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val haptics = rememberBounceHaptics()
     val canCycleSurface = setup.surfaces.size > 1
     val catColor = categoryColor(bike.categoryName)
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
+    var liveNowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    LaunchedEffect(Unit) {
+    DisposableEffect(lifecycleOwner, nowEpochMsOverride) {
+        if (nowEpochMsOverride != null) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                liveNowMs = System.currentTimeMillis()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(nowEpochMsOverride) {
+        if (nowEpochMsOverride != null) return@LaunchedEffect
+        while (true) {
+            liveNowMs = System.currentTimeMillis()
+            delay(60_000L)
+        }
+    }
+
+    LaunchedEffect(initialScrollToBottom) {
+        if (initialScrollToBottom) {
+            scrollState.scrollTo(scrollState.maxValue)
+        }
         runCatching { focusRequester.requestFocus() }
     }
+
+    val effectiveNowMs = nowEpochMsOverride ?: liveNowMs
+    val lastSyncLabel = formatRelativeSyncText(context, syncedAtEpochMs, effectiveNowMs)
 
     ScreenScaffold(
         scrollState = scrollState,
@@ -91,11 +136,10 @@ fun PressureGlanceScreen(
                 .fillMaxSize()
                 .padding(
                     top = contentPadding.calculateTopPadding(),
-                    bottom = 12.dp,
                     start = 14.dp,
                     end = 14.dp
                 ),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
             Column(
                 modifier = Modifier
@@ -105,13 +149,17 @@ fun PressureGlanceScreen(
                         focusRequester = focusRequester
                     )
                     .verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (surface.hasAnyWarning) 3.dp else 6.dp)
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Spacer(modifier = Modifier.height(if (surface.hasAnyWarning) 2.dp else 4.dp))
+
                 // Unified 2-line Bike & Setup header pill
                 val canSwitchHeader = hasMultipleBikes || hasMultipleSetups
                 WearGlassSurface(
-                    modifier = Modifier.defaultMinSize(minWidth = 120.dp, minHeight = 46.dp),
+                    modifier = Modifier.defaultMinSize(
+                        minWidth = 120.dp,
+                        minHeight = if (surface.hasAnyWarning) 42.dp else 46.dp
+                    ),
                     cornerRadius = 24.dp,
                     accentColor = accentColor,
                     highlighted = false,
@@ -123,7 +171,10 @@ fun PressureGlanceScreen(
                     } else null
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(
+                            horizontal = 12.dp,
+                            vertical = if (surface.hasAnyWarning) 4.dp else 5.dp
+                        ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
@@ -170,6 +221,8 @@ fun PressureGlanceScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(if (surface.hasAnyWarning) 3.dp else 5.dp))
+
                 // Center hero pressure cards: Front & Rear
                 AnimatedContent(
                     targetState = Triple(setup.id, surface.conditionName, unitSymbol),
@@ -178,7 +231,7 @@ fun PressureGlanceScreen(
                 ) { _ ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.spacedBy(if (surface.hasAnyWarning) 2.dp else 3.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -191,6 +244,7 @@ fun PressureGlanceScreen(
                                 tireWidth = setup.frontTireLabel,
                                 accentColor = accentColor,
                                 hasWarning = surface.hasFrontWarning,
+                                isCompact = surface.hasAnyWarning,
                                 modifier = Modifier.weight(1f)
                             )
                             WheelPressureCard(
@@ -200,6 +254,7 @@ fun PressureGlanceScreen(
                                 tireWidth = setup.rearTireLabel,
                                 accentColor = accentColor,
                                 hasWarning = surface.hasRearWarning,
+                                isCompact = surface.hasAnyWarning,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -235,9 +290,14 @@ fun PressureGlanceScreen(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(if (surface.hasAnyWarning) 3.dp else 5.dp))
+
                 // Bottom Surface Condition Pill
                 WearGlassSurface(
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 36.dp),
+                    modifier = Modifier.defaultMinSize(
+                        minWidth = 48.dp,
+                        minHeight = if (surface.hasAnyWarning) 32.dp else 36.dp
+                    ),
                     cornerRadius = 50.dp,
                     accentColor = accentColor,
                     highlighted = false,
@@ -272,6 +332,76 @@ fun PressureGlanceScreen(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(if (surface.hasAnyWarning) 2.dp else 4.dp))
+
+                // Visible last-sync freshness line (also 1-tap shortcut to Settings)
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button) {
+                            haptics.bounce(0.7f, true)
+                            onSettingsClick()
+                        }
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Sync,
+                        contentDescription = stringResource(R.string.wear_settings_cd),
+                        tint = WearTextSecondary,
+                        modifier = Modifier.size(10.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = lastSyncLabel,
+                        fontFamily = Inter,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 9.5.sp,
+                        color = WearTextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                // Below-the-fold Wear OS standard Settings pill (scroll/crown down)
+                Spacer(modifier = Modifier.height(22.dp))
+
+                WearGlassSurface(
+                    modifier = Modifier.defaultMinSize(minWidth = 112.dp, minHeight = 42.dp),
+                    cornerRadius = 50.dp,
+                    accentColor = accentColor,
+                    highlighted = false,
+                    onClick = {
+                        haptics.bounce(0.8f, true)
+                        onSettingsClick()
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = null,
+                            tint = accentColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.wear_settings_title),
+                            fontFamily = HubotSans,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = WearTextPrimary,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -285,6 +415,7 @@ private fun WheelPressureCard(
     tireWidth: String,
     accentColor: Color,
     hasWarning: Boolean,
+    isCompact: Boolean,
     modifier: Modifier = Modifier
 ) {
     WearGlassSurface(
@@ -296,7 +427,7 @@ private fun WheelPressureCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(horizontal = 6.dp, vertical = if (isCompact) 3.dp else 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(

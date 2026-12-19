@@ -18,6 +18,12 @@ class PhoneSyncRequester(context: Context) {
     private val appContext = context.applicationContext ?: context
     private val remoteHelper = RemoteActivityHelper(appContext, Dispatchers.IO.asExecutor())
 
+    suspend fun isPhoneConnected(): Boolean {
+        return runCatching {
+            Wearable.getNodeClient(appContext).connectedNodes.await().isNotEmpty()
+        }.getOrDefault(false)
+    }
+
     suspend fun requestSync(): Boolean {
         return runCatching {
             val nodes = Wearable.getNodeClient(appContext).connectedNodes.await()

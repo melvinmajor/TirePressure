@@ -25,18 +25,25 @@ class WatchSnapshotRepository(context: Context) {
         private val KEY_SELECTED_BIKE_ID = stringPreferencesKey("watch_selected_bike_id")
         private val KEY_SELECTED_SETUP_ID = stringPreferencesKey("watch_selected_setup_id")
         private val KEY_SELECTED_SURFACE = stringPreferencesKey("watch_selected_surface")
+        private val KEY_ACCENT_OVERRIDE_ID = stringPreferencesKey("watch_accent_override_id")
     }
 
-    val snapshotFlow: Flow<WatchSyncSnapshot?> = appContext.wearDataStore.data.map { prefs ->
-        val raw = prefs[KEY_SNAPSHOT_JSON] ?: return@map null
-        runCatching { json.decodeFromString<WatchSyncSnapshot>(raw) }.getOrNull()
+    val snapshotLoadStateFlow: Flow<WatchSnapshotLoadState> = appContext.wearDataStore.data.map { prefs ->
+        val raw = prefs[KEY_SNAPSHOT_JSON]
+        val decoded = if (raw == null) null else runCatching { json.decodeFromString<WatchSyncSnapshot>(raw) }.getOrNull()
+        WatchSnapshotLoadState.Loaded(decoded)
+    }
+
+    val snapshotFlow: Flow<WatchSyncSnapshot?> = snapshotLoadStateFlow.map { state ->
+        (state as? WatchSnapshotLoadState.Loaded)?.snapshot
     }
 
     val selectionFlow: Flow<WatchSelectionState> = appContext.wearDataStore.data.map { prefs ->
         WatchSelectionState(
             selectedBikeId = prefs[KEY_SELECTED_BIKE_ID],
             selectedSetupId = prefs[KEY_SELECTED_SETUP_ID],
-            selectedSurfaceCondition = prefs[KEY_SELECTED_SURFACE] ?: "DRY"
+            selectedSurfaceCondition = prefs[KEY_SELECTED_SURFACE] ?: "DRY",
+            accentOverrideId = prefs[KEY_ACCENT_OVERRIDE_ID]
         )
     }
 
@@ -109,6 +116,16 @@ class WatchSnapshotRepository(context: Context) {
     suspend fun selectSurface(conditionName: String) {
         appContext.wearDataStore.edit { prefs ->
             prefs[KEY_SELECTED_SURFACE] = conditionName
+        }
+    }
+
+    suspend fun setAccentOverride(colorId: String?) {
+        appContext.wearDataStore.edit { prefs ->
+            if (colorId.isNullOrBlank()) {
+                prefs.remove(KEY_ACCENT_OVERRIDE_ID)
+            } else {
+                prefs[KEY_ACCENT_OVERRIDE_ID] = colorId
+            }
         }
     }
 

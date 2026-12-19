@@ -26,4 +26,26 @@
     <string name="wear_change_bike_cd">Fiets wijzigen</string>
     <string name="wear_change_setup_cd">Configuratie wijzigen</string>
     <string name="wear_cycle_surface_cd">Ondergrond wijzigen</string>
+
+    <string name="wear_settings_title">Instellingen</string>
+    <string name="wear_settings_cd">Instellingen openen</string>
+    <string name="wear_settings_phone_connected">Telefoon verbonden</string>
+    <string name="wear_settings_phone_disconnected">Niet verbonden</string>
+    <string name="wear_settings_connect_to_sync">Verbind je telefoon om te synchroniseren</string>
+    <string name="wear_settings_last_sync">Laatste sync</string>
+    <string name="wear_settings_never_synced">Nooit</string>
+    <string name="wear_sync_just_now">Zojuist</string>
+    <string name="wear_sync_minutes_ago">%1$d min geleden</string>
+    <string name="wear_sync_hours_ago">%1$d u geleden</string>
+    <string name="wear_sync_days_ago">%1$d d geleden</string>
+    <string name="wear_settings_accent_title">Accentkleur</string>
+    <string name="wear_settings_accent_sync_phone">Volg telefoon</string>
+    <string name="wear_settings_accent_sync_phone_desc">Zelfde als telefoon</string>
+    <string name="wear_accent_lime">Elektrisch limoen</string>
+    <string name="wear_accent_blue">Hemelsblauw</string>
+    <string name="wear_accent_orange">Pasteloranje</string>
+    <string name="wear_accent_green">Smaragdgroen</string>
+    <string name="wear_accent_purple">Koningspaars</string>
+    <string name="wear_accent_monochrome">Monochroom</string>
+    <string name="wear_settings_version_format">Wear OS-app | v%1$s</string>
 </resources>

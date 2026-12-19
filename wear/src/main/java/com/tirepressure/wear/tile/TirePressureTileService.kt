@@ -47,6 +47,7 @@ import com.tirepressure.wear.data.WatchSyncSnapshot
 import com.tirepressure.wear.data.resolveActiveBike
 import com.tirepressure.wear.data.resolveActiveSetup
 import com.tirepressure.wear.data.resolveActiveSurface
+import com.tirepressure.wear.data.resolveEffectiveAccentHex
 import com.tirepressure.wear.ui.components.surfaceEmoji
 import com.tirepressure.wear.ui.components.surfaceLabel
 import kotlinx.coroutines.CoroutineScope
@@ -140,7 +141,9 @@ internal fun buildTileLayout(
     snapshot: WatchSyncSnapshot?,
     selection: WatchSelectionState
 ): LayoutElementBuilders.LayoutElement {
-    val accentInt = resolveAccentInt(snapshot?.accentHex)
+    val accentInt = resolveAccentInt(
+        resolveEffectiveAccentHex(snapshot?.accentHex, selection.accentOverrideId)
+    )
     val bike = resolveActiveBike(snapshot, selection.selectedBikeId)
     val setup = resolveActiveSetup(bike, selection.selectedSetupId)
     val surface = resolveActiveSurface(setup, selection.selectedSurfaceCondition)
@@ -557,7 +560,9 @@ internal fun buildTileResourcesVersion(
     snapshot: WatchSyncSnapshot?,
     selection: WatchSelectionState
 ): String {
-    val accentInt = resolveAccentInt(snapshot?.accentHex)
+    val accentInt = resolveAccentInt(
+        resolveEffectiveAccentHex(snapshot?.accentHex, selection.accentOverrideId)
+    )
     val bike = resolveActiveBike(snapshot, selection.selectedBikeId)
     val setup = resolveActiveSetup(bike, selection.selectedSetupId)
     val surface = resolveActiveSurface(setup, selection.selectedSurfaceCondition)
@@ -573,7 +578,9 @@ internal fun buildTileResources(
     selection: WatchSelectionState
 ): ResourceBuilders.Resources {
     val version = buildTileResourcesVersion(snapshot, selection)
-    val accentInt = resolveAccentInt(snapshot?.accentHex)
+    val accentInt = resolveAccentInt(
+        resolveEffectiveAccentHex(snapshot?.accentHex, selection.accentOverrideId)
+    )
     val bike = resolveActiveBike(snapshot, selection.selectedBikeId)
     val setup = resolveActiveSetup(bike, selection.selectedSetupId)
     val surface = resolveActiveSurface(setup, selection.selectedSurfaceCondition)
