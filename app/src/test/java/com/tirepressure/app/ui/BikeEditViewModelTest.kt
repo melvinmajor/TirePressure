@@ -219,6 +219,144 @@ class BikeEditViewModelTest {
         assertFalse(viewModel.uiState.value.hasUnsavedChanges)
     }
 
+    @Test
+    fun testSaveBikeBlockedOnRimTireMismatchAndAllowedOnceFixedOrForHooklessLimitOnly() = runTest {
+        viewModel.loadBikeIfNeeded("new", MassUnit.KG, "Default Setup")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        viewModel.setName("Wide Aero Mismatch")
+        viewModel.setBikeCategory(BikeCategory.GRAVEL)
+
+        // Configure invalid Wide Aero Hookless (32mm rim with 28mm tire)
+        val initialSetup = viewModel.uiState.value.setups.first()
+        viewModel.updateSetups(
+            listOf(
+                initialSetup.copy(
+                    frontTire = TireConfig(28.0),
+                    rearTire = TireConfig(28.0),
+                    frontWheel = initialSetup.frontWheel.copy(
+                        innerRimWidthMm = 32.0,
+                        rimType = com.tirepressure.app.domain.model.RimType.WIDE_AERO_HOOKLESS
+                    ),
+                    rearWheel = initialSetup.rearWheel.copy(
+                        innerRimWidthMm = 32.0,
+                        rimType = com.tirepressure.app.domain.model.RimType.WIDE_AERO_HOOKLESS
+                    )
+                )
+            )
+        )
+        assertTrue(viewModel.uiState.value.hasRimTireMismatch)
+        assertEquals(0, viewModel.revealIncompatibleSetup())
+        assertTrue(viewModel.uiState.value.isFrontWheelExpanded)
+
+        var saved = false
+        viewModel.saveBike(
+            massUnit = MassUnit.KG,
+            nameRequiredError = "Name required",
+            onSaved = { saved = true }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse("saveBike must block persistence when rim/tire mismatch exists", saved)
+        assertTrue(fakeBikeRepo.getAllBikesList().isEmpty())
+        assertTrue(viewModel.uiState.value.isFrontWheelExpanded)
+
+        // Fixing tire width to 40mm clears mismatch and allows save
+        val mismatchSetup = viewModel.uiState.value.setups.first()
+        viewModel.updateSetups(
+            listOf(
+                mismatchSetup.copy(
+                    frontTire = TireConfig(40.0),
+                    rearTire = TireConfig(40.0)
+                )
+            )
+        )
+        assertFalse(viewModel.uiState.value.hasRimTireMismatch)
+        assertNull(viewModel.revealIncompatibleSetup())
+
+        viewModel.saveBike(
+            massUnit = MassUnit.KG,
+            nameRequiredError = "Name required",
+            onSaved = { saved = true }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue("saveBike must succeed once rim/tire mismatch is resolved", saved)
+        assertEquals(1, fakeBikeRepo.getAllBikesList().size)
+
+        // Hookless pressure limit alone (with compatible rim/tire) must NOT block saving
+        viewModel.loadBikeIfNeeded("new", MassUnit.KG, "Default Setup")
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.setName("Compatible Hookless 28mm")
+        viewModel.setBikeCategory(BikeCategory.ROAD)
+        assertFalse(viewModel.uiState.value.hasRimTireMismatch)
+
+        var hooklessSaved = false
+        viewModel.saveBike(
+            massUnit = MassUnit.KG,
+            nameRequiredError = "Name required",
+            onSaved = { hooklessSaved = true }
+        )
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue("Hookless pressure cap alone must not block saving", hooklessSaved)
+        assertEquals(2, fakeBikeRepo.getAllBikesList().size)
+    }
+
+    @Test
+    fun testNumericBoundsSidewallAndBiasPersistence() = runTest {
+        viewModel.loadBikeIfNeeded("new", MassUnit.KG, "Default Setup")
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.setName("Validated Gravel")
+
+        // Out-of-range bike weight blocks saving and targets GeneralInfo
+        viewModel.setBikeWeightInput("0.5")
+        var saved = false
+        viewModel.saveBike(MassUnit.KG, "Name required", onSaved = { saved = true })
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse(saved)
+        assertEquals(
+            com.tirepressure.app.ui.bikes.ValidationJumpTarget.GeneralInfo,
+            viewModel.revealFirstValidationIssue(MassUnit.KG)
+        )
+
+        // Restore bike weight, break luggage weight
+        viewModel.setBikeWeightInput("9.0")
+        val s0 = viewModel.uiState.value.setups.first()
+        viewModel.updateSetups(listOf(s0.copy(luggageWeightKg = 80.0)))
+        assertEquals(
+            com.tirepressure.app.ui.bikes.ValidationJumpTarget.SetupLuggage(0),
+            viewModel.revealFirstValidationIssue(MassUnit.KG)
+        )
+
+        // Break tire width & sidewall min >= max
+        viewModel.updateSetups(listOf(s0.copy(luggageWeightKg = 0.0, frontTire = TireConfig(5.0))))
+        assertTrue(viewModel.uiState.value.validate(MassUnit.KG).hasNumericBoundsError)
+        viewModel.updateSetups(listOf(s0.copy(luggageWeightKg = 0.0, frontTire = TireConfig(40.0, minPressureBar = 4.5, maxPressureBar = 3.5))))
+        assertTrue(viewModel.uiState.value.validate(MassUnit.KG).hasNumericBoundsError)
+
+        // Valid independent front/rear sidewall limits + pressure bias persist cleanly
+        viewModel.updateSetups(
+            listOf(
+                s0.copy(
+                    luggageWeightKg = 0.0,
+                    pressureBiasPercent = -6,
+                    frontTire = TireConfig(40.0, minPressureBar = 2.0, maxPressureBar = 4.0),
+                    rearTire = TireConfig(40.0, minPressureBar = 2.5, maxPressureBar = 4.5)
+                )
+            )
+        )
+        viewModel.saveBike(MassUnit.KG, "Name required", onSaved = { saved = true })
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertTrue(saved)
+        val stored = fakeBikeRepo.getAllBikesList().single()
+        assertEquals(-6, stored.setups.first().pressureBiasPercent)
+        assertEquals(4.0, stored.setups.first().frontTire.maxPressureBar!!, 0.001)
+        assertEquals(4.5, stored.setups.first().rearTire.maxPressureBar!!, 0.001)
+
+        // Reopening a bike with distinct front/rear sidewall limits sets isSameWheels = false
+        viewModel.loadBikeIfNeeded(stored.id, MassUnit.KG, "Default Setup")
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertFalse(viewModel.uiState.value.isSameWheels)
+    }
+
     private class FakeBikeRepository : BikeRepository {
         private val bikes = mutableListOf<BikeProfile>()
         private val flow = MutableStateFlow<List<BikeProfile>>(emptyList())
@@ -243,10 +381,10 @@ class BikeEditViewModelTest {
         override suspend fun toggleFavoriteBike(id: String) {}
         override suspend fun reconcileFavorites(mode: com.tirepressure.app.core.model.FavoriteMode) {}
         override suspend fun duplicateBike(id: String): BikeProfile? = null
-        override suspend fun replaceAll(newBikes: List<BikeProfile>) {
-            bikes.clear()
-            bikes.addAll(newBikes)
-            flow.value = bikes.toList()
+        override suspend fun replaceAll(bikes: List<BikeProfile>) {
+            this.bikes.clear()
+            this.bikes.addAll(bikes)
+            flow.value = this.bikes.toList()
         }
         override suspend fun clearAll() {
             bikes.clear()

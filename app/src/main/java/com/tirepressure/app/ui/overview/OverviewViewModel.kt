@@ -24,7 +24,8 @@ data class EditBikeDraft(
     val weightInput: String = "",
     val category: BikeCategory = BikeCategory.ROAD,
     val isDefault: Boolean = false,
-    val nameError: String? = null
+    val nameError: String? = null,
+    val weightError: String? = null
 )
 
 data class AddSetupDraft(
@@ -151,7 +152,8 @@ class OverviewViewModel(
                     frontTire = setup.frontTire,
                     rearTire = setup.rearTire,
                     frontWheel = setup.frontWheel,
-                    rearWheel = setup.rearWheel
+                    rearWheel = setup.rearWheel,
+                    pressureBiasPercent = setup.pressureBiasPercent
                 )
 
                 val dryRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.DRY))
@@ -333,7 +335,6 @@ class OverviewViewModel(
                 )
             } else {
                 val targetStyle = overrideRideStyle ?: bike.category.defaultRideStyle
-                val validDiameters = WheelDiameter.getOptionsForStyle(targetStyle)
                 WheelSetup(
                     id = UUID.randomUUID().toString(),
                     name = setupName.ifBlank { "$defaultNamePrefix ${bike.setups.size + 1}" },
@@ -349,12 +350,12 @@ class OverviewViewModel(
                         isWidthInInches = targetStyle.isMtbInches
                     ),
                     frontWheel = WheelConfig(
-                        diameter = validDiameters.first(),
+                        diameter = targetStyle.defaultDiameter,
                         innerRimWidthMm = targetStyle.defaultInnerRimWidthMm,
                         rimType = targetStyle.defaultRimType
                     ),
                     rearWheel = WheelConfig(
-                        diameter = validDiameters.first(),
+                        diameter = targetStyle.defaultDiameter,
                         innerRimWidthMm = targetStyle.defaultInnerRimWidthMm,
                         rimType = targetStyle.defaultRimType
                     ),
@@ -446,17 +447,6 @@ class OverviewViewModel(
         _transientState.update { it.copy(dismissedBannerEpoch = latestBannerEpoch) }
         viewModelScope.launch {
             preferencesRepository.setLastSeenVersionCode(com.tirepressure.app.core.AppVersion.VERSION_CODE)
-        }
-    }
-
-    fun deleteSetup(bike: BikeProfile, setupId: String) {
-        if (bike.setups.size <= 1) return // Conserver au moins une configuration
-        viewModelScope.launch {
-            val updated = bike.copy(
-                setups = bike.setups.filterNot { it.id == setupId }.withSingleDefault(),
-                updatedAt = System.currentTimeMillis()
-            )
-            bikeRepository.updateBike(updated)
         }
     }
 }

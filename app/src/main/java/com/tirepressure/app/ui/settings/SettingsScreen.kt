@@ -69,6 +69,7 @@ import com.tirepressure.app.ui.components.LocalScreenGlassBackdrop
 import com.tirepressure.app.ui.components.NumberInputField
 import com.tirepressure.app.ui.components.PillSelector
 import com.tirepressure.app.ui.components.SectionCard
+import com.tirepressure.app.ui.components.formatDecimal
 import com.tirepressure.app.ui.components.ScrollTopFade
 import com.tirepressure.app.ui.components.ScrollBottomFade
 import com.tirepressure.app.ui.components.appGlossCardColors
@@ -253,21 +254,20 @@ fun SettingsScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(14.dp))
+                        val minRiderW = formatDecimal(UnitConverter.fromKg(com.tirepressure.app.domain.calculator.TirePressureValidator.MIN_RIDER_WEIGHT_KG, state.massUnit), 1)
+                        val maxRiderW = formatDecimal(UnitConverter.fromKg(com.tirepressure.app.domain.calculator.TirePressureValidator.MAX_RIDER_WEIGHT_KG, state.massUnit), 1)
+                        val riderWeightRangeError = stringResource(id = R.string.validation_rider_weight_range, minRiderW, maxRiderW, state.massUnit.symbol)
                         NumberInputField(
                             value = riderWeightInput,
                             onValueChange = { input ->
                                 riderWeightInput = input
                                 val num = input.toDoubleOrNull()
-                                if (num != null) {
-                                    val kg = UnitConverter.toKg(num, state.massUnit)
-                                    if (kg in 30.0..250.0) {
-                                        riderWeightError = null
-                                        viewModel.setRiderWeight(kg)
-                                    } else {
-                                        riderWeightError = "30 - 250 kg"
-                                    }
+                                val kg = num?.let { UnitConverter.toKg(it, state.massUnit) }
+                                if (com.tirepressure.app.domain.calculator.TirePressureValidator.validateRiderWeightKg(kg) == null) {
+                                    riderWeightError = null
+                                    viewModel.setRiderWeight(kg!!)
                                 } else {
-                                    riderWeightError = "..."
+                                    riderWeightError = riderWeightRangeError
                                 }
                             },
                             label = stringResource(id = R.string.settings_rider_weight),

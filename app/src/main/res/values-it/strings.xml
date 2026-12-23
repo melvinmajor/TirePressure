@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">TirePressure</string>
-    <string name="app_tagline">Calcolatore di pressione di precisione per Strada, Gravel &amp; MTB</string>
 
     <!-- Navigation -->
-    <string name="nav_bikes">Le mie bici</string>
     <string name="nav_settings">Impostazioni</string>
 
     <!-- Onboarding -->
@@ -28,16 +26,13 @@
     <string name="overview_add_config">Aggiungi profilo</string>
     <string name="overview_no_bikes">Nessuna bici registrata</string>
     <string name="overview_no_bikes_desc">Aggiungi la tua prima bici per visualizzare subito le pressioni ottimali per ogni condizione del fondo.</string>
-    <string name="onboarding_weight_error">Inserisci un peso valido (da 30 a 200 kg)</string>
     <string name="overview_dry">Asciutto</string>
     <string name="overview_wet">Bagnato</string>
     <string name="overview_snow">Fango</string>
 
     <!-- Bike & Config -->
     <string name="bike_name_label">Nome della bici</string>
-    <string name="bike_discipline">Disciplina</string>
     <string name="bike_weight">Peso della bici</string>
-    <string name="config_name_label">Nome del profilo</string>
     <string name="config_default_name">Profilo principale</string>
     <string name="luggage_weight">Peso bagagli / equipaggiamento</string>
     <string name="wheel_front">Ruota Anteriore</string>
@@ -47,7 +42,6 @@
     <string name="rim_type">Tipo di cerchio</string>
     <string name="tire_casing">Carcassa</string>
     <string name="wheel_diameter">Diametro ruota</string>
-    <string name="mullet_mode">Configurazione Mullet / MX</string>
     <string name="mullet_mode_same">Uguali (A &amp; P)</string>
     <string name="mullet_mode_mixed">Mullet (A ≠ P)</string>
     <string name="mullet_front_diameter">Diametro ruota anteriore</string>
@@ -58,15 +52,10 @@
     <!-- Actions -->
     <string name="action_add">Aggiungi</string>
     <string name="action_save">Salva</string>
-    <string name="action_edit">Modifica</string>
     <string name="action_delete">Elimina</string>
-    <string name="action_duplicate">Duplica</string>
     <string name="action_create">Crea</string>
     <string name="action_cancel">Annulla</string>
-    <string name="action_confirm">Conferma</string>
     <string name="action_copy_pressures">Copia pressioni</string>
-    <string name="action_copied">Pressioni copiate negli appunti!</string>
-    <string name="action_clear">Cancella</string>
     <string name="action_more_options">Altre opzioni</string>
     <string name="action_expand">Espandi</string>
     <string name="action_collapse">Comprimi</string>
@@ -97,7 +86,6 @@
 
     <!-- Bike Categories -->
     <string name="bike_category_label">Categoria bici</string>
-    <string name="bike_category_desc">Strada, Gravel, MTB o Urbana</string>
     <string name="category_road">Strada</string>
     <string name="category_gravel">Gravel</string>
     <string name="category_mtb">MTB</string>
@@ -133,17 +121,9 @@
     <string name="settings_lang_it">Italiano</string>
     <string name="settings_lang_es">Español</string>
     <string name="settings_lang_pt">Português</string>
-    <string name="settings_units">Unità di misura</string>
     <string name="settings_mass_unit">Unità di peso</string>
     <string name="settings_pressure_unit">Unità di pressione</string>
     <string name="settings_backup">Backup &amp; Ripristino</string>
-    <string name="settings_export">Esporta dati (JSON)</string>
-    <string name="settings_import">Importa dati (JSON)</string>
-    <string name="settings_reset">Ripristina applicazione</string>
-    <string name="settings_about">Informazioni &amp; Privacy</string>
-    <string name="settings_privacy_badge">100% Offline • Zero tracciamento</string>
-    <string name="settings_reset_confirm_title">Eliminare tutti i dati?</string>
-    <string name="settings_reset_confirm_msg">Tutte le bici e i profili personalizzati salvati verranno eliminati.</string>
 
     <!-- Widgets -->
     <string name="widget_single_bike_name">Bici &amp; Profili</string>
@@ -159,8 +139,6 @@
     <string name="widget_config_apply">Applica Widget</string>
     <string name="widget_front_abbr">A</string>
     <string name="widget_rear_abbr">P</string>
-    <string name="widget_front_full">Anteriore</string>
-    <string name="widget_rear_full">Posteriore</string>
     <string name="widget_no_bikes">Nessuna bici registrata</string>
     <string name="widget_no_bikes_desc">Apri TirePressure per aggiungere la tua prima bici.</string>
     <string name="widget_tap_to_open">Tocca per aprire l\'app</string>
@@ -186,33 +164,19 @@
     <string name="unit_bar">bar</string>
     <string name="unit_psi">psi</string>
     <string name="unit_kpa">kPa</string>
-    <string name="tire_width_unit">Unità larghezza pneumatico</string>
 
     <!-- Surface Conditions Display -->
     <string name="settings_surfaces_title">Condizioni del fondo calcolate</string>
-    <string name="settings_surfaces_desc">Seleziona quali condizioni del fondo calcolare e mostrare. Asciutto è sempre incluso.</string>
-    <string name="setup_surfaces_title">Condizioni del fondo calcolate</string>
-    <string name="setup_surfaces_desc">Scegli quali condizioni mostrare per questo profilo (Asciutto è sempre obbligatorio).</string>
-    <string name="surface_dry_mandatory">Asciutto (Obbligatorio)</string>
-    <string name="surface_wet_label">Bagnato</string>
-    <string name="surface_snow_label">Fango</string>
-    <string name="surfaces_count_3">3 condizioni: Asciutto, Bagnato &amp; Fango</string>
-    <string name="surfaces_count_2_wet">2 condizioni: Asciutto &amp; Bagnato</string>
-    <string name="surfaces_count_2_snow">2 condizioni: Asciutto &amp; Fango</string>
-    <string name="surfaces_count_1">1 condizione: Solo Asciutto</string>
 
     <!-- Deletion Confirmations -->
     <string name="delete_bike_dialog_title">Eliminare la bici?</string>
     <string name="delete_bike_dialog_msg">Sei sicuro di voler eliminare \"%1$s\"? Tutti i profili e le configurazioni di questa bici verranno eliminati definitivamente.</string>
     <string name="delete_bike_button">Elimina bici</string>
-    <string name="delete_bike_danger_zone">Zona di pericolo</string>
-    <string name="delete_bike_danger_desc">Rimuovi definitivamente questa bici e tutti i suoi profili dal garage.</string>
     <string name="delete_setup_dialog_title">Eliminare il profilo?</string>
     <string name="delete_setup_dialog_msg">Sei sicuro di voler eliminare il profilo \"%1$s\"?</string>
     <string name="delete_setup_button">Elimina profilo</string>
 
     <!-- Overview Extra Strings -->
-    <string name="overview_rider_label">Ciclista:</string>
     <string name="overview_pressures_display_in">Pressioni in:</string>
     <string name="overview_bike_weight">%1$s %2$s</string>
     <string name="overview_config_count_one">1 profilo</string>
@@ -224,7 +188,6 @@
     <string name="overview_duplicate_setup">Duplica questo profilo</string>
     <string name="overview_collapse_bike">Comprimi bici</string>
     <string name="overview_expand_bike">Espandi bici</string>
-    <string name="overview_badge_default">Bici preferita</string>
     <string name="overview_badge_favorite">Bici preferita</string>
     <string name="overview_set_as_favorite">Imposta come preferita</string>
     <string name="overview_remove_favorite">Rimuovi dai preferiti</string>
@@ -232,7 +195,6 @@
     <string name="overview_toast_copied">Pressioni copiate!</string>
     <string name="overview_toast_setup_created">Profilo \"%1$s\" creato!</string>
     <string name="overview_toast_bike_updated">Bici aggiornata!</string>
-    <string name="overview_subtitle">Modello pneumatico • Multi-superficie</string>
     <string name="overview_view_simplified">Vista compatta</string>
     <string name="overview_view_detailed">Vista dettagliata</string>
     <string name="bike_edit_live_preview_title">Pressioni calcolate in tempo reale</string>
@@ -246,7 +208,6 @@
     <string name="bike_general_info_section">Informazioni generali</string>
     <string name="bike_general_info_readonly_notice">Questi dettagli sono condivisi tra tutti i profili di questa bici. Per modificarli, usa \"Modifica dettagli bici\" nella schermata principale.</string>
     <string name="bike_is_default_checkbox">Imposta come bici preferita</string>
-    <string name="bike_is_favorite_checkbox">Imposta come bici preferita</string>
     <string name="bike_setups_section_title">Configurazioni ruote &amp; pneumatici (%1$d)</string>
     <string name="bike_setups_section_desc">Una bici può avere più configurazioni per diversi tipi di uscite.</string>
     <string name="bike_setup_name_label">Nome del profilo</string>
@@ -293,7 +254,6 @@
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Vista predefinita Panoramica</string>
-    <string name="settings_default_overview_desc">Scegli se aprire TirePressure in vista Dettagliata o Compatta.</string>
     <string name="overview_mode_detailed">Dettagliata</string>
     <string name="overview_mode_compact">Compatta</string>
 
@@ -305,18 +265,9 @@
 
     <!-- Add Setup Dialog Extra Strings -->
     <string name="add_setup_discipline_title">Disciplina / Pratica per questo profilo:</string>
-    <string name="add_setup_summary_title">Caratteristiche del profilo:</string>
-    <string name="add_setup_summary_rider">Peso ciclista di riferimento: %1$s %2$s</string>
-    <string name="add_setup_summary_bike">Peso bici: %1$s %2$s</string>
-    <string name="add_setup_summary_luggage">Peso bagagli: %1$s %2$s</string>
-    <string name="add_setup_summary_front_wheel">Cerchio anteriore: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_front_tire">Pneumatico anteriore: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_wheel">Cerchio posteriore: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_tire">Pneumatico posteriore: %1$s mm (%2$s)</string>
 
     <!-- Missing Localized Keys -->
     <string name="onboarding_skip">Salta</string>
-    <string name="onboarding_done">Fine</string>
     <string name="unit_inch_abbr">in</string>
     <string name="overview_duplicate_suffix">(copia)</string>
     <string name="settings_reset_success">Tutti i dati sono stati cancellati.</string>
@@ -335,7 +286,6 @@
 
     <!-- Accent Color Customization -->
     <string name="settings_accent_color_title">Colore d\'accento</string>
-    <string name="settings_accent_color_desc">Personalizza il colore principale dell\'interfaccia.</string>
     <string name="accent_color_lime">Electric Lime</string>
     <string name="accent_color_blue">Blu cielo</string>
     <string name="accent_color_orange">Arancione pastello</string>
@@ -347,7 +297,6 @@
     <string name="settings_scroll_more">Scorri per altro</string>
     <!-- 2-Partition Layout Split Ratio Setting -->
     <string name="settings_two_pane_split_title">Suddivisione predefinita a 2 riquadri</string>
-    <string name="settings_two_pane_split_desc">Scegli la proporzione tra lista bici e pannello dettagli su schermi grandi e pieghevoli.</string>
     <string name="two_pane_split_forty_sixty" formatted="false">40% - 60%</string>
     <string name="two_pane_split_half" formatted="false">50% - 50%</string>
 
@@ -367,18 +316,6 @@
     <string name="whats_new_dialog_title">Novità</string>
     <string name="whats_new_button_open">Novità di %1$s</string>
     <string name="whats_new_got_it">Capito</string>
-    <string name="whats_new_item_surfaces_title">Condizioni del fondo</string>
-    <string name="whats_new_item_surfaces_desc">Chiarite in Asciutto, Bagnato e Fango con icone aggiornate.</string>
-    <string name="whats_new_item_default_setup_title">Profilo predefinito</string>
-    <string name="whats_new_item_default_setup_desc">Imposta qualsiasi profilo come predefinito (★) dal menu a 3 punti.</string>
-    <string name="whats_new_item_favorites_title">Bici preferite</string>
-    <string name="whats_new_item_favorites_desc">Filtra Panoramica e widget per bici preferite, singola o per categoria.</string>
-    <string name="whats_new_item_lightmenu_title">Menu interattivi LightMenu</string>
-    <string name="whats_new_item_lightmenu_desc">Menu tattili con selezione a pressione, tenuta e scorrimento in un gesto.</string>
-    <string name="whats_new_item_setup_edit_title">Memoria profilo &amp; unità</string>
-    <string name="whats_new_item_setup_edit_desc">Menu a discesa dei profili in modifica e salvataggio dell\'unità mm/pollici.</string>
-    <string name="whats_new_item_adaptive_title">Layout adattivo Pieghevoli &amp; Tablet</string>
-    <string name="whats_new_item_adaptive_desc" formatted="false">Divisione 50% - 50% sui pieghevoli, Panoramica a schermo intero a riposo e inserimenti conservati in verticale.</string>
 
     <!-- v1.4.0.0 Tier 1 Adaptive Features (Workshop Mode, Keyboard Shortcuts, Drag & Drop, Multi-Instance) -->
     <string name="workshop_mode_title">Modalità Officina</string>
@@ -410,35 +347,53 @@
     <string name="tooltip_dismiss">Chiudi</string>
 
     <!-- v1.4.0.0 What's New Highlights -->
-    <string name="whats_new_140_glass_title">Liquid Glass 2.0 &amp; Lumen 1.3</string>
-    <string name="whats_new_140_glass_desc">Controlli superiori Liquid Glass rifrangenti, menu LightMenu traslucidi e finestre satinate.</string>
-    <string name="whats_new_140_postures_title">Officina Tabletop &amp; Modalità Libro</string>
-    <string name="whats_new_140_postures_desc">Grandi indicatori leggibili a distanza in postura Tabletop o su richiesta su tablet/pieghevoli, più layout Libro.</string>
-    <string name="whats_new_140_desktop_title">Tastiera, Mouse &amp; Tooltip</string>
-    <string name="whats_new_140_desktop_desc">Evidenziazioni al passaggio, tooltip, chiusura con Esc e scorciatoie Ctrl+/.</string>
-    <string name="whats_new_140_drag_window_title">Drag &amp; Drop + Multi-finestra</string>
-    <string name="whats_new_140_drag_window_desc">Trascina le pressioni fuori dall\'app, rilascia backup JSON per ripristinare e apri in una nuova finestra.</string>
-    <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Affidabilità</string>
-    <string name="whats_new_140_api37_desc">Aggiornato per Android 17 con piena conformità adattiva e stato dei widget preservato.</string>
 
     <!-- v1.4.1.0 What's New Highlights -->
-    <string name="whats_new_141_languages_title">5 Nuove lingue</string>
-    <string name="whats_new_141_languages_desc">Olandese, tedesco, italiano, spagnolo e portoghese si affiancano a inglese e francese (7 lingue totali).</string>
-    <string name="whats_new_141_picker_title">Menu a discesa rinnovati</string>
-    <string name="whats_new_141_picker_desc">Selettori unificati in tutta l\'app con menu Liquid Glass traslucidi, freccia animata, dettagli contestuali e scorrimento fluido per i testi lunghi.</string>
-    <string name="whats_new_141_offline_title">Supporto completo offline &amp; widget</string>
-    <string name="whats_new_141_offline_desc">Tutte e 7 le lingue sono integrate offline in ogni schermata, nei widget Home e nelle lingue per app di Android 13+.</string>
-    <string name="whats_new_141_optim_title">Ottimizzazione memoria e prestazioni</string>
-    <string name="whats_new_141_optim_desc">Ottimizzazione R8 più profonda, memoria bitmap di logo e widget ridotta del 99% e aggiornamenti in background legati al ciclo di vita.</string>
-    <string name="whats_new_141_algo_title">Motore pneumatico continuo</string>
-    <string name="whats_new_141_algo_desc">Nuovo modello volumetrico in unità SI con calibrazione ETRTO continua dei cerchi (senza salti tra misure) e avvisi hookless senza lacune.</string>
     <string name="unsaved_changes_workshop_title">Modifiche non salvate</string>
     <string name="unsaved_changes_workshop_message">Hai modifiche non salvate su questa bici o configurazione. Aprendo la Modalità Officina andranno perse. Vuoi continuare?</string>
     <string name="unsaved_changes_workshop_confirm">Apri Officina</string>
     <string name="unsaved_changes_workshop_stay">Continua a modificare</string>
     <!-- v1.5.0.0 What's New Highlights -->
-    <string name="whats_new_150_wear_title">App companion Wear OS</string>
-    <string name="whats_new_150_wear_desc">Consulta bici sincronizzate, configurazioni, superfici attive e avvisi hookless direttamente dall\'orologio, con stile Liquid Glass e il tuo colore d\'accento.</string>
-    <string name="whats_new_150_tile_title">Scheda Wear OS istantanea</string>
-    <string name="whats_new_150_tile_desc">Aggiungi il riquadro TirePressure al carosello dello smartwatch per leggere le pressioni anteriore/posteriore e cambiare superficie con un tocco.</string>
+
+    <!-- v1.5.1.0 Avvisi di sicurezza & Novità -->
+    <string name="warning_badge_hookless">⚠️ Max Hookless</string>
+    <string name="warning_badge_compat">⚠️ Cerchio/Gomma</string>
+    <string name="warning_badge_both">⚠️ Limite &amp; Misura</string>
+    <string name="warning_hookless_capped_detail">Limite hookless raggiunto (limitato a %1$s)</string>
+    <string name="warning_compat_detail">Cerchio / gomma incompatibili (ETRTO: %1$s–%2$s mm)</string>
+    <string name="warning_compat_wide_aero">Cerchio / gomma non compatibili per Wide Aero Hookless</string>
+    <string name="workshop_hookless_warning_dynamic">Limite hookless raggiunto — limitato a %1$s</string>
+    <string name="workshop_compat_warning">Cerchio / gomma fuori dall\'intervallo ETRTO sicuro</string>
+    <string name="bike_save_blocked_compat_mismatch">Correggi l\'incompatibilità cerchio / gomma prima di salvare.</string>
+    <string name="whats_new_151_engine_title">Motore Pneumatico v2 &amp; Sensazione</string>
+    <string name="whats_new_151_engine_desc" formatted="false">Bilanciamento per asse, carico posteriore, calibrazione Plus-MTB, fango/neve e cursore da -10% a +10% per configurazione.</string>
+    <string name="whats_new_151_safety_title">Limiti, Pressione Spalla &amp; Controlli</string>
+    <string name="whats_new_151_safety_desc">Limite ETRTO hookless, pressioni min/max opzionali del pneumatico, validazione numerica completa e avvisi rossi unificati.</string>
+    <string name="whats_new_151_wear_title">Sync Wear OS &amp; Scorciatoie App</string>
+    <string name="whats_new_151_wear_desc">Impostazioni orologio con versione telefono sincronizzata e scorciatoie adattive per bici preferite, Officina, vista compatta e dettagliata.</string>
+
+    <!-- v1.5.1.0 validation, feel bias, sidewall limits & launcher shortcuts -->
+    <string name="validation_rider_weight_range">Inserisci un peso ciclista tra %1$s e %2$s %3$s.</string>
+    <string name="validation_bike_weight_range">Inserisci un peso bici tra %1$s e %2$s %3$s.</string>
+    <string name="validation_luggage_weight_range">Inserisci un peso bagagli tra 0 e %1$s %2$s.</string>
+    <string name="validation_tire_width_range">Inserisci una larghezza pneumatico tra %1$s e %2$s %3$s.</string>
+    <string name="validation_rim_width_range">Inserisci una larghezza interna cerchio tra %1$s e %2$s mm.</string>
+    <string name="validation_rim_wider_than_tire">Il canale interno del cerchio deve essere più stretto del pneumatico.</string>
+    <string name="validation_sidewall_pressure_range">Inserisci limiti spalla tra %1$s e %2$s %3$s.</string>
+    <string name="validation_sidewall_min_ge_max">La pressione minima deve essere inferiore alla massima.</string>
+    <string name="bike_save_blocked_validation_bounds">Correggi i valori fuori intervallo prima di salvare.</string>
+    <string name="setup_feel_bias_title">Preferenza sensazione</string>
+    <string name="setup_feel_bias_plush">Morbida (-10%)</string>
+    <string name="setup_feel_bias_balanced">Bilanciata</string>
+    <string name="setup_feel_bias_firm">Rigida (+10%)</string>
+    <string name="setup_feel_bias_reset">Reimposta</string>
+    <string name="tire_sidewall_limits_title">Limiti spalla pneumatico (opzionale)</string>
+    <string name="tire_sidewall_min_label">Min</string>
+    <string name="tire_sidewall_max_label">Max</string>
+    <string name="warning_sidewall_max_capped">Limitata al massimo dello pneumatico (%1$s).</string>
+    <string name="warning_sidewall_min_raised">Alzata al minimo dello pneumatico (%1$s).</string>
+    <string name="warning_badge_sidewall">Limite spalla</string>
+    <string name="shortcut_launcher_workshop">Modalità Officina</string>
+    <string name="shortcut_launcher_overview_compact">Vista compatta</string>
+    <string name="shortcut_launcher_overview_detailed">Vista dettagliata</string>
 </resources>

@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">TirePressure</string>
-    <string name="app_tagline">Nauwkeurige bandenspanningsberekening voor Race, Gravel &amp; MTB</string>
 
     <!-- Navigation -->
-    <string name="nav_bikes">Mijn fietsen</string>
     <string name="nav_settings">Instellingen</string>
 
     <!-- Onboarding -->
@@ -28,16 +26,13 @@
     <string name="overview_add_config">Profiel toevoegen</string>
     <string name="overview_no_bikes">Nog geen fietsen opgeslagen</string>
     <string name="overview_no_bikes_desc">Voeg je eerste fiets toe om direct de optimale bandenspanning voor elk oppervlak te bekijken.</string>
-    <string name="onboarding_weight_error">Voer een geldig gewicht in (30 tot 200 kg)</string>
     <string name="overview_dry">Droog</string>
     <string name="overview_wet">Nat</string>
     <string name="overview_snow">Modder</string>
 
     <!-- Bike & Config -->
     <string name="bike_name_label">Naam van de fiets</string>
-    <string name="bike_discipline">Discipline</string>
     <string name="bike_weight">Gewicht fiets</string>
-    <string name="config_name_label">Naam profiel</string>
     <string name="config_default_name">Standaardprofiel</string>
     <string name="luggage_weight">Gewicht bagage / uitrusting</string>
     <string name="wheel_front">Voorwiel</string>
@@ -47,7 +42,6 @@
     <string name="rim_type">Type velg</string>
     <string name="tire_casing">Karkas / Casing</string>
     <string name="wheel_diameter">Wieldiameter</string>
-    <string name="mullet_mode">Mullet / MX-opstelling</string>
     <string name="mullet_mode_same">Gelijk (V &amp; A)</string>
     <string name="mullet_mode_mixed">Mullet (V ≠ A)</string>
     <string name="mullet_front_diameter">Diameter voorwiel</string>
@@ -58,15 +52,10 @@
     <!-- Actions -->
     <string name="action_add">Toevoegen</string>
     <string name="action_save">Opslaan</string>
-    <string name="action_edit">Bewerken</string>
     <string name="action_delete">Verwijderen</string>
-    <string name="action_duplicate">Dupliceren</string>
     <string name="action_create">Aanmaken</string>
     <string name="action_cancel">Annuleren</string>
-    <string name="action_confirm">Bevestigen</string>
     <string name="action_copy_pressures">Spanningen kopiëren</string>
-    <string name="action_copied">Spanningen gekopieerd naar klembord!</string>
-    <string name="action_clear">Wissen</string>
     <string name="action_more_options">Meer opties</string>
     <string name="action_expand">Uitvouwen</string>
     <string name="action_collapse">Invouwen</string>
@@ -97,7 +86,6 @@
 
     <!-- Bike Categories -->
     <string name="bike_category_label">Fietscategorie</string>
-    <string name="bike_category_desc">Race, Gravel, MTB of Stadsfiets</string>
     <string name="category_road">Race</string>
     <string name="category_gravel">Gravel</string>
     <string name="category_mtb">MTB</string>
@@ -133,17 +121,9 @@
     <string name="settings_lang_it">Italiano</string>
     <string name="settings_lang_es">Español</string>
     <string name="settings_lang_pt">Português</string>
-    <string name="settings_units">Meeteenheden</string>
     <string name="settings_mass_unit">Gewichtseenheid</string>
     <string name="settings_pressure_unit">Drukeenheid</string>
     <string name="settings_backup">Back-up &amp; Herstel</string>
-    <string name="settings_export">Gegevens exporteren (JSON)</string>
-    <string name="settings_import">Gegevens importeren (JSON)</string>
-    <string name="settings_reset">App resetten</string>
-    <string name="settings_about">Over &amp; Privacy</string>
-    <string name="settings_privacy_badge">100% Offline • Geen tracking</string>
-    <string name="settings_reset_confirm_title">Alle gegevens wissen?</string>
-    <string name="settings_reset_confirm_msg">Alle opgeslagen fietsen en aangepaste profielen worden verwijderd.</string>
 
     <!-- Widgets -->
     <string name="widget_single_bike_name">Fiets &amp; Profielen</string>
@@ -159,8 +139,6 @@
     <string name="widget_config_apply">Widget toepassen</string>
     <string name="widget_front_abbr">V</string>
     <string name="widget_rear_abbr">A</string>
-    <string name="widget_front_full">Voor</string>
-    <string name="widget_rear_full">Achter</string>
     <string name="widget_no_bikes">Geen fietsen opgeslagen</string>
     <string name="widget_no_bikes_desc">Open TirePressure om je eerste fiets toe te voegen.</string>
     <string name="widget_tap_to_open">Tik om app te openen</string>
@@ -186,33 +164,19 @@
     <string name="unit_bar">bar</string>
     <string name="unit_psi">psi</string>
     <string name="unit_kpa">kPa</string>
-    <string name="tire_width_unit">Eenheid bandbreedte</string>
 
     <!-- Surface Conditions Display -->
     <string name="settings_surfaces_title">Berekende ondergronden</string>
-    <string name="settings_surfaces_desc">Kies welke ondergrondcondities berekend en getoond worden. Droog is altijd inbegrepen.</string>
-    <string name="setup_surfaces_title">Berekende ondergronden</string>
-    <string name="setup_surfaces_desc">Kies welke condities voor dit profiel worden getoond (Droog is altijd verplicht).</string>
-    <string name="surface_dry_mandatory">Droog (Verplicht)</string>
-    <string name="surface_wet_label">Nat</string>
-    <string name="surface_snow_label">Modder</string>
-    <string name="surfaces_count_3">3 condities: Droog, Nat &amp; Modder</string>
-    <string name="surfaces_count_2_wet">2 condities: Droog &amp; Nat</string>
-    <string name="surfaces_count_2_snow">2 condities: Droog &amp; Modder</string>
-    <string name="surfaces_count_1">1 conditie: Alleen Droog</string>
 
     <!-- Deletion Confirmations -->
     <string name="delete_bike_dialog_title">Fiets verwijderen?</string>
     <string name="delete_bike_dialog_msg">Weet je zeker dat je \"%1$s\" wilt verwijderen? Alle profielen van deze fiets worden permanent verwijderd.</string>
     <string name="delete_bike_button">Fiets verwijderen</string>
-    <string name="delete_bike_danger_zone">Gevarenzone</string>
-    <string name="delete_bike_danger_desc">Verwijder deze fiets en alle bijbehorende profielen definitief uit je garage.</string>
     <string name="delete_setup_dialog_title">Profiel verwijderen?</string>
     <string name="delete_setup_dialog_msg">Weet je zeker dat je het profiel \"%1$s\" wilt verwijderen?</string>
     <string name="delete_setup_button">Profiel verwijderen</string>
 
     <!-- Overview Extra Strings -->
-    <string name="overview_rider_label">Rijder:</string>
     <string name="overview_pressures_display_in">Druk in:</string>
     <string name="overview_bike_weight">%1$s %2$s</string>
     <string name="overview_config_count_one">1 profiel</string>
@@ -224,7 +188,6 @@
     <string name="overview_duplicate_setup">Dit profiel dupliceren</string>
     <string name="overview_collapse_bike">Fiets invouwen</string>
     <string name="overview_expand_bike">Fiets uitvouwen</string>
-    <string name="overview_badge_default">Favoriete fiets</string>
     <string name="overview_badge_favorite">Favoriete fiets</string>
     <string name="overview_set_as_favorite">Als favoriet instellen</string>
     <string name="overview_remove_favorite">Uit favorieten verwijderen</string>
@@ -232,7 +195,6 @@
     <string name="overview_toast_copied">Spanningen gekopieerd!</string>
     <string name="overview_toast_setup_created">Profiel \"%1$s\" aangemaakt!</string>
     <string name="overview_toast_bike_updated">Fiets bijgewerkt!</string>
-    <string name="overview_subtitle">Pneumatisch volumemodel • Multi-ondergrond</string>
     <string name="overview_view_simplified">Compacte weergave</string>
     <string name="overview_view_detailed">Gedetailleerde weergave</string>
     <string name="bike_edit_live_preview_title">Live berekende spanningen</string>
@@ -246,7 +208,6 @@
     <string name="bike_general_info_section">Algemene informatie</string>
     <string name="bike_general_info_readonly_notice">Deze gegevens worden gedeeld door alle profielen van deze fiets. Gebruik \"Fietsgegevens bewerken\" op het startscherm om ze aan te passen.</string>
     <string name="bike_is_default_checkbox">Als favoriete fiets instellen</string>
-    <string name="bike_is_favorite_checkbox">Als favoriete fiets instellen</string>
     <string name="bike_setups_section_title">Wiel- &amp; bandenprofiel (%1$d)</string>
     <string name="bike_setups_section_desc">Een fiets kan meerdere configuraties hebben voor verschillende ritten.</string>
     <string name="bike_setup_name_label">Naam profiel</string>
@@ -293,7 +254,6 @@
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Standaardoverzicht</string>
-    <string name="settings_default_overview_desc">Kies of TirePressure opent in Gedetailleerde of Compacte weergave.</string>
     <string name="overview_mode_detailed">Gedetailleerd</string>
     <string name="overview_mode_compact">Compact</string>
 
@@ -305,18 +265,9 @@
 
     <!-- Add Setup Dialog Extra Strings -->
     <string name="add_setup_discipline_title">Discipline / Gebruik voor dit profiel:</string>
-    <string name="add_setup_summary_title">Profielkenmerken:</string>
-    <string name="add_setup_summary_rider">Referentiegewicht rijder: %1$s %2$s</string>
-    <string name="add_setup_summary_bike">Gewicht fiets: %1$s %2$s</string>
-    <string name="add_setup_summary_luggage">Gewicht bagage: %1$s %2$s</string>
-    <string name="add_setup_summary_front_wheel">Voorvelg: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_front_tire">Voorband: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_wheel">Achtervelg: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_tire">Achterband: %1$s mm (%2$s)</string>
 
     <!-- Missing Localized Keys -->
     <string name="onboarding_skip">Overslaan</string>
-    <string name="onboarding_done">Klaar</string>
     <string name="unit_inch_abbr">in</string>
     <string name="overview_duplicate_suffix">(kopie)</string>
     <string name="settings_reset_success">Alle gegevens zijn gewist.</string>
@@ -335,7 +286,6 @@
 
     <!-- Accent Color Customization -->
     <string name="settings_accent_color_title">Accentkleur</string>
-    <string name="settings_accent_color_desc">Pas de primaire accentkleur van de interface aan.</string>
     <string name="accent_color_lime">Electric Lime</string>
     <string name="accent_color_blue">Hemelsblauw</string>
     <string name="accent_color_orange">Pasteloranje</string>
@@ -347,7 +297,6 @@
     <string name="settings_scroll_more">Scroll voor meer</string>
     <!-- 2-Partition Layout Split Ratio Setting -->
     <string name="settings_two_pane_split_title">Standaard 2-deling indeling</string>
-    <string name="settings_two_pane_split_desc">Kies de schermverhouding tussen de fietsenlijst en het detailpaneel op grote schermen en foldables.</string>
     <string name="two_pane_split_forty_sixty" formatted="false">40% - 60%</string>
     <string name="two_pane_split_half" formatted="false">50% - 50%</string>
 
@@ -367,18 +316,6 @@
     <string name="whats_new_dialog_title">Nieuw in deze versie</string>
     <string name="whats_new_button_open">Nieuw in %1$s</string>
     <string name="whats_new_got_it">Begrepen</string>
-    <string name="whats_new_item_surfaces_title">Ondergrondcondities</string>
-    <string name="whats_new_item_surfaces_desc">Verduidelijkt naar Droog, Nat en Modder met bijgewerkte pictogrammen.</string>
-    <string name="whats_new_item_default_setup_title">Standaardprofiel</string>
-    <string name="whats_new_item_default_setup_desc">Stel elk wielprofiel als standaard (★) in via het 3-stippenmenu.</string>
-    <string name="whats_new_item_favorites_title">Favoriete fietsen</string>
-    <string name="whats_new_item_favorites_desc">Filter Overzicht en widgets op favoriete fietsen, enkel of per categorie.</string>
-    <string name="whats_new_item_lightmenu_title">Interactief LightMenu</string>
-    <string name="whats_new_item_lightmenu_desc">Tactiele menu\'s met indrukken, vasthouden en schuiven in één beweging.</string>
-    <string name="whats_new_item_setup_edit_title">Profiel- &amp; eenheidsgeheugen</string>
-    <string name="whats_new_item_setup_edit_desc">Profielkeuzelijst bij bewerken en geheugen voor mm/inch bandbreedte.</string>
-    <string name="whats_new_item_adaptive_title">Adaptieve weergave Foldables &amp; Tablets</string>
-    <string name="whats_new_item_adaptive_desc" formatted="false">Scharnierbewuste 50% - 50% verdeling op foldables, volledig Overzicht in rust en bewaarde invoer in staande modus.</string>
 
     <!-- v1.4.0.0 Tier 1 Adaptive Features (Workshop Mode, Keyboard Shortcuts, Drag & Drop, Multi-Instance) -->
     <string name="workshop_mode_title">Werkplaatsmodus</string>
@@ -410,35 +347,53 @@
     <string name="tooltip_dismiss">Sluiten</string>
 
     <!-- v1.4.0.0 What's New Highlights -->
-    <string name="whats_new_140_glass_title">Liquid Glass 2.0 &amp; Lumen 1.3</string>
-    <string name="whats_new_140_glass_desc">Refractieve Liquid Glass-knoppen, glazen LightMenu-overlays en matte dialogen.</string>
-    <string name="whats_new_140_postures_title">Werkplaats Tabletop- &amp; Boekmodus</string>
-    <string name="whats_new_140_postures_desc">Grote meters op fietspomp-afstand in Tabletop-houding of handmatig op tablets/foldables, plus Boekindeling.</string>
-    <string name="whats_new_140_desktop_title">Toetsenbord, Muis &amp; Tooltips</string>
-    <string name="whats_new_140_desktop_desc">Aanwijzer-highlights, tooltips, Esc-sluiting en Ctrl+/ sneltoetsenhulp.</string>
-    <string name="whats_new_140_drag_window_title">Slepen &amp; neerzetten + Multi-venster</string>
-    <string name="whats_new_140_drag_window_desc">Sleep drukwaarden naar buiten, zet JSON-back-ups neer om te herstellen en open in een nieuw venster.</string>
-    <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Stabiliteit</string>
-    <string name="whats_new_140_api37_desc">Bijgewerkt voor Android 17 met volledige adaptieve ondersteuning en behouden widgetstatus.</string>
 
     <!-- v1.4.1.0 What's New Highlights -->
-    <string name="whats_new_141_languages_title">5 Nieuwe talen</string>
-    <string name="whats_new_141_languages_desc">Nederlands, Duits, Italiaans, Spaans en Portugees voegen zich bij Engels en Frans (7 talen in totaal).</string>
-    <string name="whats_new_141_picker_title">Vernieuwde keuzelijsten</string>
-    <string name="whats_new_141_picker_desc">Uniforme selectoren in de hele app met transparante Liquid Glass-menu\'s, draaiende accentpijl, contextuele details en soepel schuiven bij lange teksten.</string>
-    <string name="whats_new_141_offline_title">Volledige offline &amp; widgetvertaling</string>
-    <string name="whats_new_141_offline_desc">Alle 7 talen zijn volledig offline gebundeld voor elk scherm, startschermwidgets en Android 13+ app-talen.</string>
-    <string name="whats_new_141_optim_title">Prestatie- &amp; geheugenoptimalisatie</string>
-    <string name="whats_new_141_optim_desc">Diepere R8-codeoptimalisatie, 99% lager geheugengebruik voor logo- en widgetafbeeldingen en levenscyclusbewuste achtergrondtaken.</string>
-    <string name="whats_new_141_algo_title">Vloeiend pneumatisch rekenmodel</string>
-    <string name="whats_new_141_algo_desc">Nieuw SI-metrisch volumemodel met doorlopende ETRTO-velgkalibratie (zonder druksprongen tussen bandmaten) en doorlopende hookless-waarschuwingen.</string>
     <string name="unsaved_changes_workshop_title">Niet-opgeslagen wijzigingen</string>
     <string name="unsaved_changes_workshop_message">Je hebt niet-opgeslagen wijzigingen aan deze fiets of configuratie. Als je de Werkplaatsmodus opent, gaan ze verloren. Wil je doorgaan?</string>
     <string name="unsaved_changes_workshop_confirm">Werkplaats openen</string>
     <string name="unsaved_changes_workshop_stay">Verder bewerken</string>
     <!-- v1.5.0.0 What's New Highlights -->
-    <string name="whats_new_150_wear_title">Wear OS-begeleidende app</string>
-    <string name="whats_new_150_wear_desc">Bekijk je gesynchroniseerde fietsen, wielsets, actieve ondergronden en hookless-waarschuwingen direct vanaf je horloge — in Liquid Glass-stijl met je eigen accentkleur.</string>
-    <string name="whats_new_150_tile_title">Directe Wear OS-tegel</string>
-    <string name="whats_new_150_tile_desc">Voeg de TirePressure-tegel toe aan je horlogecarrousel om voor- en achterdruk af te lezen en met één tik van ondergrond te wisselen.</string>
+
+    <!-- v1.5.1.0 Veiligheidswaarschuwingen & Nieuw -->
+    <string name="warning_badge_hookless">⚠️ Max Hookless</string>
+    <string name="warning_badge_compat">⚠️ Velg/Band</string>
+    <string name="warning_badge_both">⚠️ Limiet &amp; Maat</string>
+    <string name="warning_hookless_capped_detail">Hookless-limiet bereikt (begrensd op %1$s)</string>
+    <string name="warning_compat_detail">Velg / band niet compatibel (ETRTO: %1$s–%2$s mm)</string>
+    <string name="warning_compat_wide_aero">Velg / band niet geschikt voor Wide Aero Hookless</string>
+    <string name="workshop_hookless_warning_dynamic">Hookless-limiet bereikt — begrensd op %1$s</string>
+    <string name="workshop_compat_warning">Velg-/bandbreedte buiten veilig ETRTO-bereik</string>
+    <string name="bike_save_blocked_compat_mismatch">Los de velg-/bandincompatibiliteit op voordat je opslaat.</string>
+    <string name="whats_new_151_engine_title">Pneumatische Engine v2 &amp; Gevoel</string>
+    <string name="whats_new_151_engine_desc" formatted="false">Balans per as, bagage achteraan, herstelde Plus-MTB-kalibratie, modder/sneeuw en een schuifregelaar van -10% tot +10% per set-up.</string>
+    <string name="whats_new_151_safety_title">Limieten, Zijwanddruk &amp; Validatie</string>
+    <string name="whats_new_151_safety_desc">ETRTO hookless-limiet, optionele min/max-banddruk, volledige invoervalidatie en uniforme rode opslagwaarschuwingen.</string>
+    <string name="whats_new_151_wear_title">Wear OS-sync &amp; Snelkoppelingen</string>
+    <string name="whats_new_151_wear_desc">Horloge-instellingen met gesynchroniseerde telefoonversie en adaptieve app-snelkoppelingen voor favoriete fietsen, Werkplaats, compact en gedetailleerd.</string>
+
+    <!-- v1.5.1.0 validation, feel bias, sidewall limits & launcher shortcuts -->
+    <string name="validation_rider_weight_range">Voer een rijdergewicht in tussen %1$s en %2$s %3$s.</string>
+    <string name="validation_bike_weight_range">Voer een fietsgewicht in tussen %1$s en %2$s %3$s.</string>
+    <string name="validation_luggage_weight_range">Voer bagagegewicht in tussen 0 en %1$s %2$s.</string>
+    <string name="validation_tire_width_range">Voer een bandbreedte in tussen %1$s en %2$s %3$s.</string>
+    <string name="validation_rim_width_range">Voer een interne velgbreedte in tussen %1$s en %2$s mm.</string>
+    <string name="validation_rim_wider_than_tire">De interne velgbreedte moet smaller zijn dan de band.</string>
+    <string name="validation_sidewall_pressure_range">Voer zijwandlimieten in tussen %1$s en %2$s %3$s.</string>
+    <string name="validation_sidewall_min_ge_max">De minimale banddruk moet lager zijn dan het maximum.</string>
+    <string name="bike_save_blocked_validation_bounds">Corrigeer waarden buiten het bereik vóór het opslaan.</string>
+    <string name="setup_feel_bias_title">Gevoelsvoorkeur</string>
+    <string name="setup_feel_bias_plush">Soepel (-10%)</string>
+    <string name="setup_feel_bias_balanced">Gebalanceerd</string>
+    <string name="setup_feel_bias_firm">Stevig (+10%)</string>
+    <string name="setup_feel_bias_reset">Herstellen</string>
+    <string name="tire_sidewall_limits_title">Bandlimieten op zijwand (optioneel)</string>
+    <string name="tire_sidewall_min_label">Min</string>
+    <string name="tire_sidewall_max_label">Max</string>
+    <string name="warning_sidewall_max_capped">Begrensd op max bandzijwand (%1$s).</string>
+    <string name="warning_sidewall_min_raised">Verhoogd naar min bandzijwand (%1$s).</string>
+    <string name="warning_badge_sidewall">Zijwandlimiet</string>
+    <string name="shortcut_launcher_workshop">Werkplaatsmodus</string>
+    <string name="shortcut_launcher_overview_compact">Compacte weergave</string>
+    <string name="shortcut_launcher_overview_detailed">Gedetailleerde weergave</string>
 </resources>

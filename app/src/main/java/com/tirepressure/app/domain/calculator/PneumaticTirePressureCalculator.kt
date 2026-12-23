@@ -6,62 +6,99 @@ import com.tirepressure.app.domain.model.*
 import kotlin.math.pow
 
 /**
- * Independent, open-source SI-metric pneumatic tire pressure calculation engine.
+ * Independent, open-source SI-metric pneumatic tire pressure calculation engine (v2).
  *
- * Computes starting front and rear wheel pressures (in bar / PSI / kPa / mbar) from:
- * 1. Wheel bead-seat diameter, effective inflated tire width (via a continuous piecewise-linear
- *    ISO/ETRTO nominal measuring rim width curve), and total system mass (rider + bike + luggage).
- * 2. Riding discipline, rim bed architecture, tire casing compliance, and surface condition.
- * 3. ETRTO / ISO 5775 hookless maximum pressure ceilings and rim-to-tire width compatibility bounds.
+ * Computes starting front and rear wheel pressures (in bar / PSI / kPa / mbar) from first principles:
+ * 1. Per-axle dynamic wheel load combining discipline weight balance + braking/cornering transfer
+ *    and rear-biased luggage distribution (25% front / 75% rear).
+ * 2. Wheel bead-seat diameter and effective inflated tire width via a continuous piecewise-linear
+ *    ISO/ETRTO 2024 nominal measuring rim width curve.
+ * 3. Riding discipline, rim bed architecture, tire casing compliance, and discipline-aware
+ *    surface condition scaling (Dry, Wet, Mud / Fat-Bike Snow).
+ * 4. High-pressure road surface-impedance soft knee (> 5.5 bar), physical bead-retention minimum
+ *    floor, Option A safety-capped ETRTO hookless ceilings, and gap-free 13–110 mm ETRTO 2024
+ *    rim-to-tire compatibility bounds.
  */
 class PneumaticTirePressureCalculator : TirePressureCalculator {
 
     companion object {
-        // Pure SI-metric pneumatic volume & deflection scaling constants
+        // Core SI-metric pneumatic volume & deflection scaling constants
         private const val REF_PRESSURE_BAR = 4.24
         private const val REF_TIRE_WIDTH_MM = 30.0
         private const val REF_WHEEL_PLUS_TIRE_MM = 652.0
         private const val REF_SYSTEM_MASS_KG = 80.0
+        private const val REF_ROAD_REAR_SHARE = 0.532
+        private const val REF_REAR_LOAD_KG = REF_SYSTEM_MASS_KG * REF_ROAD_REAR_SHARE // 42.56 kg
         private const val WIDTH_EXPONENT = -1.30
         private const val DIAMETER_EXPONENT = -1.30
-        private const val MASS_EXPONENT = 0.48
+        private const val MASS_EXPONENT = 0.58
         private const val RIM_WIDTH_INFLUENCE = 0.38
-        private const val FRONT_WHEEL_FACTOR = 0.94
+        private const val MAX_RIM_DELTA_MM = 15.0
 
-        // Dynamic discipline multipliers
+        // Rear-biased luggage axle load distribution (panniers, saddle bags, racks, child seats)
+        private const val LUGGAGE_FRONT_SHARE = 0.25
+        private const val LUGGAGE_REAR_SHARE = 0.75
+
+        // High-pressure asphalt surface-impedance soft knee & hard structural limits
+        private const val IMPEDANCE_KNEE_BAR = 5.5
+        private const val IMPEDANCE_DAMPING = 0.12
+        private const val HARD_MAX_CLINCHER_BAR = 8.5
+        private const val HARD_MAX_TUBULAR_BAR = 10.0
+
+        private data class DisciplineProfile(
+            val disciplineMultiplier: Double,
+            val frontDynamicLoadShare: Double,
+            val wetMultiplier: Double,
+            val mudSnowMultiplier: Double
+        )
+
+        private val DISCIPLINE_PROFILES = mapOf(
+            RideStyle.ROAD to DisciplineProfile(1.00, 0.468, 0.90, 0.85),
+            RideStyle.GRAVEL to DisciplineProfile(0.90, 0.458, 0.90, 0.82),
+            RideStyle.CYCLOCROSS to DisciplineProfile(0.58, 0.458, 0.92, 0.82),
+            RideStyle.XC_MTB to DisciplineProfile(0.92, 0.452, 0.90, 0.84),
+            RideStyle.TRAIL_MTB to DisciplineProfile(1.03, 0.445, 0.92, 0.85),
+            RideStyle.ENDURO_MTB to DisciplineProfile(1.09, 0.440, 0.92, 0.85),
+            RideStyle.DOWNHILL_MTB to DisciplineProfile(1.16, 0.438, 0.92, 0.86),
+            RideStyle.FAT_BIKE to DisciplineProfile(0.94, 0.458, 0.88, 0.55),
+            RideStyle.COMMUTE to DisciplineProfile(0.96, 0.435, 0.90, 0.85)
+        )
+
         fun getDisciplineMultiplier(
             discipline: RideStyle,
             @Suppress("UNUSED_PARAMETER") tireWidthMm: Double = 0.0
-        ): Double {
-            return when (discipline) {
-                RideStyle.ROAD -> 1.00
-                RideStyle.GRAVEL -> 0.90
-                RideStyle.CYCLOCROSS -> 0.60
-                RideStyle.XC_MTB -> 0.90
-                RideStyle.TRAIL_MTB -> 1.05
-                RideStyle.ENDURO_MTB -> 1.05
-                RideStyle.DOWNHILL_MTB -> 1.10
-                RideStyle.FAT_BIKE -> 1.00
-                RideStyle.COMMUTE -> 1.05
+        ): Double = DISCIPLINE_PROFILES[discipline]?.disciplineMultiplier ?: 1.00
+
+        fun getFrontDynamicLoadShare(discipline: RideStyle): Double =
+            DISCIPLINE_PROFILES[discipline]?.frontDynamicLoadShare ?: 0.468
+
+        fun getSurfaceMultiplier(discipline: RideStyle, surface: SurfaceCondition): Double {
+            val profile = DISCIPLINE_PROFILES[discipline] ?: return 1.00
+            return when (surface) {
+                SurfaceCondition.DRY -> 1.00
+                SurfaceCondition.WET -> profile.wetMultiplier
+                SurfaceCondition.SNOW -> profile.mudSnowMultiplier
             }
         }
 
-        // Rim bed & setup multipliers
+        // Rim bed & setup multipliers (hookless beds unified; innerRimWidthMm models extra volume)
         val RIM_TYPE_MULTIPLIERS = mapOf(
             RimType.TUBELESS_CROCHET to 1.03,
             RimType.TUBELESS_STRAIGHT_SIDE to 0.96,
+            RimType.WIDE_AERO_HOOKLESS to 0.96,
             RimType.TUBES to 1.05,
-            RimType.TUBULAR to 1.10,
-            RimType.WIDE_AERO_HOOKLESS to 1.00
+            RimType.TUBULAR to 1.08
         )
 
         /**
          * Returns the rim bed multiplier for a given riding discipline.
-         * Cyclocross tubulars safely operate at a lower multiplier (0.90) without pinch or burp risk.
+         * Cyclocross tubulars safely operate lower (0.82) without pinch or burp risk, while
+         * Cyclocross inner tubes add a small extra pinch-flat buffer (1.06).
          */
         fun getRimTypeMultiplier(discipline: RideStyle, rimType: RimType): Double {
-            if (discipline == RideStyle.CYCLOCROSS && rimType == RimType.TUBULAR) {
-                return 0.90
+            if (discipline == RideStyle.CYCLOCROSS) {
+                if (rimType == RimType.TUBULAR) return 0.82
+                if (rimType == RimType.TUBES) return 1.06
             }
             return RIM_TYPE_MULTIPLIERS[rimType] ?: 1.0
         }
@@ -74,33 +111,26 @@ class PneumaticTirePressureCalculator : TirePressureCalculator {
             TireCasing.DOUBLE to 0.90
         )
 
-        // Surface grip & condition multipliers
-        val SURFACE_MULTIPLIERS = mapOf(
-            SurfaceCondition.DRY to 1.00,
-            SurfaceCondition.WET to 0.90,
-            SurfaceCondition.SNOW to 0.50
-        )
-
-        // Continuous ISO/ETRTO nominal measuring rim width anchors (tireWidthMm to nominalRimWidthMm)
+        // Continuous ISO/ETRTO 2024 nominal measuring rim width anchors (tireWidthMm -> nominalRimWidthMm)
         private val NOMINAL_RIM_ANCHORS = listOf(
-            18.0 to 15.0,
-            23.0 to 17.0,
-            27.0 to 19.0,
-            32.0 to 21.0,
-            40.0 to 23.0,
-            52.0 to 25.0,
-            59.0 to 33.0,
-            64.0 to 36.0,
-            70.0 to 46.0,
-            82.0 to 72.0,
-            98.0 to 84.0,
-            116.0 to 93.0,
-            130.0 to 96.0
+            18.0 to 15.0,  // Narrow track / vintage road (15C)
+            23.0 to 17.0,  // Classic road (17C)
+            28.0 to 19.0,  // ISO 28 mm road measuring rim (19C)
+            32.0 to 21.0,  // Endurance / all-road (21C)
+            40.0 to 23.0,  // Gravel standard (23C)
+            50.0 to 25.0,  // Wide gravel / 2.0" XC (25C)
+            58.0 to 28.0,  // Modern XC 2.25"-2.3" (28C)
+            64.0 to 30.0,  // Modern Trail / Enduro / DH 2.4"-2.5" (30C)
+            72.0 to 36.0,  // Plus MTB 2.8" (35-36C)
+            78.0 to 42.0,  // Plus MTB 3.0" (40-45C)
+            96.0 to 65.0,  // Fat Bike 3.8" (65C)
+            115.0 to 82.0, // Fat Bike 4.5" (80-85C)
+            130.0 to 95.0  // XXL Snow Fat Bike 5.05" (95C)
         )
 
         /**
-         * Returns the continuous ISO/ETRTO nominal measuring inner rim width (in mm)
-         * via piecewise-linear interpolation, avoiding discrete step jumps between tire widths.
+         * Returns the continuous ISO/ETRTO 2024 nominal measuring inner rim width (in mm)
+         * via piecewise-linear interpolation, avoiding discrete step jumps or Plus-MTB slope stalls.
          */
         fun getReferenceRimWidth(tireWidthMm: Double): Double {
             if (tireWidthMm <= NOMINAL_RIM_ANCHORS.first().first) {
@@ -118,6 +148,29 @@ class PneumaticTirePressureCalculator : TirePressureCalculator {
                 }
             }
             return NOMINAL_RIM_ANCHORS.last().second
+        }
+
+        /**
+         * Physical bead-retention and rim-strike lower safety envelope (in bar).
+         * Prevents ultra-light riders or Mud combinations from recommending unrideable pressures.
+         */
+        fun getMinSafePressureBar(
+            effectiveTireWidthMm: Double,
+            rimType: RimType,
+            discipline: RideStyle
+        ): Double {
+            val baseMin = 2.60 * (effectiveTireWidthMm.coerceAtLeast(18.0) / 28.0).pow(-1.35)
+            val rimFactor = when (rimType) {
+                RimType.TUBES -> 1.12
+                RimType.TUBULAR -> 0.85
+                else -> 1.00
+            }
+            val styleFactor = when (discipline) {
+                RideStyle.CYCLOCROSS -> 0.68
+                RideStyle.FAT_BIKE -> 0.82
+                else -> 1.00
+            }
+            return (baseMin * rimFactor * styleFactor).coerceAtLeast(0.35)
         }
 
         // Gap-free ETRTO / ISO 5775 maximum pressure ceilings for hookless rims (in mbar)
@@ -142,37 +195,101 @@ class PneumaticTirePressureCalculator : TirePressureCalculator {
             return found?.maxPressureMbar ?: 1500.0
         }
 
-        // ISO 5775 rim-to-tire width compatibility table
-        private data class RimCompatibility(val minRim: Double, val maxRim: Double, val minTire: Double, val maxTire: Double)
-        private val RIM_COMPATIBILITY_TABLE = listOf(
-            RimCompatibility(19.0, 21.0, 25.0, 50.0),
-            RimCompatibility(22.0, 25.0, 28.0, 65.0),
-            RimCompatibility(26.0, 30.0, 35.0, 75.0),
-            RimCompatibility(31.0, 35.0, 50.0, 85.0),
-            RimCompatibility(36.0, 45.0, 60.0, 100.0),
-            RimCompatibility(46.0, 100.0, 80.0, 135.0)
+        // Gap-free continuous ETRTO 2024 / ISO 5775-1 rim-to-tire compatibility envelope (13..110 mm)
+        private data class RimCompatibilityAnchor(
+            val rimMm: Double,
+            val minTireMm: Double,
+            val maxTireMm: Double
         )
+
+        private val ETRTO_COMPATIBILITY_ANCHORS = listOf(
+            RimCompatibilityAnchor(13.0, 18.0, 35.0),
+            RimCompatibilityAnchor(15.0, 20.0, 40.0),
+            RimCompatibilityAnchor(17.0, 22.0, 50.0),
+            RimCompatibilityAnchor(19.0, 23.0, 57.0),
+            RimCompatibilityAnchor(21.0, 25.0, 62.0),
+            RimCompatibilityAnchor(23.0, 28.0, 65.0),
+            RimCompatibilityAnchor(25.0, 29.0, 71.0),
+            RimCompatibilityAnchor(30.0, 35.0, 76.0),
+            RimCompatibilityAnchor(32.0, 38.0, 80.0),
+            RimCompatibilityAnchor(35.0, 50.0, 85.0),
+            RimCompatibilityAnchor(45.0, 60.0, 102.0),
+            RimCompatibilityAnchor(65.0, 85.0, 122.0),
+            RimCompatibilityAnchor(80.0, 94.0, 132.0),
+            RimCompatibilityAnchor(110.0, 115.0, 150.0)
+        )
+
+        /**
+         * Returns the continuous, gap-free ETRTO 2024 compatible tire width range (minMm to maxMm)
+         * for any inner rim width and rim bed type, including hookless minimum tire safety rules.
+         */
+        fun getCompatibleTireWidthRange(
+            innerRimWidthMm: Double,
+            rimType: RimType
+        ): Pair<Double, Double> {
+            val (baseMin, baseMax) = when {
+                innerRimWidthMm <= ETRTO_COMPATIBILITY_ANCHORS.first().rimMm -> {
+                    val first = ETRTO_COMPATIBILITY_ANCHORS.first()
+                    first.minTireMm to first.maxTireMm
+                }
+                innerRimWidthMm >= ETRTO_COMPATIBILITY_ANCHORS.last().rimMm -> {
+                    val last = ETRTO_COMPATIBILITY_ANCHORS.last()
+                    last.minTireMm to last.maxTireMm
+                }
+                else -> {
+                    var result = ETRTO_COMPATIBILITY_ANCHORS.last().let { it.minTireMm to it.maxTireMm }
+                    for (i in 0 until ETRTO_COMPATIBILITY_ANCHORS.lastIndex) {
+                        val a0 = ETRTO_COMPATIBILITY_ANCHORS[i]
+                        val a1 = ETRTO_COMPATIBILITY_ANCHORS[i + 1]
+                        if (innerRimWidthMm <= a1.rimMm) {
+                            val t = (innerRimWidthMm - a0.rimMm) / (a1.rimMm - a0.rimMm)
+                            val minT = a0.minTireMm + t * (a1.minTireMm - a0.minTireMm)
+                            val maxT = a0.maxTireMm + t * (a1.maxTireMm - a0.maxTireMm)
+                            result = minT to maxT
+                            break
+                        }
+                    }
+                    result
+                }
+            }
+
+            var minTire = baseMin
+            if (rimType.isHookless) {
+                // ETRTO 2024 straight-side hookless safety floor (e.g., 25C hookless -> >= 29 mm)
+                minTire = maxOf(minTire, 25.0, innerRimWidthMm + 4.0)
+            }
+            if (rimType == RimType.WIDE_AERO_HOOKLESS || (rimType.isHookless && innerRimWidthMm >= 30.0)) {
+                // Wide Aero Hookless (32C+) / wide hookless gravel & MTB bead retention floor
+                minTire = maxOf(minTire, 38.0, innerRimWidthMm + 6.0)
+            }
+
+            return minTire to maxOf(minTire, baseMax)
+        }
     }
 
     override fun calculate(input: PressureCalculationInput): PressureCalculationResult {
         val totalWeightKg = input.riderWeightKg + input.bikeWeightKg + input.luggageWeightKg
 
         val frontResult = calculateWheelPressure(
-            totalWeightKg = totalWeightKg,
+            riderAndBikeWeightKg = input.riderWeightKg + input.bikeWeightKg,
+            luggageWeightKg = input.luggageWeightKg,
             discipline = input.rideStyle,
             tireConfig = input.frontTire,
             wheelConfig = input.frontWheel,
             surface = input.surfaceCondition,
-            isFront = true
+            isFront = true,
+            pressureBiasPercent = input.pressureBiasPercent
         )
 
         val rearResult = calculateWheelPressure(
-            totalWeightKg = totalWeightKg,
+            riderAndBikeWeightKg = input.riderWeightKg + input.bikeWeightKg,
+            luggageWeightKg = input.luggageWeightKg,
             discipline = input.rideStyle,
             tireConfig = input.rearTire,
             wheelConfig = input.rearWheel,
             surface = input.surfaceCondition,
-            isFront = false
+            isFront = false,
+            pressureBiasPercent = input.pressureBiasPercent
         )
 
         return PressureCalculationResult(
@@ -182,80 +299,141 @@ class PneumaticTirePressureCalculator : TirePressureCalculator {
             rideStyle = input.rideStyle,
             surfaceCondition = input.surfaceCondition,
             hasHooklessWarning = frontResult.isHooklessExceeded || rearResult.isHooklessExceeded,
-            hasCompatibilityWarning = frontResult.isIncompatibleRimTire || rearResult.isIncompatibleRimTire
+            hasCompatibilityWarning = frontResult.isIncompatibleRimTire || rearResult.isIncompatibleRimTire,
+            hasSidewallMaxWarning = frontResult.isSidewallMaxExceeded || rearResult.isSidewallMaxExceeded,
+            hasSidewallMinWarning = frontResult.isSidewallMinUnderflow || rearResult.isSidewallMinUnderflow
         )
     }
 
     private fun calculateWheelPressure(
-        totalWeightKg: Double,
+        riderAndBikeWeightKg: Double,
+        luggageWeightKg: Double,
         discipline: RideStyle,
         tireConfig: TireConfig,
         wheelConfig: WheelConfig,
         surface: SurfaceCondition,
-        isFront: Boolean
+        isFront: Boolean,
+        pressureBiasPercent: Int = 0
     ): WheelPressureResult {
-        // 1. Effective inflated tire width adjusted for actual inner rim width
+        // 1. Effective inflated tire width adjusted for actual inner rim width (bounded delta)
         val refRimWidth = getReferenceRimWidth(tireConfig.widthMm)
-        val effectiveTireWidth = (tireConfig.widthMm + RIM_WIDTH_INFLUENCE * (wheelConfig.innerRimWidthMm - refRimWidth))
-            .coerceAtLeast(1.0)
+        val rimDelta = (wheelConfig.innerRimWidthMm - refRimWidth).coerceIn(-MAX_RIM_DELTA_MM, MAX_RIM_DELTA_MM)
+        val effectiveTireWidth = (tireConfig.widthMm + RIM_WIDTH_INFLUENCE * rimDelta).coerceAtLeast(10.0)
 
-        // 2. SI-metric pneumatic volume & mass scaling
+        // 2. Per-axle dynamic wheel load (posture + braking/cornering transfer + rear-biased luggage)
+        val frontShare = getFrontDynamicLoadShare(discipline)
+        val axleShare = if (isFront) frontShare else (1.0 - frontShare)
+        val luggageShare = if (isFront) LUGGAGE_FRONT_SHARE else LUGGAGE_REAR_SHARE
+        val wheelLoadKg = (axleShare * riderAndBikeWeightKg + luggageShare * luggageWeightKg).coerceAtLeast(5.0)
+
+        // 3. SI-metric pneumatic volume & wheel-load deflection core
         val diameterMm = wheelConfig.diameter.diameterMm
-        val wheelPositionMultiplier = if (isFront) FRONT_WHEEL_FACTOR else 1.0
         val baseBar = REF_PRESSURE_BAR *
             (effectiveTireWidth / REF_TIRE_WIDTH_MM).pow(WIDTH_EXPONENT) *
             ((diameterMm + effectiveTireWidth) / REF_WHEEL_PLUS_TIRE_MM).pow(DIAMETER_EXPONENT) *
-            (totalWeightKg / REF_SYSTEM_MASS_KG).pow(MASS_EXPONENT) *
-            wheelPositionMultiplier
+            (wheelLoadKg / REF_REAR_LOAD_KG).pow(MASS_EXPONENT)
 
-        // 3. Apply discipline, rim bed, casing, and surface multipliers
+        // 4. Apply discipline, rim bed, casing, surface, and optional personal feel bias multipliers
         val disciplineMultiplier = getDisciplineMultiplier(discipline, tireConfig.widthMm)
         val rimMultiplier = getRimTypeMultiplier(discipline, wheelConfig.rimType)
         val casingMultiplier = CASING_MULTIPLIERS[tireConfig.casing] ?: 1.0
-        val surfaceMultiplier = SURFACE_MULTIPLIERS[surface] ?: 1.0
+        val surfaceMultiplier = getSurfaceMultiplier(discipline, surface)
+        val biasMultiplier = 1.0 + (pressureBiasPercent.coerceIn(-10, 10) / 100.0)
 
-        val finalBar = baseBar * disciplineMultiplier * rimMultiplier * casingMultiplier * surfaceMultiplier
+        var rawBar = baseBar * disciplineMultiplier * rimMultiplier * casingMultiplier * surfaceMultiplier * biasMultiplier
 
-        // 4. Unit conversions from mbar canonical internal unit
-        val pressureMbar = finalBar * 1000.0
-        val pressureBar = UnitConverter.fromMbar(pressureMbar, PressureUnit.BAR)
-        val pressurePsi = UnitConverter.fromMbar(pressureMbar, PressureUnit.PSI)
-        val pressureKpa = UnitConverter.fromMbar(pressureMbar, PressureUnit.KPA)
+        // 5. High-pressure road surface-impedance soft knee (> 5.5 bar) & structural hard ceiling
+        if (rawBar > IMPEDANCE_KNEE_BAR) {
+            val excess = rawBar - IMPEDANCE_KNEE_BAR
+            rawBar = IMPEDANCE_KNEE_BAR + (excess / (1.0 + IMPEDANCE_DAMPING * excess))
+        }
+        val structuralMaxBar = if (wheelConfig.rimType == RimType.TUBULAR) HARD_MAX_TUBULAR_BAR else HARD_MAX_CLINCHER_BAR
+        rawBar = rawBar.coerceAtMost(structuralMaxBar)
 
-        // 5. ETRTO hookless safety ceiling check
+        // 6. Physical bead-retention & rim-strike minimum safe floor
+        val minSafeBar = getMinSafePressureBar(effectiveTireWidth, wheelConfig.rimType, discipline)
+        val uncappedBar = rawBar.coerceAtLeast(minSafeBar)
+        val uncappedMbar = uncappedBar * 1000.0
+
+        // 7. Option A safety-first ETRTO hookless ceiling cap + warning
         var isHooklessExceeded = false
         var hooklessThresholdBar: Double? = null
+        var finalMbar = uncappedMbar
         if (wheelConfig.rimType.isHookless) {
             val maxPressureMbar = getHooklessMaxPressureMbar(tireConfig.widthMm)
             hooklessThresholdBar = maxPressureMbar / 1000.0
-            if (pressureMbar >= maxPressureMbar) {
+            if (uncappedMbar >= maxPressureMbar) {
                 isHooklessExceeded = true
+                finalMbar = maxPressureMbar
             }
         }
 
-        // 6. ISO 5775 rim-to-tire width compatibility check
-        val isIncompatible = checkRimCompatibility(wheelConfig.innerRimWidthMm, tireConfig.widthMm)
+        // 7b. Optional printed tire sidewall min / max limits (Option A safety-first clamp)
+        val sidewallMaxBar = tireConfig.maxPressureBar?.takeIf { it > 0.0 }
+        val sidewallMinBar = tireConfig.minPressureBar?.takeIf { it > 0.0 }
+        val sidewallMaxMbar = sidewallMaxBar?.times(1000.0)
+        val sidewallMinMbar = sidewallMinBar?.times(1000.0)
+        var isSidewallMaxExceeded = false
+        var isSidewallMinUnderflow = false
+        if (sidewallMaxMbar != null && uncappedMbar > sidewallMaxMbar + 0.5) {
+            isSidewallMaxExceeded = true
+            finalMbar = minOf(finalMbar, sidewallMaxMbar)
+        }
+        if (sidewallMinMbar != null) {
+            val upperSafetyCeilingMbar = minOf(
+                hooklessThresholdBar?.times(1000.0) ?: Double.POSITIVE_INFINITY,
+                sidewallMaxMbar ?: Double.POSITIVE_INFINITY
+            )
+            val effectiveFloorMbar = minOf(sidewallMinMbar, upperSafetyCeilingMbar)
+            if (finalMbar < effectiveFloorMbar - 0.5) {
+                isSidewallMinUnderflow = true
+                finalMbar = effectiveFloorMbar
+            }
+        }
+
+        // 8. Unit conversions from mbar canonical internal unit
+        val pressureBar = UnitConverter.fromMbar(finalMbar, PressureUnit.BAR)
+        val pressurePsi = UnitConverter.fromMbar(finalMbar, PressureUnit.PSI)
+        val pressureKpa = UnitConverter.fromMbar(finalMbar, PressureUnit.KPA)
+
+        // 9. Gap-free ETRTO 2024 rim-to-tire width compatibility check
+        val (compatMinMm, compatMaxMm) = getCompatibleTireWidthRange(wheelConfig.innerRimWidthMm, wheelConfig.rimType)
+        val isIncompatible = checkRimCompatibility(
+            innerRimWidthMm = wheelConfig.innerRimWidthMm,
+            tireWidthMm = tireConfig.widthMm,
+            rimType = wheelConfig.rimType,
+            compatMinMm = compatMinMm,
+            compatMaxMm = compatMaxMm
+        )
 
         return WheelPressureResult(
-            pressureMbar = pressureMbar,
+            pressureMbar = finalMbar,
             pressureBar = pressureBar,
             pressurePsi = pressurePsi,
             pressureKpa = pressureKpa,
             isHooklessExceeded = isHooklessExceeded,
             hooklessMaxThresholdBar = hooklessThresholdBar,
-            isIncompatibleRimTire = isIncompatible
+            isIncompatibleRimTire = isIncompatible,
+            uncappedPressureMbar = uncappedMbar,
+            minSafeThresholdBar = minSafeBar,
+            compatibleTireMinMm = compatMinMm,
+            compatibleTireMaxMm = compatMaxMm,
+            isSidewallMaxExceeded = isSidewallMaxExceeded,
+            isSidewallMinUnderflow = isSidewallMinUnderflow,
+            sidewallMaxBar = sidewallMaxBar,
+            sidewallMinBar = sidewallMinBar
         )
     }
 
-    private fun checkRimCompatibility(innerRimWidthMm: Double, tireWidthMm: Double): Boolean {
+    private fun checkRimCompatibility(
+        innerRimWidthMm: Double,
+        tireWidthMm: Double,
+        rimType: RimType,
+        compatMinMm: Double,
+        compatMaxMm: Double
+    ): Boolean {
         if (innerRimWidthMm >= tireWidthMm) return true
-        val rule = RIM_COMPATIBILITY_TABLE.find {
-            innerRimWidthMm >= it.minRim && innerRimWidthMm <= it.maxRim
-        }
-        return if (rule != null) {
-            tireWidthMm < rule.minTire || tireWidthMm > rule.maxTire
-        } else {
-            false
-        }
+        if (rimType == RimType.WIDE_AERO_HOOKLESS && innerRimWidthMm < 25.0) return true
+        return tireWidthMm < compatMinMm - 0.05 || tireWidthMm > compatMaxMm + 0.05
     }
 }

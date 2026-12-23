@@ -15,7 +15,8 @@ data class WatchSyncSnapshot(
     val accentColorId: String,
     val accentHex: Long,
     val languageCode: String,
-    val bikes: List<WatchBikeSnapshot>
+    val bikes: List<WatchBikeSnapshot>,
+    val phoneAppVersion: String? = null
 )
 
 @Serializable
@@ -46,16 +47,18 @@ data class WatchSurfacePressure(
     val frontHooklessWarning: Boolean,
     val rearHooklessWarning: Boolean,
     val frontCompatWarning: Boolean,
-    val rearCompatWarning: Boolean
+    val rearCompatWarning: Boolean,
+    val frontSidewallWarning: Boolean = false,
+    val rearSidewallWarning: Boolean = false
 ) {
     val hasAnyWarning: Boolean
-        get() = frontHooklessWarning || rearHooklessWarning || frontCompatWarning || rearCompatWarning
+        get() = hasFrontWarning || hasRearWarning
 
     val hasFrontWarning: Boolean
-        get() = frontHooklessWarning || frontCompatWarning
+        get() = frontHooklessWarning || frontCompatWarning || frontSidewallWarning
 
     val hasRearWarning: Boolean
-        get() = rearHooklessWarning || rearCompatWarning
+        get() = rearHooklessWarning || rearCompatWarning || rearSidewallWarning
 }
 
 sealed interface WatchSnapshotLoadState {

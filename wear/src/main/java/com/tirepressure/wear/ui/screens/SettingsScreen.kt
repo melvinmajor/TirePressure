@@ -77,6 +77,7 @@ fun SettingsScreen(
     accentColor: Color,
     isPhoneConnected: Boolean,
     versionName: String = BuildConfig.VERSION_NAME,
+    phoneAppVersion: String? = null,
     nowEpochMsOverride: Long? = null,
     initialScrollIndex: Int = 0,
     onManualSyncClick: suspend () -> Unit,
@@ -359,6 +360,17 @@ fun SettingsScreen(
                         color = WearTextSecondary,
                         textAlign = TextAlign.Center
                     )
+                    if (!phoneAppVersion.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.wear_settings_phone_version_format, phoneAppVersion),
+                            fontFamily = Inter,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.sp,
+                            color = WearTextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }

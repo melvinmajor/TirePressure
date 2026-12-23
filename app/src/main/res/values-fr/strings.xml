@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">TirePressure</string>
-    <string name="app_tagline">Calculateur haute précision pour Route, Gravel &amp; VTT</string>
     
     <!-- Navigation -->
-    <string name="nav_bikes">Mes Vélos</string>
     <string name="nav_settings">Paramètres</string>
     
     <!-- Onboarding -->
@@ -28,16 +26,13 @@
     <string name="overview_add_config">Ajouter une configuration</string>
     <string name="overview_no_bikes">Aucun vélo pour le moment</string>
     <string name="overview_no_bikes_desc">Ajoutez votre premier vélo pour générer instantanément vos pressions optimales selon les conditions de surface.</string>
-    <string name="onboarding_weight_error">Veuillez entrer un poids valide (30 à 200 kg)</string>
     <string name="overview_dry">Sec</string>
     <string name="overview_wet">Humide</string>
     <string name="overview_snow">Boue</string>
     
     <!-- Vélo & Config -->
     <string name="bike_name_label">Nom du vélo</string>
-    <string name="bike_discipline">Discipline</string>
     <string name="bike_weight">Poids du vélo</string>
-    <string name="config_name_label">Nom de la configuration</string>
     <string name="config_default_name">Configuration principale</string>
     <string name="luggage_weight">Bagages / Équipement habituel</string>
     <string name="wheel_front">Roue Avant</string>
@@ -47,7 +42,6 @@
     <string name="rim_type">Type de jante</string>
     <string name="tire_casing">Carcasse du pneu</string>
     <string name="wheel_diameter">Diamètre de roue</string>
-    <string name="mullet_mode">Configuration Mullet / MX</string>
     <string name="mullet_mode_same">Identique (Av &amp; Ar)</string>
     <string name="mullet_mode_mixed">Mullet (Av ≠ Ar)</string>
     <string name="mullet_front_diameter">Diamètre Roue Avant</string>
@@ -58,15 +52,10 @@
     <!-- Actions -->
     <string name="action_add">Ajouter</string>
     <string name="action_save">Enregistrer</string>
-    <string name="action_edit">Modifier</string>
     <string name="action_delete">Supprimer</string>
-    <string name="action_duplicate">Dupliquer</string>
     <string name="action_create">Créer</string>
     <string name="action_cancel">Annuler</string>
-    <string name="action_confirm">Confirmer</string>
     <string name="action_copy_pressures">Copier les pressions</string>
-    <string name="action_copied">Pressions copiées !</string>
-    <string name="action_clear">Effacer</string>
     <string name="action_more_options">Plus d\'options</string>
     <string name="action_expand">Développer</string>
     <string name="action_collapse">Réduire</string>
@@ -97,7 +86,6 @@
 
     <!-- Catégories de vélos -->
     <string name="bike_category_label">Catégorie du vélo</string>
-    <string name="bike_category_desc">Route, Gravel, VTT ou Vélotaf</string>
     <string name="category_road">Route</string>
     <string name="category_gravel">Gravel</string>
     <string name="category_mtb">VTT</string>
@@ -133,17 +121,9 @@
     <string name="settings_lang_it">Italiano</string>
     <string name="settings_lang_es">Español</string>
     <string name="settings_lang_pt">Português</string>
-    <string name="settings_units">Unités de mesure</string>
     <string name="settings_mass_unit">Unité de poids</string>
     <string name="settings_pressure_unit">Unité de pression</string>
     <string name="settings_backup">Sauvegarde &amp; Restauration</string>
-    <string name="settings_export">Exporter les données (JSON)</string>
-    <string name="settings_import">Importer les données (JSON)</string>
-    <string name="settings_reset">Réinitialiser l\'application</string>
-    <string name="settings_about">À propos &amp; Confidentialité</string>
-    <string name="settings_privacy_badge">100% Hors-ligne • Aucune donnée partagée</string>
-    <string name="settings_reset_confirm_title">Réinitialiser toutes les données ?</string>
-    <string name="settings_reset_confirm_msg">Tous vos vélos et vos réglages enregistrés seront effacés.</string>
 
     <!-- Widgets -->
     <string name="widget_single_bike_name">Vélo &amp; Profils</string>
@@ -159,8 +139,6 @@
     <string name="widget_config_apply">Appliquer le widget</string>
     <string name="widget_front_abbr">AV</string>
     <string name="widget_rear_abbr">AR</string>
-    <string name="widget_front_full">Avant</string>
-    <string name="widget_rear_full">Arrière</string>
     <string name="widget_no_bikes">Aucun vélo enregistré</string>
     <string name="widget_no_bikes_desc">Ouvrez TirePressure pour enregistrer votre premier vélo.</string>
     <string name="widget_tap_to_open">Touchez pour ouvrir l\'app</string>
@@ -186,33 +164,19 @@
     <string name="unit_bar">bar</string>
     <string name="unit_psi">psi</string>
     <string name="unit_kpa">kPa</string>
-    <string name="tire_width_unit">Unité de largeur</string>
 
     <!-- Affichage des conditions de surface -->
     <string name="settings_surfaces_title">Conditions de surface calculées</string>
-    <string name="settings_surfaces_desc">Choisissez les conditions de surface à calculer et afficher. Le sec est toujours inclus.</string>
-    <string name="setup_surfaces_title">Conditions de surface calculées</string>
-    <string name="setup_surfaces_desc">Choisissez les conditions de surface à afficher pour ce profil (à minima le sec).</string>
-    <string name="surface_dry_mandatory">Sec (Obligatoire)</string>
-    <string name="surface_wet_label">Humide</string>
-    <string name="surface_snow_label">Boue</string>
-    <string name="surfaces_count_3">3 conditions : Sec, Humide et Boue</string>
-    <string name="surfaces_count_2_wet">2 conditions : Sec et Humide</string>
-    <string name="surfaces_count_2_snow">2 conditions : Sec et Boue</string>
-    <string name="surfaces_count_1">1 condition : Sec uniquement</string>
 
     <!-- Confirmations de suppression -->
     <string name="delete_bike_dialog_title">Supprimer ce vélo ?</string>
     <string name="delete_bike_dialog_msg">Êtes-vous sûr de vouloir supprimer « %1$s » ? Tous les profils et configurations de ce vélo seront définitivement effacés.</string>
     <string name="delete_bike_button">Supprimer le vélo</string>
-    <string name="delete_bike_danger_zone">Zone de danger</string>
-    <string name="delete_bike_danger_desc">Supprimer définitivement ce vélo et l\'ensemble de ses configurations de votre garage.</string>
     <string name="delete_setup_dialog_title">Supprimer cette configuration ?</string>
     <string name="delete_setup_dialog_msg">Êtes-vous sûr de vouloir supprimer le profil « %1$s » ?</string>
     <string name="delete_setup_button">Supprimer la configuration</string>
 
     <!-- Chaînes supplémentaires Overview -->
-    <string name="overview_rider_label">Cycliste :</string>
     <string name="overview_pressures_display_in">Pressions en :</string>
     <string name="overview_bike_weight">%1$s %2$s</string>
     <string name="overview_config_count_one">1 config</string>
@@ -224,7 +188,6 @@
     <string name="overview_duplicate_setup">Dupliquer cette config</string>
     <string name="overview_collapse_bike">Réduire le vélo</string>
     <string name="overview_expand_bike">Développer le vélo</string>
-    <string name="overview_badge_default">Vélo favori</string>
     <string name="overview_badge_favorite">Vélo favori</string>
     <string name="overview_set_as_favorite">Définir comme favori</string>
     <string name="overview_remove_favorite">Retirer des favoris</string>
@@ -232,7 +195,6 @@
     <string name="overview_toast_copied">Pressions copiées !</string>
     <string name="overview_toast_setup_created">Configuration « %1$s » créée !</string>
     <string name="overview_toast_bike_updated">Vélo mis à jour !</string>
-    <string name="overview_subtitle">Modèle pneumatique • Multi-Surfaces</string>
     <string name="overview_view_simplified">Vue simplifiée</string>
     <string name="overview_view_detailed">Vue détaillée</string>
     <string name="bike_edit_live_preview_title">Pressions calculées en direct</string>
@@ -246,7 +208,6 @@
     <string name="bike_general_info_section">Informations Générales</string>
     <string name="bike_general_info_readonly_notice">Ces informations sont partagées par tous les profils de ce vélo. Pour les modifier, utilisez l\'option « Modifier les informations du vélo » sur l\'accueil.</string>
     <string name="bike_is_default_checkbox">Définir comme vélo favori</string>
-    <string name="bike_is_favorite_checkbox">Définir comme vélo favori</string>
     <string name="bike_setups_section_title">Configurations de Roues &amp; Pneus (%1$d)</string>
     <string name="bike_setups_section_desc">Un vélo peut posséder plusieurs configurations selon vos sorties.</string>
     <string name="bike_setup_name_label">Nom de cette configuration</string>
@@ -293,7 +254,6 @@
 
     <!-- Disposition par défaut de l'écran Aperçu -->
     <string name="settings_default_overview_title">Vue par défaut de l\'écran Aperçu</string>
-    <string name="settings_default_overview_desc">Choisissez si TirePressure s\'ouvre en vue Détaillée ou Compacte.</string>
     <string name="overview_mode_detailed">Détaillée</string>
     <string name="overview_mode_compact">Compacte</string>
 
@@ -305,18 +265,9 @@
 
     <!-- Chaînes supplémentaires Dialogue Ajout Configuration -->
     <string name="add_setup_discipline_title">Discipline / Pratique pour ce profil :</string>
-    <string name="add_setup_summary_title">Caractéristiques du profil créé :</string>
-    <string name="add_setup_summary_rider">Poids cycliste de référence : %1$s %2$s</string>
-    <string name="add_setup_summary_bike">Poids vélo : %1$s %2$s</string>
-    <string name="add_setup_summary_luggage">Poids bagages : %1$s %2$s</string>
-    <string name="add_setup_summary_front_wheel">Jante avant : %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_front_tire">Pneu avant : %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_wheel">Jante arrière : %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_tire">Pneu arrière : %1$s mm (%2$s)</string>
 
     <!-- Clés localisées manquantes -->
     <string name="onboarding_skip">Passer</string>
-    <string name="onboarding_done">Terminé</string>
     <string name="unit_inch_abbr">po</string>
     <string name="overview_duplicate_suffix">(copie)</string>
     <string name="settings_reset_success">Toutes les données ont été réinitialisées.</string>
@@ -335,7 +286,6 @@
 
     <!-- Couleur d'accentuation -->
     <string name="settings_accent_color_title">Couleur d\'accentuation</string>
-    <string name="settings_accent_color_desc">Personnalisez la couleur d\'accent de l\'interface.</string>
     <string name="accent_color_lime">Vert lime (original)</string>
     <string name="accent_color_blue">Bleu ciel</string>
     <string name="accent_color_orange">Orange pastel</string>
@@ -347,7 +297,6 @@
     <string name="settings_scroll_more">Faites défiler</string>
     <!-- Répartition de la disposition à 2 volets -->
     <string name="settings_two_pane_split_title">Disposition à 2 volets par défaut</string>
-    <string name="settings_two_pane_split_desc">Choisissez la répartition de l\'écran entre la liste des vélos et le volet de détail sur les grands écrans et appareils pliables.</string>
     <string name="two_pane_split_forty_sixty" formatted="false">40% - 60%</string>
     <string name="two_pane_split_half" formatted="false">50% - 50%</string>
 
@@ -367,18 +316,6 @@
     <string name="whats_new_dialog_title">Nouveautés</string>
     <string name="whats_new_button_open">Nouveautés de %1$s</string>
     <string name="whats_new_got_it">Compris</string>
-    <string name="whats_new_item_surfaces_title">Conditions de surface</string>
-    <string name="whats_new_item_surfaces_desc">Clarifiées en Sec, Humide et Boue avec des icônes adaptées.</string>
-    <string name="whats_new_item_default_setup_title">Profil par défaut</string>
-    <string name="whats_new_item_default_setup_desc">Définissez n\'importe quel profil par défaut (★) depuis le menu 3 points.</string>
-    <string name="whats_new_item_favorites_title">Vélos favoris</string>
-    <string name="whats_new_item_favorites_desc">Filtrez l\'Aperçu et les widgets par favoris, en mode unique ou multiple.</string>
-    <string name="whats_new_item_lightmenu_title">Menus interactifs LightMenu</string>
-    <string name="whats_new_item_lightmenu_desc">Nouveaux menus tactiles avec sélection par maintien et glissement.</string>
-    <string name="whats_new_item_setup_edit_title">Sélecteur &amp; unités conservés</string>
-    <string name="whats_new_item_setup_edit_desc">Menu déroulant des profils à l\'édition et mémorisation de l\'unité mm/pouce.</string>
-    <string name="whats_new_item_adaptive_title">Affichage adaptatif Pliables &amp; Tablettes</string>
-    <string name="whats_new_item_adaptive_desc" formatted="false">Partage 50% - 50% sur pliables, écran Aperçu en pleine largeur au repos et mode portrait 1 volet conservant les saisies.</string>
 
     <!-- v1.4.0.0 Fonctionnalités Adaptatives Tier 1 (Mode Atelier, Raccourcis clavier, Glisser-déposer, Multi-fenêtre) -->
     <string name="workshop_mode_title">Mode Atelier</string>
@@ -410,35 +347,53 @@
     <string name="tooltip_dismiss">Ignorer</string>
 
     <!-- v1.4.0.0 Nouveautés -->
-    <string name="whats_new_140_glass_title">Liquid Glass 2.0 &amp; Lumen 1.3</string>
-    <string name="whats_new_140_glass_desc">Contrôles flottants Liquid Glass, menus LightMenu translucides et dialogues dépolis mats.</string>
-    <string name="whats_new_140_postures_title">Mode Atelier Tabletop &amp; Livre</string>
-    <string name="whats_new_140_postures_desc">Grands compteurs mains libres en posture Tabletop ou à la demande sur tablettes/pliables, et mode Livre.</string>
-    <string name="whats_new_140_desktop_title">Clavier, Souris &amp; Infobulles</string>
-    <string name="whats_new_140_desktop_desc">Survol interactif, infobulles, touche Échap et aide des raccourcis (Ctrl+/).</string>
-    <string name="whats_new_140_drag_window_title">Glisser-Déposer &amp; Multi-fenêtre</string>
-    <string name="whats_new_140_drag_window_desc">Glissez vos pressions vers une app, importez un JSON par dépôt et ouvrez une 2e fenêtre.</string>
-    <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Stabilité</string>
-    <string name="whats_new_140_api37_desc">Cible Android 17, conformité adaptative Tier 1 et conservation d\'état des widgets.</string>
 
     <!-- v1.4.1.0 Nouveautés -->
-    <string name="whats_new_141_languages_title">5 Nouvelles Langues</string>
-    <string name="whats_new_141_languages_desc">Néerlandais, allemand, italien, espagnol et portugais rejoignent le français et l\'anglais (7 langues au total).</string>
-    <string name="whats_new_141_picker_title">Menus déroulants repensés</string>
-    <string name="whats_new_141_picker_desc">Sélecteurs unifiés dans toute l\'app avec menus Liquid Glass translucides, chevron animé, détails contextuels et défilement fluide des libellés longs.</string>
-    <string name="whats_new_141_offline_title">100% Hors-ligne &amp; Widgets</string>
-    <string name="whats_new_141_offline_desc">Les 7 langues sont intégrées hors-ligne sur tous les écrans, widgets et paramètres de langue par app.</string>
-    <string name="whats_new_141_optim_title">Optimisation mémoire &amp; performances</string>
-    <string name="whats_new_141_optim_desc">Optimisation R8 renforcée, empreinte mémoire des images réduite de 99 % et mises à jour en arrière-plan adaptées au cycle de vie.</string>
-    <string name="whats_new_141_algo_title">Nouveau moteur pneumatique continu</string>
-    <string name="whats_new_141_algo_desc">Modèle volumétrique en unités SI avec étalonnage continu ETRTO des jantes (sans sauts brusques entre largeurs) et alertes hookless sans angle mort.</string>
     <string name="unsaved_changes_workshop_title">Modifications non enregistrées</string>
     <string name="unsaved_changes_workshop_message">Vous avez des modifications non enregistrées sur ce vélo ou cette configuration. Ouvrir le mode Atelier les annulera. Voulez-vous continuer ?</string>
     <string name="unsaved_changes_workshop_confirm">Ouvrir l\'Atelier</string>
     <string name="unsaved_changes_workshop_stay">Continuer l\'édition</string>
     <!-- v1.5.0.0 Nouveautés -->
-    <string name="whats_new_150_wear_title">Application compagnon Wear OS</string>
-    <string name="whats_new_150_wear_desc">Consultez vos vélos synchronisés, configurations, conditions de surface activées et alertes hookless directement au poignet, avec le style Liquid Glass et votre couleur d\'accentuation.</string>
-    <string name="whats_new_150_tile_title">Tuile Wear OS instantanée</string>
-    <string name="whats_new_150_tile_desc">Ajoutez la tuile TirePressure à votre montre pour voir vos pressions Avant/Arrière en un coup d\'œil et changer de surface d\'un simple toucher.</string>
+
+    <!-- v1.5.1.0 Alertes de sécurité & Nouveautés -->
+    <string name="warning_badge_hookless">⚠️ Max Hookless</string>
+    <string name="warning_badge_compat">⚠️ Jante/Pneu</string>
+    <string name="warning_badge_both">⚠️ Limite &amp; Taille</string>
+    <string name="warning_hookless_capped_detail">Limite hookless atteinte (plafonnée à %1$s)</string>
+    <string name="warning_compat_detail">Incompatibilité jante / pneu (ETRTO : %1$s–%2$s mm)</string>
+    <string name="warning_compat_wide_aero">Incompatibilité jante / pneu pour Wide Aero Hookless</string>
+    <string name="workshop_hookless_warning_dynamic">Limite hookless atteinte — plafonnée à %1$s</string>
+    <string name="workshop_compat_warning">Largeur jante / pneu hors plage ETRTO</string>
+    <string name="bike_save_blocked_compat_mismatch">Corrigez l\'incompatibilité jante / pneu avant d\'enregistrer.</string>
+    <string name="whats_new_151_engine_title">Moteur Pneumatique v2 &amp; Ressenti</string>
+    <string name="whats_new_151_engine_desc" formatted="false">Équilibre par essieu, bagages à l’arrière, calibration VTT Plus, boue/neige et curseur de ressenti -10% à +10% par configuration.</string>
+    <string name="whats_new_151_safety_title">Plafonds, Limites Flanc &amp; Validations</string>
+    <string name="whats_new_151_safety_desc">Plafond ETRTO hookless, limites min/max imprimées sur le pneu, validation numérique complète et alertes rouges unifiées.</string>
+    <string name="whats_new_151_wear_title">Sync Wear OS &amp; Raccourcis Lanceur</string>
+    <string name="whats_new_151_wear_desc">Paramètres montre avec version téléphone synchronisée et raccourcis adaptatifs pour vélos favoris, Mode Atelier, vues compacte et détaillée.</string>
+
+    <!-- v1.5.1.0 validation, feel bias, sidewall limits & launcher shortcuts -->
+    <string name="validation_rider_weight_range">Saisissez un poids cycliste entre %1$s et %2$s %3$s.</string>
+    <string name="validation_bike_weight_range">Saisissez un poids vélo entre %1$s et %2$s %3$s.</string>
+    <string name="validation_luggage_weight_range">Saisissez un poids bagages entre 0 et %1$s %2$s.</string>
+    <string name="validation_tire_width_range">Saisissez une largeur de pneu entre %1$s et %2$s %3$s.</string>
+    <string name="validation_rim_width_range">Saisissez une largeur interne de jante entre %1$s et %2$s mm.</string>
+    <string name="validation_rim_wider_than_tire">La jante interne doit être plus étroite que le pneu.</string>
+    <string name="validation_sidewall_pressure_range">Saisissez des limites flanc entre %1$s et %2$s %3$s.</string>
+    <string name="validation_sidewall_min_ge_max">La pression minimale du flanc doit être inférieure au maximum.</string>
+    <string name="bike_save_blocked_validation_bounds">Corrigez les valeurs hors limites avant d’enregistrer.</string>
+    <string name="setup_feel_bias_title">Préférence de ressenti</string>
+    <string name="setup_feel_bias_plush">Souple (-10%)</string>
+    <string name="setup_feel_bias_balanced">Équilibré</string>
+    <string name="setup_feel_bias_firm">Ferme (+10%)</string>
+    <string name="setup_feel_bias_reset">Réinitialiser</string>
+    <string name="tire_sidewall_limits_title">Limites flanc pneu (optionnel)</string>
+    <string name="tire_sidewall_min_label">Min</string>
+    <string name="tire_sidewall_max_label">Max</string>
+    <string name="warning_sidewall_max_capped">Plafonnée au max flanc pneu (%1$s).</string>
+    <string name="warning_sidewall_min_raised">Relevée au min flanc pneu (%1$s).</string>
+    <string name="warning_badge_sidewall">Limite flanc</string>
+    <string name="shortcut_launcher_workshop">Mode Atelier</string>
+    <string name="shortcut_launcher_overview_compact">Vue compacte</string>
+    <string name="shortcut_launcher_overview_detailed">Vue détaillée</string>
 </resources>

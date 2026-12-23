@@ -97,7 +97,8 @@ private class SingleBikeSetupsRemoteViewsFactory(
             frontTire = setup.frontTire,
             rearTire = setup.rearTire,
             frontWheel = setup.frontWheel,
-            rearWheel = setup.rearWheel
+            rearWheel = setup.rearWheel,
+            pressureBiasPercent = setup.pressureBiasPercent
         )
 
         val dryRes = calculator.calculate(baseInput.copy(surfaceCondition = SurfaceCondition.DRY))
@@ -114,7 +115,7 @@ private class SingleBikeSetupsRemoteViewsFactory(
             locContext.getString(effectiveStyle.labelRes).uppercase(targetLocale)
         )
         views.setTextColor(R.id.setup_item_style_badge, styleColorInt)
-        views.setViewVisibility(R.id.setup_item_warning, if (dryRes.hasHooklessWarning) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.setup_item_warning, if (dryRes.hasAnyWarning) View.VISIBLE else View.GONE)
 
         views.setTextViewText(R.id.setup_front_abbr, locContext.getString(R.string.widget_front_abbr))
         views.setTextColor(R.id.setup_front_abbr, accentColorInt)

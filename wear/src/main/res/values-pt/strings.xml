@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Aro / pneu incompatível</string>
     <string name="wear_warning_short">Verificar limite</string>
 
-    <string name="wear_sync_title">Sincronizar</string>
     <string name="wear_sync_message">Abra o TirePressure no celular para sincronizar suas bikes</string>
     <string name="wear_sync_button">Sincronizar agora</string>
-    <string name="wear_sync_open_phone">Abrir no celular</string>
     <string name="wear_sync_requested">Pedido enviado…</string>
     <string name="wear_tile_tap_to_open">Toque para abrir</string>
     <string name="wear_tile_sync_needed">Abrir no celular</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Roxo real</string>
     <string name="wear_accent_monochrome">Monocromático</string>
     <string name="wear_settings_version_format">App Wear OS | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Celular | v%1$s</string>
 </resources>

@@ -12,8 +12,6 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,20 +21,10 @@ import androidx.compose.ui.unit.dp
 import com.tirepressure.app.R
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.util.UnitConverter
+import com.tirepressure.app.domain.calculator.TirePressureValidator
 import com.tirepressure.app.domain.model.BikeCategory
 import com.tirepressure.app.domain.model.BikeProfile
 import com.tirepressure.app.ui.overview.EditBikeDraft
-
-private val BikeCategorySaver: Saver<BikeCategory, String> = Saver(
-    save = { it.name },
-    restore = {
-        try {
-            BikeCategory.valueOf(it)
-        } catch (_: Exception) {
-            BikeCategory.ROAD
-        }
-    }
-)
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -183,11 +171,20 @@ fun EditBikeDialog(
                 )
 
                 // 5. Poids du vélo
+                val minBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MIN_BIKE_WEIGHT_KG, massUnit), 1)
+                val maxBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MAX_BIKE_WEIGHT_KG, massUnit), 1)
+                val bikeWeightRangeError = stringResource(id = R.string.validation_bike_weight_range, minBikeW, maxBikeW, massUnit.symbol)
                 NumberInputField(
                     value = draft.weightInput,
-                    onValueChange = { onDraftChange(draft.copy(weightInput = it)) },
+                    onValueChange = { input ->
+                        val parsed = input.toDoubleOrNull()?.let { UnitConverter.toKg(it, massUnit) }
+                        val err = if (TirePressureValidator.validateBikeWeightKg(parsed) != null) bikeWeightRangeError else null
+                        onDraftChange(draft.copy(weightInput = input, weightError = err))
+                    },
                     label = stringResource(id = R.string.bike_weight),
-                    suffix = massUnit.symbol
+                    suffix = massUnit.symbol,
+                    isError = draft.weightError != null,
+                    errorMessage = draft.weightError
                 )
 
                 // 6. Vélo par défaut
@@ -218,6 +215,9 @@ fun EditBikeDialog(
         },
         confirmButton = {
             val nameRequiredError = stringResource(id = R.string.bike_name_required_error)
+            val minBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MIN_BIKE_WEIGHT_KG, massUnit), 1)
+            val maxBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MAX_BIKE_WEIGHT_KG, massUnit), 1)
+            val bikeWeightRangeError = stringResource(id = R.string.validation_bike_weight_range, minBikeW, maxBikeW, massUnit.symbol)
             Button(
                 onClick = {
                     if (draft.name.isBlank()) {
@@ -225,7 +225,11 @@ fun EditBikeDialog(
                         return@Button
                     }
                     val enteredWeight = draft.weightInput.toDoubleOrNull()
-                    val weightKg = if (enteredWeight != null) UnitConverter.toKg(enteredWeight, massUnit) else originalBike.bikeWeightKg
+                    val weightKg = enteredWeight?.let { UnitConverter.toKg(it, massUnit) }
+                    if (TirePressureValidator.validateBikeWeightKg(weightKg) != null) {
+                        onDraftChange(draft.copy(weightError = bikeWeightRangeError))
+                        return@Button
+                    }
                     val year = draft.yearInput.toIntOrNull()
                     val updated = originalBike.copy(
                         name = draft.name.trim(),
@@ -234,7 +238,7 @@ fun EditBikeDialog(
                         year = year,
                         frameSize = draft.frameSize.trim(),
                         category = draft.category,
-                        bikeWeightKg = weightKg,
+                        bikeWeightKg = weightKg!!,
                         isDefault = draft.isDefault
                     )
                     onConfirm(updated)

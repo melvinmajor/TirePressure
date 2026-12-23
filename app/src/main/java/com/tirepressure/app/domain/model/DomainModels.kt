@@ -8,7 +8,9 @@ import java.util.UUID
 data class TireConfig(
     val widthMm: Double,
     val casing: TireCasing = TireCasing.STANDARD,
-    val isWidthInInches: Boolean? = null
+    val isWidthInInches: Boolean? = null,
+    val minPressureBar: Double? = null,
+    val maxPressureBar: Double? = null
 ) {
     /**
      * Résout l'unité d'affichage de largeur de pneu pour ce pneu :
@@ -64,7 +66,8 @@ data class WheelSetup(
     val isDefault: Boolean = false,
     val showDry: Boolean = true,
     val showWet: Boolean = true,
-    val showSnow: Boolean = true
+    val showSnow: Boolean = true,
+    val pressureBiasPercent: Int = 0
 ) {
     fun getEffectiveRideStyle(bikeCategory: BikeCategory): RideStyle =
         rideStyle ?: bikeCategory.defaultRideStyle
@@ -130,7 +133,8 @@ data class PressureCalculationInput(
     val frontTire: TireConfig,
     val rearTire: TireConfig,
     val frontWheel: WheelConfig,
-    val rearWheel: WheelConfig
+    val rearWheel: WheelConfig,
+    val pressureBiasPercent: Int = 0
 ) {
     val totalWeightKg: Double
         get() = riderWeightKg + bikeWeightKg + luggageWeightKg
@@ -144,8 +148,19 @@ data class WheelPressureResult(
     val pressureKpa: Double,
     val isHooklessExceeded: Boolean,
     val hooklessMaxThresholdBar: Double?,
-    val isIncompatibleRimTire: Boolean
-)
+    val isIncompatibleRimTire: Boolean,
+    val uncappedPressureMbar: Double = pressureMbar,
+    val minSafeThresholdBar: Double? = null,
+    val compatibleTireMinMm: Double? = null,
+    val compatibleTireMaxMm: Double? = null,
+    val isSidewallMaxExceeded: Boolean = false,
+    val isSidewallMinUnderflow: Boolean = false,
+    val sidewallMaxBar: Double? = null,
+    val sidewallMinBar: Double? = null
+) {
+    val hasAnyWarning: Boolean
+        get() = isHooklessExceeded || isIncompatibleRimTire || isSidewallMaxExceeded || isSidewallMinUnderflow
+}
 
 @Serializable
 data class PressureCalculationResult(
@@ -155,8 +170,40 @@ data class PressureCalculationResult(
     val rideStyle: RideStyle,
     val surfaceCondition: SurfaceCondition,
     val hasHooklessWarning: Boolean,
-    val hasCompatibilityWarning: Boolean
-)
+    val hasCompatibilityWarning: Boolean,
+    val hasSidewallMaxWarning: Boolean = false,
+    val hasSidewallMinWarning: Boolean = false
+) {
+    val hasAnyWarning: Boolean
+        get() = hasHooklessWarning || hasCompatibilityWarning || hasSidewallMaxWarning || hasSidewallMinWarning
+
+    /**
+     * Returns the lowest exceeded hookless ceiling (in bar) across front/rear wheels, if any.
+     */
+    val activeHooklessMaxThresholdBar: Double?
+        get() = listOfNotNull(
+            front.hooklessMaxThresholdBar.takeIf { front.isHooklessExceeded },
+            rear.hooklessMaxThresholdBar.takeIf { rear.isHooklessExceeded }
+        ).minOrNull()
+
+    /**
+     * Returns the lowest exceeded printed tire sidewall maximum (in bar) across front/rear wheels, if any.
+     */
+    val activeSidewallMaxThresholdBar: Double?
+        get() = listOfNotNull(
+            front.sidewallMaxBar.takeIf { front.isSidewallMaxExceeded },
+            rear.sidewallMaxBar.takeIf { rear.isSidewallMaxExceeded }
+        ).minOrNull()
+
+    /**
+     * Returns the highest underflowed printed tire sidewall minimum (in bar) across front/rear wheels, if any.
+     */
+    val activeSidewallMinThresholdBar: Double?
+        get() = listOfNotNull(
+            front.sidewallMinBar.takeIf { front.isSidewallMinUnderflow },
+            rear.sidewallMinBar.takeIf { rear.isSidewallMinUnderflow }
+        ).maxOrNull()
+}
 
 data class SetupMultiSurfaceResult(
     val setup: WheelSetup,
@@ -170,9 +217,21 @@ data class BikeOverviewData(
     val setupsWithPressures: List<SetupMultiSurfaceResult>
 )
 
+enum class ValidationErrorCode {
+    RIDER_WEIGHT_OUT_OF_RANGE,
+    BIKE_WEIGHT_OUT_OF_RANGE,
+    LUGGAGE_WEIGHT_OUT_OF_RANGE,
+    TIRE_WIDTH_OUT_OF_RANGE,
+    RIM_WIDTH_OUT_OF_RANGE,
+    RIM_WIDER_THAN_TIRE,
+    SIDEWALL_PRESSURE_INVALID,
+    SIDEWALL_MIN_GE_MAX
+}
+
 data class ValidationError(
     val field: String,
-    val message: String
+    val message: String,
+    val code: ValidationErrorCode? = null
 )
 
 data class ValidationResult(

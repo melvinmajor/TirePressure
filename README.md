@@ -124,14 +124,14 @@ TirePressure is localized across 7 languages: **English, French, Dutch, German, 
 
 ## 📐 Tire Pressure Calculation Engine
 
-TirePressure runs an **independent, open-source SI-metric pneumatic volume model** (`bar`, `kg`, `mm`) 100% offline:
+TirePressure runs an **independent, open-source SI-metric pneumatic volume model (Engine v2)** (`bar`, `kg`, `mm`) 100% offline:
 
-- **Volumetric Base Scaling:** Computes baseline pressure from wheel bead-seat diameter, effective inflated tire width, total system mass ($\text{Rider} + \text{Bike} + \text{Luggage}$), and a `0.94 / 1.00` front/rear axle ratio.
-- **Continuous ETRTO Rim Calibration:** Adjusts effective tire casing width smoothly via piecewise-linear interpolation across nominal ISO/ETRTO rim widths—eliminating discrete step jumps between tire sizes.
-- **Equipment & Terrain Modifiers:** Applies calibrated factors for all 9 riding disciplines, rim bed types (*Hookless, Hooked, Tubes, Tubular, Wide Aero Hookless*), tire casings, and surfaces (*Dry 100%, Wet 90%, Snow/Mud 50%*).
-- **Safety Guards:** Enforces gap-free ETRTO hookless pressure ceilings (`5.5` down to `1.5 bar`) and ISO 5775 rim-to-tire compatibility checks.
+- **Per-Axle Dynamic Load & Volumetric Scaling:** Computes independent front and rear wheel loads from discipline posture/transfer balance and rear-biased luggage (`25% / 75%`), combined with bead-seat diameter, effective inflated tire width, and a `0.58` load-deflection exponent.
+- **Continuous ETRTO 2024 Rim Calibration:** Adjusts effective tire casing width smoothly via piecewise-linear interpolation across nominal ISO/ETRTO measuring-rim widths (repaired for modern MTB & Plus `2.6"–3.0"` tires) with bounded rim delta (`±15 mm`).
+- **Discipline-Aware Modifiers & Comfort Floors:** Applies calibrated factors for all 9 disciplines, rim bed types, tire casings, and realistic **Dry / Wet / Mud (or Fat-Bike Snow)** surfaces, plus a high-pressure road surface-impedance soft knee (`> 5.5 bar`) and physical minimum bead-retention floor.
+- **Safety-First Guards (Option A):** Caps hookless recommendations safely at the gap-free ETRTO ceiling (`5.5` down to `1.5 bar`) while surfacing hookless and gap-free `13–110 mm` ETRTO 2024 rim-to-tire compatibility alerts across Overview, Edit Setup, Workshop Mode, Home Screen widgets, and Wear OS.
 
-For the full mathematical equations, continuous rim-width curve, multiplier tables, and worked examples, see **[ALGORITHM.md](ALGORITHM.md)**.
+For the full mathematical equations, continuous rim-width & compatibility curves, multiplier tables, and worked examples, see **[ALGORITHM.md](ALGORITHM.md)**.
 
 ## 🛠️ Tech Stack & Architecture
 

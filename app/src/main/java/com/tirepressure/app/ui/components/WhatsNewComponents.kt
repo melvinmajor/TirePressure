@@ -15,10 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Watch
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,19 +48,19 @@ private data class WhatsNewHighlight(
 
 private val LATEST_HIGHLIGHTS = listOf(
     WhatsNewHighlight(
+        icon = Icons.Default.Speed,
+        titleRes = R.string.whats_new_151_engine_title,
+        descRes = R.string.whats_new_151_engine_desc
+    ),
+    WhatsNewHighlight(
+        icon = Icons.Default.Warning,
+        titleRes = R.string.whats_new_151_safety_title,
+        descRes = R.string.whats_new_151_safety_desc
+    ),
+    WhatsNewHighlight(
         icon = Icons.Default.Watch,
-        titleRes = R.string.whats_new_150_wear_title,
-        descRes = R.string.whats_new_150_wear_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.Widgets,
-        titleRes = R.string.whats_new_150_tile_title,
-        descRes = R.string.whats_new_150_tile_desc
-    ),
-    WhatsNewHighlight(
-        icon = Icons.Default.CheckCircle,
-        titleRes = R.string.whats_new_141_algo_title,
-        descRes = R.string.whats_new_141_algo_desc
+        titleRes = R.string.whats_new_151_wear_title,
+        descRes = R.string.whats_new_151_wear_desc
     )
 )
 

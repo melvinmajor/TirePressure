@@ -235,7 +235,7 @@ fun TabletopWorkshopScreen(
             } else {
                 12.dp
             }
-            val topHalfHeightDp = if (hasValidHingeSplit && rawHingeTopDp != null) {
+            val topHalfHeightDp = if (hasValidHingeSplit) {
                 rawHingeTopDp
             } else {
                 (totalHeightDp - hingeGapDp) * 0.52f
@@ -421,7 +421,7 @@ fun TabletopWorkshopScreen(
                                 pressureValue = activeSurfaceResult?.let { state.pressureUnit.format(it.front.pressureMbar) } ?: "—",
                                 unitSymbol = state.pressureUnit.symbol,
                                 tireSummary = frontTireSummary,
-                                isWarning = activeSurfaceResult?.front?.isHooklessExceeded == true,
+                                isWarning = activeSurfaceResult?.front?.hasAnyWarning == true,
                                 readableContentColor = readableContentColor,
                                 isDark = isDark,
                                 colors = accentCardColors,
@@ -435,7 +435,7 @@ fun TabletopWorkshopScreen(
                                 pressureValue = activeSurfaceResult?.let { state.pressureUnit.format(it.rear.pressureMbar) } ?: "—",
                                 unitSymbol = state.pressureUnit.symbol,
                                 tireSummary = rearTireSummary,
-                                isWarning = activeSurfaceResult?.rear?.isHooklessExceeded == true,
+                                isWarning = activeSurfaceResult?.rear?.hasAnyWarning == true,
                                 readableContentColor = readableContentColor,
                                 isDark = isDark,
                                 colors = accentCardColors,
@@ -478,9 +478,33 @@ fun TabletopWorkshopScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         if (activeSurfaceResult?.hasHooklessWarning == true) {
+                            val capBar = activeSurfaceResult.activeHooklessMaxThresholdBar
+                            val hooklessMessage = if (capBar != null) {
+                                val capLabel = "${state.pressureUnit.format(capBar * 1000.0)} ${state.pressureUnit.symbol}"
+                                stringResource(id = R.string.workshop_hookless_warning_dynamic, capLabel)
+                            } else {
+                                stringResource(id = R.string.workshop_hookless_warning)
+                            }
+                            WarningCard(message = hooklessMessage)
+                        }
+                        if (activeSurfaceResult?.hasCompatibilityWarning == true) {
                             WarningCard(
-                                message = stringResource(id = R.string.workshop_hookless_warning)
+                                message = stringResource(id = R.string.workshop_compat_warning)
                             )
+                        }
+                        if (activeSurfaceResult?.hasSidewallMaxWarning == true) {
+                            val maxBar = activeSurfaceResult.activeSidewallMaxThresholdBar
+                            if (maxBar != null) {
+                                val maxLabel = "${state.pressureUnit.format(maxBar * 1000.0)} ${state.pressureUnit.symbol}"
+                                WarningCard(message = stringResource(id = R.string.warning_sidewall_max_capped, maxLabel))
+                            }
+                        }
+                        if (activeSurfaceResult?.hasSidewallMinWarning == true) {
+                            val minBar = activeSurfaceResult.activeSidewallMinThresholdBar
+                            if (minBar != null) {
+                                val minLabel = "${state.pressureUnit.format(minBar * 1000.0)} ${state.pressureUnit.symbol}"
+                                WarningCard(message = stringResource(id = R.string.warning_sidewall_min_raised, minLabel))
+                            }
                         }
 
                         // Row 1: All-in-one Dropdown Row (Bike | Setup [disabled if no bike selected] | Unit)

@@ -1,64 +1,145 @@
 package com.tirepressure.app.domain.calculator
 
 import com.tirepressure.app.domain.model.PressureCalculationInput
+import com.tirepressure.app.domain.model.TireConfig
 import com.tirepressure.app.domain.model.ValidationError
+import com.tirepressure.app.domain.model.ValidationErrorCode
 import com.tirepressure.app.domain.model.ValidationResult
+import com.tirepressure.app.domain.model.WheelConfig
 
 object TirePressureValidator {
+
+    const val MIN_RIDER_WEIGHT_KG = 25.0
+    const val MAX_RIDER_WEIGHT_KG = 200.0
+    const val MIN_BIKE_WEIGHT_KG = 4.0
+    const val MAX_BIKE_WEIGHT_KG = 45.0
+    const val MIN_LUGGAGE_WEIGHT_KG = 0.0
+    const val MAX_LUGGAGE_WEIGHT_KG = 60.0
+    const val MIN_TIRE_WIDTH_MM = 18.0
+    const val MAX_TIRE_WIDTH_MM = 135.0
+    const val MIN_RIM_WIDTH_MM = 13.0
+    const val MAX_RIM_WIDTH_MM = 110.0
+    const val MIN_SIDEWALL_BAR = 0.2
+    const val MAX_SIDEWALL_BAR = 15.0
+
+    fun validateRiderWeightKg(weightKg: Double?): ValidationError? {
+        if (weightKg == null || !weightKg.isFinite() || weightKg <= 0.0) {
+            return ValidationError(
+                field = "riderWeight",
+                message = "Rider weight must be between 25 and 200 kg.",
+                code = ValidationErrorCode.RIDER_WEIGHT_OUT_OF_RANGE
+            )
+        }
+        if (weightKg < MIN_RIDER_WEIGHT_KG || weightKg > MAX_RIDER_WEIGHT_KG) {
+            return ValidationError(
+                field = "riderWeight",
+                message = "Rider weight must be between 25 and 200 kg.",
+                code = ValidationErrorCode.RIDER_WEIGHT_OUT_OF_RANGE
+            )
+        }
+        return null
+    }
+
+    fun validateBikeWeightKg(weightKg: Double?): ValidationError? {
+        if (weightKg == null || !weightKg.isFinite() || weightKg <= 0.0) {
+            return ValidationError(
+                field = "bikeWeight",
+                message = "Bike weight must be between 4 and 45 kg.",
+                code = ValidationErrorCode.BIKE_WEIGHT_OUT_OF_RANGE
+            )
+        }
+        if (weightKg < MIN_BIKE_WEIGHT_KG || weightKg > MAX_BIKE_WEIGHT_KG) {
+            return ValidationError(
+                field = "bikeWeight",
+                message = "Bike weight must be between 4 and 45 kg.",
+                code = ValidationErrorCode.BIKE_WEIGHT_OUT_OF_RANGE
+            )
+        }
+        return null
+    }
+
+    fun validateLuggageWeightKg(weightKg: Double?): ValidationError? {
+        if (weightKg == null || !weightKg.isFinite() || weightKg < MIN_LUGGAGE_WEIGHT_KG || weightKg > MAX_LUGGAGE_WEIGHT_KG) {
+            return ValidationError(
+                field = "luggageWeight",
+                message = "Luggage weight must be between 0 and 60 kg.",
+                code = ValidationErrorCode.LUGGAGE_WEIGHT_OUT_OF_RANGE
+            )
+        }
+        return null
+    }
+
+    fun validateWheelBounds(
+        fieldPrefix: String,
+        tire: TireConfig,
+        wheel: WheelConfig
+    ): List<ValidationError> {
+        val errors = mutableListOf<ValidationError>()
+
+        // Tire width
+        if (!tire.widthMm.isFinite() || tire.widthMm < MIN_TIRE_WIDTH_MM || tire.widthMm > MAX_TIRE_WIDTH_MM) {
+            errors.add(
+                ValidationError(
+                    field = "${fieldPrefix}TireWidth",
+                    message = "Tire width must be between 18 and 135 mm.",
+                    code = ValidationErrorCode.TIRE_WIDTH_OUT_OF_RANGE
+                )
+            )
+        }
+
+        // Inner rim width & rim < tire check
+        if (!wheel.innerRimWidthMm.isFinite() || wheel.innerRimWidthMm < MIN_RIM_WIDTH_MM || wheel.innerRimWidthMm > MAX_RIM_WIDTH_MM) {
+            errors.add(
+                ValidationError(
+                    field = "${fieldPrefix}RimWidth",
+                    message = "Inner rim width must be between 13 and 110 mm.",
+                    code = ValidationErrorCode.RIM_WIDTH_OUT_OF_RANGE
+                )
+            )
+        } else if (tire.widthMm.isFinite() && tire.widthMm > 0.0 && wheel.innerRimWidthMm >= tire.widthMm) {
+            errors.add(
+                ValidationError(
+                    field = "${fieldPrefix}RimWidth",
+                    message = "Inner rim width cannot be wider than the tire.",
+                    code = ValidationErrorCode.RIM_WIDER_THAN_TIRE
+                )
+            )
+        }
+
+        // Optional printed tire sidewall pressure bounds
+        val minBar = tire.minPressureBar
+        val maxBar = tire.maxPressureBar
+        val minInvalid = minBar != null && (!minBar.isFinite() || minBar < MIN_SIDEWALL_BAR || minBar > MAX_SIDEWALL_BAR)
+        val maxInvalid = maxBar != null && (!maxBar.isFinite() || maxBar < MIN_SIDEWALL_BAR || maxBar > MAX_SIDEWALL_BAR)
+        if (minInvalid || maxInvalid) {
+            errors.add(
+                ValidationError(
+                    field = "${fieldPrefix}SidewallPressure",
+                    message = "Sidewall pressure limits must be between 0.2 and 15 bar.",
+                    code = ValidationErrorCode.SIDEWALL_PRESSURE_INVALID
+                )
+            )
+        } else if (minBar != null && maxBar != null && minBar >= maxBar) {
+            errors.add(
+                ValidationError(
+                    field = "${fieldPrefix}SidewallPressure",
+                    message = "Minimum sidewall pressure must be lower than maximum.",
+                    code = ValidationErrorCode.SIDEWALL_MIN_GE_MAX
+                )
+            )
+        }
+
+        return errors
+    }
 
     fun validate(input: PressureCalculationInput): ValidationResult {
         val errors = mutableListOf<ValidationError>()
 
-        // 1. Poids du cycliste
-        if (input.riderWeightKg <= 0.0) {
-            errors.add(ValidationError("riderWeight", "Le poids du cycliste doit être supérieur à 0."))
-        } else if (input.riderWeightKg < 30.0 || input.riderWeightKg > 200.0) {
-            errors.add(ValidationError("riderWeight", "Le poids du cycliste doit être compris entre 30 et 200 kg."))
-        }
-
-        // 2. Poids du vélo
-        if (input.bikeWeightKg <= 0.0) {
-            errors.add(ValidationError("bikeWeight", "Le poids du vélo doit être supérieur à 0."))
-        } else if (input.bikeWeightKg < 4.0 || input.bikeWeightKg > 40.0) {
-            errors.add(ValidationError("bikeWeight", "Le poids du vélo doit être compris entre 4 et 40 kg."))
-        }
-
-        // 3. Poids des bagages
-        if (input.luggageWeightKg < 0.0 || input.luggageWeightKg > 60.0) {
-            errors.add(ValidationError("luggageWeight", "Le poids des bagages doit être compris entre 0 et 60 kg."))
-        }
-
-        // 4. Largeur pneu avant
-        if (input.frontTire.widthMm <= 0.0) {
-            errors.add(ValidationError("frontTireWidth", "La largeur du pneu avant est requise."))
-        } else if (input.frontTire.widthMm < 18.0 || input.frontTire.widthMm > 135.0) {
-            errors.add(ValidationError("frontTireWidth", "La largeur du pneu avant doit être comprise entre 18 et 135 mm."))
-        }
-
-        // 5. Largeur pneu arrière
-        if (input.rearTire.widthMm <= 0.0) {
-            errors.add(ValidationError("rearTireWidth", "La largeur du pneu arrière est requise."))
-        } else if (input.rearTire.widthMm < 18.0 || input.rearTire.widthMm > 135.0) {
-            errors.add(ValidationError("rearTireWidth", "La largeur du pneu arrière doit être comprise entre 18 et 135 mm."))
-        }
-
-        // 6. Largeur interne jante avant
-        if (input.frontWheel.innerRimWidthMm <= 0.0) {
-            errors.add(ValidationError("frontRimWidth", "La largeur interne de la jante avant est requise."))
-        } else if (input.frontWheel.innerRimWidthMm < 13.0 || input.frontWheel.innerRimWidthMm > 110.0) {
-            errors.add(ValidationError("frontRimWidth", "La largeur interne de la jante avant doit être comprise entre 13 et 110 mm."))
-        } else if (input.frontWheel.innerRimWidthMm >= input.frontTire.widthMm) {
-            errors.add(ValidationError("frontRimWidth", "La jante avant ne peut pas être plus large que le pneu."))
-        }
-
-        // 7. Largeur interne jante arrière
-        if (input.rearWheel.innerRimWidthMm <= 0.0) {
-            errors.add(ValidationError("rearRimWidth", "La largeur interne de la jante arrière est requise."))
-        } else if (input.rearWheel.innerRimWidthMm < 13.0 || input.rearWheel.innerRimWidthMm > 110.0) {
-            errors.add(ValidationError("rearRimWidth", "La largeur interne de la jante arrière doit être comprise entre 13 et 110 mm."))
-        } else if (input.rearWheel.innerRimWidthMm >= input.rearTire.widthMm) {
-            errors.add(ValidationError("rearRimWidth", "La jante arrière ne peut pas être plus large que le pneu."))
-        }
+        validateRiderWeightKg(input.riderWeightKg)?.let { errors.add(it) }
+        validateBikeWeightKg(input.bikeWeightKg)?.let { errors.add(it) }
+        validateLuggageWeightKg(input.luggageWeightKg)?.let { errors.add(it) }
+        errors.addAll(validateWheelBounds("front", input.frontTire, input.frontWheel))
+        errors.addAll(validateWheelBounds("rear", input.rearTire, input.rearWheel))
 
         return ValidationResult(
             isValid = errors.isEmpty(),
@@ -66,4 +147,3 @@ object TirePressureValidator {
         )
     }
 }
-

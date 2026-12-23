@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Cerchio / gomma incompatibili</string>
     <string name="wear_warning_short">Verifica limite</string>
 
-    <string name="wear_sync_title">Sincronizza</string>
     <string name="wear_sync_message">Apri TirePressure sul telefono per sincronizzare le tue bici</string>
     <string name="wear_sync_button">Sincronizza ora</string>
-    <string name="wear_sync_open_phone">Apri su telefono</string>
     <string name="wear_sync_requested">Richiesta inviata…</string>
     <string name="wear_tile_tap_to_open">Tocca per aprire</string>
     <string name="wear_tile_sync_needed">Apri su telefono</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Viola reale</string>
     <string name="wear_accent_monochrome">Monocromatico</string>
     <string name="wear_settings_version_format">App Wear OS | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Telefono | v%1$s</string>
 </resources>

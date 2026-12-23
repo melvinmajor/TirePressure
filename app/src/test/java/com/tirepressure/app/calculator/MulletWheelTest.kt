@@ -59,7 +59,7 @@ class MulletWheelTest {
         )
 
         val result = calculator.calculate(prototypeInput)
-        assertTrue(result.front.pressureBar > 1.3)
+        assertTrue(result.front.pressureBar > 1.2)
         assertTrue(result.rear.pressureBar > result.front.pressureBar)
     }
 }

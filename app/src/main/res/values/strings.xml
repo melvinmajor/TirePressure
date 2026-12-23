@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">TirePressure</string>
-    <string name="app_tagline">Precision tire pressure calculator for Road, Gravel &amp; MTB</string>
     
     <!-- Navigation -->
-    <string name="nav_bikes">My Bikes</string>
     <string name="nav_settings">Settings</string>
     
     <!-- Onboarding -->
@@ -28,16 +26,13 @@
     <string name="overview_add_config">Add Setup</string>
     <string name="overview_no_bikes">No bikes registered yet</string>
     <string name="overview_no_bikes_desc">Add your first bike to view instant optimal pressures for every surface condition.</string>
-    <string name="onboarding_weight_error">Please enter a valid weight (30 to 200 kg)</string>
     <string name="overview_dry">Dry</string>
     <string name="overview_wet">Wet</string>
     <string name="overview_snow">Mud</string>
     
     <!-- Bike & Config -->
     <string name="bike_name_label">Bike Name</string>
-    <string name="bike_discipline">Discipline</string>
     <string name="bike_weight">Bike Weight</string>
-    <string name="config_name_label">Setup Name</string>
     <string name="config_default_name">Primary setup</string>
     <string name="luggage_weight">Luggage / Gear Weight</string>
     <string name="wheel_front">Front Wheel</string>
@@ -47,7 +42,6 @@
     <string name="rim_type">Rim Type</string>
     <string name="tire_casing">Tire Casing</string>
     <string name="wheel_diameter">Wheel Diameter</string>
-    <string name="mullet_mode">Mullet / MX Setup</string>
     <string name="mullet_mode_same">Same (F &amp; R)</string>
     <string name="mullet_mode_mixed">Mullet (F ≠ R)</string>
     <string name="mullet_front_diameter">Front Wheel Diameter</string>
@@ -58,15 +52,10 @@
     <!-- Actions -->
     <string name="action_add">Add</string>
     <string name="action_save">Save</string>
-    <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
-    <string name="action_duplicate">Duplicate</string>
     <string name="action_create">Create</string>
     <string name="action_cancel">Cancel</string>
-    <string name="action_confirm">Confirm</string>
     <string name="action_copy_pressures">Copy Pressures</string>
-    <string name="action_copied">Pressures copied to clipboard!</string>
-    <string name="action_clear">Clear</string>
     <string name="action_more_options">More options</string>
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
@@ -97,7 +86,6 @@
 
     <!-- Bike Categories -->
     <string name="bike_category_label">Bike Category</string>
-    <string name="bike_category_desc">Road, Gravel, MTB, or Commute</string>
     <string name="category_road">Road</string>
     <string name="category_gravel">Gravel</string>
     <string name="category_mtb">MTB</string>
@@ -133,17 +121,9 @@
     <string name="settings_lang_it">Italiano</string>
     <string name="settings_lang_es">Español</string>
     <string name="settings_lang_pt">Português</string>
-    <string name="settings_units">Units of Measure</string>
     <string name="settings_mass_unit">Weight Unit</string>
     <string name="settings_pressure_unit">Pressure Unit</string>
     <string name="settings_backup">Backup &amp; Restore</string>
-    <string name="settings_export">Export Data (JSON)</string>
-    <string name="settings_import">Import Data (JSON)</string>
-    <string name="settings_reset">Reset Application</string>
-    <string name="settings_about">About &amp; Privacy</string>
-    <string name="settings_privacy_badge">100% Offline • Zero Tracking</string>
-    <string name="settings_reset_confirm_title">Reset all data?</string>
-    <string name="settings_reset_confirm_msg">All stored bikes and custom setups will be deleted.</string>
 
     <!-- Widgets -->
     <string name="widget_single_bike_name">Bike &amp; Profiles</string>
@@ -159,8 +139,6 @@
     <string name="widget_config_apply">Apply Widget</string>
     <string name="widget_front_abbr">F</string>
     <string name="widget_rear_abbr">R</string>
-    <string name="widget_front_full">Front</string>
-    <string name="widget_rear_full">Rear</string>
     <string name="widget_no_bikes">No bikes registered</string>
     <string name="widget_no_bikes_desc">Open TirePressure to add your first bike.</string>
     <string name="widget_tap_to_open">Tap to open app</string>
@@ -186,33 +164,19 @@
     <string name="unit_bar">bar</string>
     <string name="unit_psi">psi</string>
     <string name="unit_kpa">kPa</string>
-    <string name="tire_width_unit">Tire Width Unit</string>
 
     <!-- Surface Conditions Display -->
     <string name="settings_surfaces_title">Calculated Surface Conditions</string>
-    <string name="settings_surfaces_desc">Select which surface conditions to calculate and display. Dry is always included.</string>
-    <string name="setup_surfaces_title">Calculated Surface Conditions</string>
-    <string name="setup_surfaces_desc">Choose which surface conditions to display for this profile (Dry is always required).</string>
-    <string name="surface_dry_mandatory">Dry (Required)</string>
-    <string name="surface_wet_label">Wet</string>
-    <string name="surface_snow_label">Mud</string>
-    <string name="surfaces_count_3">3 conditions: Dry, Wet &amp; Mud</string>
-    <string name="surfaces_count_2_wet">2 conditions: Dry &amp; Wet</string>
-    <string name="surfaces_count_2_snow">2 conditions: Dry &amp; Mud</string>
-    <string name="surfaces_count_1">1 condition: Dry only</string>
 
     <!-- Deletion Confirmations -->
     <string name="delete_bike_dialog_title">Delete Bike?</string>
     <string name="delete_bike_dialog_msg">Are you sure you want to delete \"%1$s\"? All profiles and setups for this bike will be permanently deleted.</string>
     <string name="delete_bike_button">Delete Bike</string>
-    <string name="delete_bike_danger_zone">Danger Zone</string>
-    <string name="delete_bike_danger_desc">Permanently remove this bike and all its profiles from your garage.</string>
     <string name="delete_setup_dialog_title">Delete Setup Profile?</string>
     <string name="delete_setup_dialog_msg">Are you sure you want to delete profile \"%1$s\"?</string>
     <string name="delete_setup_button">Delete Profile</string>
 
     <!-- Overview Extra Strings -->
-    <string name="overview_rider_label">Rider:</string>
     <string name="overview_pressures_display_in">Pressures in:</string>
     <string name="overview_bike_weight">%1$s %2$s</string>
     <string name="overview_config_count_one">1 setup</string>
@@ -224,7 +188,6 @@
     <string name="overview_duplicate_setup">Duplicate this setup</string>
     <string name="overview_collapse_bike">Collapse bike</string>
     <string name="overview_expand_bike">Expand bike</string>
-    <string name="overview_badge_default">Favorite bike</string>
     <string name="overview_badge_favorite">Favorite bike</string>
     <string name="overview_set_as_favorite">Set as favorite</string>
     <string name="overview_remove_favorite">Remove from favorites</string>
@@ -232,7 +195,6 @@
     <string name="overview_toast_copied">Pressures copied!</string>
     <string name="overview_toast_setup_created">Setup \"%1$s\" created!</string>
     <string name="overview_toast_bike_updated">Bike updated!</string>
-    <string name="overview_subtitle">Pneumatic Volume Model • Multi-Surfaces</string>
     <string name="overview_view_simplified">Simplified view</string>
     <string name="overview_view_detailed">Detailed view</string>
     <string name="bike_edit_live_preview_title">Live Calculated Pressures</string>
@@ -246,7 +208,6 @@
     <string name="bike_general_info_section">General Information</string>
     <string name="bike_general_info_readonly_notice">These details are shared across all profiles for this bike. To edit them, use \"Edit bike details\" on the home screen.</string>
     <string name="bike_is_default_checkbox">Set as favorite bike</string>
-    <string name="bike_is_favorite_checkbox">Set as favorite bike</string>
     <string name="bike_setups_section_title">Wheel &amp; Tire Setup (%1$d)</string>
     <string name="bike_setups_section_desc">A bike can have multiple configurations for different rides.</string>
     <string name="bike_setup_name_label">Setup Name</string>
@@ -293,7 +254,6 @@
 
     <!-- Default Overview Layout Setting -->
     <string name="settings_default_overview_title">Default Overview Layout</string>
-    <string name="settings_default_overview_desc">Choose whether TirePressure opens in Detailed or Compact view.</string>
     <string name="overview_mode_detailed">Detailed</string>
     <string name="overview_mode_compact">Compact</string>
 
@@ -305,18 +265,9 @@
 
     <!-- Add Setup Dialog Extra Strings -->
     <string name="add_setup_discipline_title">Discipline / Practice for this profile:</string>
-    <string name="add_setup_summary_title">Setup characteristics:</string>
-    <string name="add_setup_summary_rider">Reference rider weight: %1$s %2$s</string>
-    <string name="add_setup_summary_bike">Bike weight: %1$s %2$s</string>
-    <string name="add_setup_summary_luggage">Luggage weight: %1$s %2$s</string>
-    <string name="add_setup_summary_front_wheel">Front rim: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_front_tire">Front tire: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_wheel">Rear rim: %1$s mm (%2$s)</string>
-    <string name="add_setup_summary_rear_tire">Rear tire: %1$s mm (%2$s)</string>
 
     <!-- Missing Localized Keys -->
     <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_done">Done</string>
     <string name="unit_inch_abbr">in</string>
     <string name="overview_duplicate_suffix">(copy)</string>
     <string name="settings_reset_success">All data has been reset.</string>
@@ -335,7 +286,6 @@
 
     <!-- Accent Color Customization -->
     <string name="settings_accent_color_title">Accent Color</string>
-    <string name="settings_accent_color_desc">Customize the primary accent color of the interface.</string>
     <string name="accent_color_lime">Electric Lime</string>
     <string name="accent_color_blue">Sky Blue</string>
     <string name="accent_color_orange">Pastel Orange</string>
@@ -347,7 +297,6 @@
     <string name="settings_scroll_more">Scroll for more</string>
     <!-- 2-Partition Layout Split Ratio Setting -->
     <string name="settings_two_pane_split_title">Default 2-Partition Layout</string>
-    <string name="settings_two_pane_split_desc">Choose the screen split ratio between the bike list and the detail pane on large screens and foldables.</string>
     <string name="two_pane_split_forty_sixty" formatted="false">40% - 60%</string>
     <string name="two_pane_split_half" formatted="false">50% - 50%</string>
 
@@ -367,18 +316,6 @@
     <string name="whats_new_dialog_title">What\'s New</string>
     <string name="whats_new_button_open">What\'s new in %1$s</string>
     <string name="whats_new_got_it">Got it</string>
-    <string name="whats_new_item_surfaces_title">Surface Conditions</string>
-    <string name="whats_new_item_surfaces_desc">Clarified to Dry, Wet, and Mud with updated icons.</string>
-    <string name="whats_new_item_default_setup_title">Default Setup Profile</string>
-    <string name="whats_new_item_default_setup_desc">Set any wheel setup as default (★) from the 3-dot menu and pin it first.</string>
-    <string name="whats_new_item_favorites_title">Favorite Bikes</string>
-    <string name="whats_new_item_favorites_desc">Filter Overview and widgets to favorite bikes, with single or multi-favorite modes.</string>
-    <string name="whats_new_item_lightmenu_title">Interactive LightMenu</string>
-    <string name="whats_new_item_lightmenu_desc">Tactile menus supporting press, hold, and slide selection in one gesture.</string>
-    <string name="whats_new_item_setup_edit_title">Setup &amp; Tire Width Persistence</string>
-    <string name="whats_new_item_setup_edit_desc">Dropdown setup selector in Edit Bike and per-setup mm/inch tire width memory.</string>
-    <string name="whats_new_item_adaptive_title">Foldable &amp; Tablet Adaptive Layout</string>
-    <string name="whats_new_item_adaptive_desc" formatted="false">Hinge-aware 50% - 50% split on foldables, full-width Overview when idle, and 1-pane portrait mode with preserved edits.</string>
 
     <!-- v1.4.0.0 Tier 1 Adaptive Features (Workshop Mode, Keyboard Shortcuts, Drag & Drop, Multi-Instance) -->
     <string name="workshop_mode_title">Workshop Mode</string>
@@ -410,35 +347,53 @@
     <string name="tooltip_dismiss">Dismiss</string>
 
     <!-- v1.4.0.0 What's New Highlights -->
-    <string name="whats_new_140_glass_title">Liquid Glass 2.0 &amp; Lumen 1.3</string>
-    <string name="whats_new_140_glass_desc">Refractive Liquid Glass top controls, glass LightMenu overlays, and matte frosted dialogs.</string>
-    <string name="whats_new_140_postures_title">Workshop Tabletop &amp; Book Mode</string>
-    <string name="whats_new_140_postures_desc">Hands-free pump stand gauge in Tabletop posture or on demand on tablets/foldables, plus hinge-aware Book layout.</string>
-    <string name="whats_new_140_desktop_title">Keyboard, Mouse &amp; Tooltips</string>
-    <string name="whats_new_140_desktop_desc">Hover highlights, tooltips, Esc dismissal, and Ctrl+/ keyboard shortcuts.</string>
-    <string name="whats_new_140_drag_window_title">Drag &amp; Drop + Multi-Window</string>
-    <string name="whats_new_140_drag_window_desc">Drag pressure badges out, drop JSON backups to restore, and open bikes in new windows.</string>
-    <string name="whats_new_140_api37_title">Android 17 (API 37) &amp; Reliability</string>
-    <string name="whats_new_140_api37_desc">Updated for Android 17 with full adaptive standards compliance and preserved widget config state.</string>
 
     <!-- v1.4.1.0 What's New Highlights -->
-    <string name="whats_new_141_languages_title">5 New Languages</string>
-    <string name="whats_new_141_languages_desc">Dutch, German, Italian, Spanish, and Portuguese join English &amp; French (7 languages total).</string>
-    <string name="whats_new_141_picker_title">Redesigned Dropdown Selectors</string>
-    <string name="whats_new_141_picker_desc">Unified elevated selectors across the app with translucent Liquid Glass menus, rotating accent chevrons, contextual details, and smooth scrolling for long labels.</string>
-    <string name="whats_new_141_offline_title">Full Offline &amp; Widget Support</string>
-    <string name="whats_new_141_offline_desc">All 7 languages are bundled offline across every screen, Home Screen widgets, and Android 13+ per-app language settings.</string>
-    <string name="whats_new_141_optim_title">Performance &amp; Memory Optimization</string>
-    <string name="whats_new_141_optim_desc">Deeper R8 code optimization, 99% lower logo &amp; widget bitmap RAM usage, and lifecycle-aware background updates.</string>
-    <string name="whats_new_141_algo_title">Smooth Pneumatic Pressure Engine</string>
-    <string name="whats_new_141_algo_desc">New SI-metric pneumatic volume model with continuous ETRTO rim calibration (no step jumps between tire widths) and gap-free hookless safety alerts.</string>
     <string name="unsaved_changes_workshop_title">Unsaved changes</string>
     <string name="unsaved_changes_workshop_message">You have unsaved changes on this bike or setup. Opening Workshop Mode will discard them. Do you want to continue?</string>
     <string name="unsaved_changes_workshop_confirm">Open Workshop</string>
     <string name="unsaved_changes_workshop_stay">Keep editing</string>
     <!-- v1.5.0.0 What's New Highlights -->
-    <string name="whats_new_150_wear_title">Wear OS Companion App</string>
-    <string name="whats_new_150_wear_desc">Read your synced bikes, wheelset setups, active surface conditions, and hookless warnings directly from your watch — with Liquid Glass styling matching your phone accent color.</string>
-    <string name="whats_new_150_tile_title">Instant Wear OS Tile</string>
-    <string name="whats_new_150_tile_desc">Add the TirePressure Tile to your watch carousel to glance at Front/Rear pressures and cycle enabled surfaces with a single tap.</string>
+
+    <!-- v1.5.1.0 Safety Warnings & What's New Highlights -->
+    <string name="warning_badge_hookless">⚠️ Max Hookless</string>
+    <string name="warning_badge_compat">⚠️ Rim/Tire</string>
+    <string name="warning_badge_both">⚠️ Limit &amp; Fit</string>
+    <string name="warning_hookless_capped_detail">Hookless limit reached (capped at %1$s)</string>
+    <string name="warning_compat_detail">Rim / tire width mismatch (ETRTO: %1$s–%2$s mm)</string>
+    <string name="warning_compat_wide_aero">Rim / tire mismatch for Wide Aero Hookless</string>
+    <string name="workshop_hookless_warning_dynamic">Hookless limit reached — capped at %1$s</string>
+    <string name="workshop_compat_warning">Rim / tire width outside ETRTO safe range</string>
+    <string name="bike_save_blocked_compat_mismatch">Fix the rim / tire compatibility mismatch before saving.</string>
+    <string name="whats_new_151_engine_title">Pneumatic Engine v2 &amp; Feel Bias</string>
+    <string name="whats_new_151_engine_desc" formatted="false">Per-axle load balance, rear-biased luggage, repaired Plus-MTB calibration, Mud/Snow tuning, and a per-setup -10% to +10% feel bias slider.</string>
+    <string name="whats_new_151_safety_title">Safety Caps, Sidewall Limits &amp; Guardrails</string>
+    <string name="whats_new_151_safety_desc">Hookless ETRTO ceiling caps, optional printed tire sidewall min/max limits, full numeric input validation, and unified crimson save-blocking alerts.</string>
+    <string name="whats_new_151_wear_title">Wear OS Sync &amp; Launcher Shortcuts</string>
+    <string name="whats_new_151_wear_desc">Watch Settings with synced phone version, plus device-aware launcher shortcuts for favorite bikes, Workshop Mode, Compact, and Detailed views.</string>
+
+    <!-- v1.5.1.0 validation, feel bias, sidewall limits & launcher shortcuts -->
+    <string name="validation_rider_weight_range">Enter a rider weight between %1$s and %2$s %3$s.</string>
+    <string name="validation_bike_weight_range">Enter a bike weight between %1$s and %2$s %3$s.</string>
+    <string name="validation_luggage_weight_range">Enter luggage weight between 0 and %1$s %2$s.</string>
+    <string name="validation_tire_width_range">Enter a tire width between %1$s and %2$s %3$s.</string>
+    <string name="validation_rim_width_range">Enter an inner rim width between %1$s and %2$s mm.</string>
+    <string name="validation_rim_wider_than_tire">Inner rim width must be narrower than the tire.</string>
+    <string name="validation_sidewall_pressure_range">Enter sidewall limits between %1$s and %2$s %3$s.</string>
+    <string name="validation_sidewall_min_ge_max">Minimum sidewall pressure must be lower than maximum.</string>
+    <string name="bike_save_blocked_validation_bounds">Fix the out-of-range values before saving.</string>
+    <string name="setup_feel_bias_title">Feel bias</string>
+    <string name="setup_feel_bias_plush">Plush (-10%)</string>
+    <string name="setup_feel_bias_balanced">Balanced</string>
+    <string name="setup_feel_bias_firm">Firm (+10%)</string>
+    <string name="setup_feel_bias_reset">Reset</string>
+    <string name="tire_sidewall_limits_title">Tire sidewall limits (optional)</string>
+    <string name="tire_sidewall_min_label">Min</string>
+    <string name="tire_sidewall_max_label">Max</string>
+    <string name="warning_sidewall_max_capped">Capped at tire sidewall max (%1$s).</string>
+    <string name="warning_sidewall_min_raised">Raised to tire sidewall min (%1$s).</string>
+    <string name="warning_badge_sidewall">Sidewall limit</string>
+    <string name="shortcut_launcher_workshop">Workshop Mode</string>
+    <string name="shortcut_launcher_overview_compact">Compact view</string>
+    <string name="shortcut_launcher_overview_detailed">Detailed view</string>
 </resources>

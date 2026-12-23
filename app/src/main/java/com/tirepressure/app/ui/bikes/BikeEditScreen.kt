@@ -42,7 +42,10 @@ import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.model.PressureUnit
 import com.tirepressure.app.core.util.UnitConverter
 import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
+import com.tirepressure.app.domain.calculator.TirePressureValidator
 import com.tirepressure.app.domain.model.*
+import com.tirepressure.app.ui.bikes.ValidationJumpTarget
+import kotlin.math.roundToInt
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.components.AppTooltipBox
@@ -57,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import io.github.angelomarzocchi.lumen.GlossCard
 import io.github.angelomarzocchi.lumen.GlossCardColors
 import io.github.angelomarzocchi.lumen.GlossCardDefaults
+import io.github.angelomarzocchi.lumen.rememberBounceHaptics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.tirepressure.app.ui.components.AddSetupDialog
@@ -66,6 +70,7 @@ import com.tirepressure.app.ui.components.PillSelector
 import com.tirepressure.app.ui.components.getIcon
 import androidx.compose.foundation.BorderStroke
 import com.tirepressure.app.ui.components.SectionCard
+import com.tirepressure.app.ui.components.WarningCard
 import com.tirepressure.app.ui.components.YearInputField
 import com.tirepressure.app.ui.components.LightMenuOverlayHost
 import androidx.compose.ui.draw.clipToBounds
@@ -175,25 +180,62 @@ fun BikeEditScreen(
     val effectiveGlassBackdrop = parentGlassBackdrop ?: localGlassBackdrop
 
     val activeSetup = setups.getOrNull(selectedSetupIndex) ?: setups.firstOrNull() ?: WheelSetup(id = "default", name = "Default")
+    val validationSummary = remember(state, massUnit) { state.validate(massUnit) }
+    val hasRimTireMismatch = validationSummary.hasRimTireMismatch
+    val hasBlockingValidationError = validationSummary.hasBlockingError
+    val activeSetupErrors = validationSummary.errorsForSetup(selectedSetupIndex)
+    val bikeWeightHasError = validationSummary.bikeWeightError != null
+    val activeLuggageHasError = activeSetupErrors.any { it.field == "luggageWeight" }
+    val activeFrontErrors = activeSetupErrors.filter { it.field.startsWith("front") }
+    val activeRearErrors = activeSetupErrors.filter { it.field.startsWith("rear") }
+    val listState = rememberLazyListState()
+    val haptics = rememberBounceHaptics()
     val calculator = remember { PneumaticTirePressureCalculator() }
     val liveCalculationResult = remember(bikeCategory, bikeWeightInput, massUnit, activeSetup, riderWeightKg) {
+        if (activeSetup.frontTire.widthMm <= 0.0 || activeSetup.rearTire.widthMm <= 0.0 ||
+            activeSetup.frontWheel.innerRimWidthMm <= 0.0 || activeSetup.rearWheel.innerRimWidthMm <= 0.0
+        ) {
+            return@remember null
+        }
         try {
-            val weightKg = UnitConverter.toKg(bikeWeightInput.toDoubleOrNull() ?: 10.0, massUnit)
+            val weightKg = UnitConverter.toKg((bikeWeightInput.toDoubleOrNull() ?: 10.0).coerceAtLeast(1.0), massUnit)
             val effectiveStyle = activeSetup.getEffectiveRideStyle(bikeCategory)
             val input = PressureCalculationInput(
                 riderWeightKg = riderWeightKg,
                 bikeWeightKg = weightKg,
-                luggageWeightKg = activeSetup.luggageWeightKg,
+                luggageWeightKg = activeSetup.luggageWeightKg.coerceAtLeast(0.0),
                 rideStyle = effectiveStyle,
                 frontTire = activeSetup.frontTire,
                 rearTire = activeSetup.rearTire,
                 frontWheel = activeSetup.frontWheel,
                 rearWheel = activeSetup.rearWheel,
-                surfaceCondition = SurfaceCondition.DRY
+                surfaceCondition = SurfaceCondition.DRY,
+                pressureBiasPercent = activeSetup.pressureBiasPercent
             )
             calculator.calculate(input)
         } catch (e: Exception) {
             null
+        }
+    }
+    val blockingBannerText = stringResource(
+        id = if (validationSummary.hasNumericBoundsError) {
+            R.string.bike_save_blocked_validation_bounds
+        } else {
+            R.string.bike_save_blocked_compat_mismatch
+        }
+    )
+    val jumpToValidationIssue: () -> Unit = {
+        haptics.bounce(0.85f, true)
+        val target = viewModel.revealFirstValidationIssue(massUnit)
+        val targetItemIndex = when (target) {
+            ValidationJumpTarget.GeneralInfo -> 0
+            is ValidationJumpTarget.SetupLuggage -> 1
+            is ValidationJumpTarget.FrontWheel -> 3
+            is ValidationJumpTarget.RearWheel -> 5
+            null -> 3
+        }
+        coroutineScope.launch {
+            listState.animateScrollToItem(targetItemIndex)
         }
     }
 
@@ -257,13 +299,19 @@ fun BikeEditScreen(
                         }
                     }
                     AppTooltipBox(
-                        tooltip = stringResource(id = R.string.action_save),
+                        tooltip = if (hasBlockingValidationError) blockingBannerText else stringResource(id = R.string.action_save),
                         showAbove = false
                     ) {
                         IconButton(
                             onClick = {
+                                if (hasBlockingValidationError) {
+                                    jumpToValidationIssue()
+                                    return@IconButton
+                                }
                                 if (name.isBlank()) {
                                     nameError = nameRequiredErrorMsg
+                                    isGeneralInfoExpanded = true
+                                    coroutineScope.launch { listState.animateScrollToItem(0) }
                                     return@IconButton
                                 }
                                 viewModel.saveBike(
@@ -274,7 +322,27 @@ fun BikeEditScreen(
                             },
                             modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)
                         ) {
-                            Icon(Icons.Default.Check, contentDescription = stringResource(id = R.string.action_save))
+                            AnimatedContent(
+                                targetState = hasBlockingValidationError,
+                                transitionSpec = {
+                                    (scaleIn(initialScale = 0.72f, animationSpec = tween(220)) + fadeIn(tween(220)))
+                                        .togetherWith(scaleOut(targetScale = 0.72f, animationSpec = tween(180)) + fadeOut(tween(180)))
+                                },
+                                label = "SaveActionIconTransition"
+                            ) { blocked ->
+                                if (blocked) {
+                                    Icon(
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = blockingBannerText,
+                                        tint = MaterialTheme.colorScheme.error
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = stringResource(id = R.string.action_save)
+                                    )
+                                }
+                            }
                         }
                     }
                 },
@@ -324,57 +392,95 @@ fun BikeEditScreen(
                             colors = accentGlossColors,
                             tiltOnTouch = true
                         ) {
-                            Row(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 20.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(id = R.string.bike_edit_live_preview_title),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = onPrimaryColor.copy(alpha = 0.82f),
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = "${activeSetup.name} • ☀️ ${stringResource(R.string.overview_dry)}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = onPrimaryColor,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Column(horizontalAlignment = Alignment.End) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = stringResource(R.string.widget_front_abbr),
-                                            style = MaterialTheme.typography.labelSmall,
+                                            text = stringResource(id = R.string.bike_edit_live_preview_title),
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = onPrimaryColor.copy(alpha = 0.82f),
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Medium
                                         )
                                         Text(
-                                            text = "${pressureUnit.format(result.front.pressureMbar)} ${pressureUnit.symbol}",
-                                            style = MaterialTheme.typography.titleMedium,
+                                            text = "${activeSetup.name} • ☀️ ${stringResource(R.string.overview_dry)}",
+                                            style = MaterialTheme.typography.labelSmall,
                                             color = onPrimaryColor,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(
-                                            text = stringResource(R.string.widget_rear_abbr),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = onPrimaryColor.copy(alpha = 0.82f),
-                                            fontWeight = FontWeight.Bold
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(
+                                                text = stringResource(R.string.widget_front_abbr),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = onPrimaryColor.copy(alpha = 0.82f),
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "${pressureUnit.format(result.front.pressureMbar)} ${pressureUnit.symbol}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = onPrimaryColor,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text(
+                                                text = stringResource(R.string.widget_rear_abbr),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = onPrimaryColor.copy(alpha = 0.82f),
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            Text(
+                                                text = "${pressureUnit.format(result.rear.pressureMbar)} ${pressureUnit.symbol}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = onPrimaryColor,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                    }
+                                }
+                                if (result.hasHooklessWarning) {
+                                    val capBar = result.activeHooklessMaxThresholdBar
+                                    val hooklessText = if (capBar != null) {
+                                        val capLabel = "${pressureUnit.format(capBar * 1000.0)} ${pressureUnit.symbol}"
+                                        stringResource(R.string.warning_hookless_capped_detail, capLabel)
+                                    } else {
+                                        stringResource(R.string.warning_badge_hookless)
+                                    }
+                                    WarningCard(
+                                        message = hooklessText,
+                                        compact = true
+                                    )
+                                }
+                                if (result.hasSidewallMaxWarning) {
+                                    val maxBar = result.activeSidewallMaxThresholdBar
+                                    if (maxBar != null) {
+                                        val maxLabel = "${pressureUnit.format(maxBar * 1000.0)} ${pressureUnit.symbol}"
+                                        WarningCard(
+                                            message = stringResource(R.string.warning_sidewall_max_capped, maxLabel),
+                                            compact = true
                                         )
-                                        Text(
-                                            text = "${pressureUnit.format(result.rear.pressureMbar)} ${pressureUnit.symbol}",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = onPrimaryColor,
-                                            fontWeight = FontWeight.Bold
+                                    }
+                                }
+                                if (result.hasSidewallMinWarning) {
+                                    val minBar = result.activeSidewallMinThresholdBar
+                                    if (minBar != null) {
+                                        val minLabel = "${pressureUnit.format(minBar * 1000.0)} ${pressureUnit.symbol}"
+                                        WarningCard(
+                                            message = stringResource(R.string.warning_sidewall_min_raised, minLabel),
+                                            compact = true
                                         )
                                     }
                                 }
@@ -392,24 +498,48 @@ fun BikeEditScreen(
             return@Scaffold
         }
 
-        val listState = rememberLazyListState()
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .consumeWindowInsets(paddingValues)
                 .imePadding(),
-            contentAlignment = Alignment.TopCenter
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .widthIn(max = 760.dp)
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+            AnimatedVisibility(
+                visible = hasBlockingValidationError,
+                enter = expandVertically(tween(240, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(160))
             ) {
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    WarningCard(
+                        message = blockingBannerText,
+                        compact = true,
+                        onClick = jumpToValidationIssue
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+                ) {
             // 1. Informations Générales (Réductible par défaut et non éditable pour un vélo existant)
             item {
                 SectionCard(
@@ -418,6 +548,7 @@ fun BikeEditScreen(
                     isCollapsible = true,
                     isExpanded = isGeneralInfoExpanded,
                     onToggleExpand = { isGeneralInfoExpanded = !isGeneralInfoExpanded },
+                    hasError = bikeWeightHasError && bikeId == "new",
                     collapsedSummary = {
                         Text(
                             text = "${name.ifBlank { "..." }} • ${stringResource(id = bikeCategory.labelRes)} • $bikeWeightInput ${massUnit.symbol}",
@@ -608,12 +739,12 @@ fun BikeEditScreen(
                                                 isWidthInInches = defStyle.isMtbInches
                                             ),
                                             frontWheel = s.frontWheel.copy(
-                                                diameter = validDiameters.first(),
+                                                diameter = defStyle.defaultDiameter,
                                                 innerRimWidthMm = defStyle.defaultInnerRimWidthMm,
                                                 rimType = defStyle.defaultRimType
                                             ),
                                             rearWheel = s.rearWheel.copy(
-                                                diameter = validDiameters.first(),
+                                                diameter = defStyle.defaultDiameter,
                                                 innerRimWidthMm = defStyle.defaultInnerRimWidthMm,
                                                 rimType = defStyle.defaultRimType
                                             )
@@ -681,11 +812,17 @@ fun BikeEditScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
+                        val minBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MIN_BIKE_WEIGHT_KG, massUnit), 1)
+                        val maxBikeW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MAX_BIKE_WEIGHT_KG, massUnit), 1)
                         NumberInputField(
                             value = bikeWeightInput,
                             onValueChange = { bikeWeightInput = it },
                             label = stringResource(id = R.string.bike_weight),
-                            suffix = massUnit.symbol
+                            suffix = massUnit.symbol,
+                            isError = bikeWeightHasError,
+                            errorMessage = if (bikeWeightHasError) {
+                                stringResource(id = R.string.validation_bike_weight_range, minBikeW, maxBikeW, massUnit.symbol)
+                            } else null
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -717,6 +854,7 @@ fun BikeEditScreen(
                     isCollapsible = true,
                     isExpanded = isSetupsExpanded,
                     onToggleExpand = { isSetupsExpanded = !isSetupsExpanded },
+                    hasError = activeLuggageHasError,
                     collapsedSummary = {
                         Text(
                             text = "${activeSetup.name} (${stringResource(activeSetup.getEffectiveRideStyle(bikeCategory).labelRes)})",
@@ -946,19 +1084,109 @@ fun BikeEditScreen(
                         }
                     }
 
+                    val maxLuggageW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MAX_LUGGAGE_WEIGHT_KG, massUnit), 1)
                     NumberInputField(
                         value = luggageWeightInput,
                         onValueChange = { wStr ->
                             luggageWeightInput = wStr
-                            val typedVal = wStr.toDoubleOrNull() ?: 0.0
+                            val typedVal = if (wStr.isBlank()) 0.0 else (wStr.toDoubleOrNull() ?: 0.0)
                             val wKg = UnitConverter.toKg(typedVal, massUnit)
                             setups = setups.mapIndexed { idx, s ->
                                 if (idx == selectedSetupIndex) s.copy(luggageWeightKg = wKg) else s
                             }
                         },
                         label = stringResource(id = R.string.luggage_weight),
-                        suffix = massUnit.symbol
+                        suffix = massUnit.symbol,
+                        isError = activeLuggageHasError,
+                        errorMessage = if (activeLuggageHasError) {
+                            stringResource(id = R.string.validation_luggage_weight_range, maxLuggageW, massUnit.symbol)
+                        } else null
                     )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Personal feel bias slider (-10% Plush .. 0% Balanced .. +10% Firm)
+                    val currentBias = activeSetup.pressureBiasPercent.coerceIn(-10, 10)
+                    val biasText = when {
+                        currentBias > 0 -> "+$currentBias%"
+                        else -> "$currentBias%"
+                    }
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.setup_feel_bias_title),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (currentBias != 0) {
+                                    Text(
+                                        text = stringResource(id = R.string.setup_feel_bias_reset),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .pointerHoverIcon(PointerIcon.Hand)
+                                            .clickable {
+                                                haptics.press()
+                                                setups = setups.mapIndexed { idx, s ->
+                                                    if (idx == selectedSetupIndex) s.copy(pressureBiasPercent = 0) else s
+                                                }
+                                            }
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                                Text(
+                                    text = biasText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (currentBias != 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                        Slider(
+                            value = currentBias.toFloat(),
+                            onValueChange = { raw ->
+                                val rounded = raw.roundToInt().coerceIn(-10, 10)
+                                if (rounded != activeSetup.pressureBiasPercent) {
+                                    setups = setups.mapIndexed { idx, s ->
+                                        if (idx == selectedSetupIndex) s.copy(pressureBiasPercent = rounded) else s
+                                    }
+                                }
+                            },
+                            valueRange = -10f..10f,
+                            steps = 19,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.setup_feel_bias_plush),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(id = R.string.setup_feel_bias_balanced),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = stringResource(id = R.string.setup_feel_bias_firm),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
 
@@ -1128,6 +1356,7 @@ fun BikeEditScreen(
                     isCollapsible = true,
                     isExpanded = isFrontWheelExpanded,
                     onToggleExpand = { isFrontWheelExpanded = !isFrontWheelExpanded },
+                    hasError = liveCalculationResult?.front?.isIncompatibleRimTire == true || activeFrontErrors.isNotEmpty(),
                     collapsedSummary = {
                         val cStr = stringResource(id = activeSetup.frontTire.casing.labelRes)
                         val rStr = stringResource(id = activeSetup.frontWheel.rimType.labelRes)
@@ -1200,7 +1429,31 @@ fun BikeEditScreen(
                                     )
                                 } else s
                             }
-                        }
+                        },
+                        minPressureBar = activeSetup.frontTire.minPressureBar,
+                        maxPressureBar = activeSetup.frontTire.maxPressureBar,
+                        onMinPressureBarChange = { newMin ->
+                            setups = setups.mapIndexed { idx, s ->
+                                if (idx == selectedSetupIndex) {
+                                    s.copy(
+                                        frontTire = s.frontTire.copy(minPressureBar = newMin),
+                                        rearTire = if (isSameWheels) s.rearTire.copy(minPressureBar = newMin) else s.rearTire
+                                    )
+                                } else s
+                            }
+                        },
+                        onMaxPressureBarChange = { newMax ->
+                            setups = setups.mapIndexed { idx, s ->
+                                if (idx == selectedSetupIndex) {
+                                    s.copy(
+                                        frontTire = s.frontTire.copy(maxPressureBar = newMax),
+                                        rearTire = if (isSameWheels) s.rearTire.copy(maxPressureBar = newMax) else s.rearTire
+                                    )
+                                } else s
+                            }
+                        },
+                        validationErrors = activeFrontErrors,
+                        wheelResult = liveCalculationResult?.front
                     )
                 }
             }
@@ -1256,7 +1509,7 @@ fun BikeEditScreen(
 
             // 5. Roue Arrière (Réductible si indépendante, ou badge synchronisé)
             item {
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = !isSameWheels,
                     enter = expandVertically(tween(300, easing = FastOutSlowInEasing)) + fadeIn(tween(250)),
                     exit = shrinkVertically(tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(200))
@@ -1290,6 +1543,7 @@ fun BikeEditScreen(
                             isCollapsible = true,
                             isExpanded = isRearWheelExpanded,
                             onToggleExpand = { isRearWheelExpanded = !isRearWheelExpanded },
+                            hasError = liveCalculationResult?.rear?.isIncompatibleRimTire == true || activeRearErrors.isNotEmpty(),
                             collapsedSummary = {
                                 val cStr = stringResource(id = activeSetup.rearTire.casing.labelRes)
                                 val rStr = stringResource(id = activeSetup.rearWheel.rimType.labelRes)
@@ -1339,13 +1593,27 @@ fun BikeEditScreen(
                                     setups = setups.mapIndexed { idx, s ->
                                         if (idx == selectedSetupIndex) s.copy(rearTire = s.rearTire.copy(casing = c)) else s
                                     }
-                                }
+                                },
+                                minPressureBar = activeSetup.rearTire.minPressureBar,
+                                maxPressureBar = activeSetup.rearTire.maxPressureBar,
+                                onMinPressureBarChange = { newMin ->
+                                    setups = setups.mapIndexed { idx, s ->
+                                        if (idx == selectedSetupIndex) s.copy(rearTire = s.rearTire.copy(minPressureBar = newMin)) else s
+                                    }
+                                },
+                                onMaxPressureBarChange = { newMax ->
+                                    setups = setups.mapIndexed { idx, s ->
+                                        if (idx == selectedSetupIndex) s.copy(rearTire = s.rearTire.copy(maxPressureBar = newMax)) else s
+                                    }
+                                },
+                                validationErrors = activeRearErrors,
+                                wheelResult = liveCalculationResult?.rear
                             )
                         }
                     }
                 }
 
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = isSameWheels,
                     enter = expandVertically(tween(300, easing = FastOutSlowInEasing)) + fadeIn(tween(250)),
                     exit = shrinkVertically(tween(300, easing = FastOutSlowInEasing)) + fadeOut(tween(200))
@@ -1381,28 +1649,6 @@ fun BikeEditScreen(
                 }
             }
 
-            // Bouton Enregistrer
-            item {
-                Button(
-                    onClick = {
-                        if (name.isBlank()) {
-                            nameError = nameRequiredErrorMsg
-                            return@Button
-                        }
-                        viewModel.saveBike(
-                            massUnit = massUnit,
-                            nameRequiredError = nameRequiredErrorMsg,
-                            onSaved = onNavigateBack
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.Check, contentDescription = null)
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(id = R.string.action_save))
-                }
-            }
         }
 
         ScrollTopFade(visible = listState.canScrollBackward)
@@ -1411,6 +1657,7 @@ fun BikeEditScreen(
             showIndicator = true,
             indicatorText = stringResource(id = R.string.settings_scroll_more)
         )
+        }
     }
 }
 
@@ -1505,30 +1752,6 @@ fun BikeEditScreen(
 }
 
 @Composable
-fun BikeEditScreen(
-    bikeId: String,
-    bikeRepository: com.tirepressure.app.domain.repository.BikeRepository,
-    preferencesRepository: PreferencesRepository,
-    onNavigateBack: () -> Unit
-) {
-    val viewModel: BikeEditViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        key = "BikeEditViewModel_$bikeId",
-        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return BikeEditViewModel(bikeRepository) as T
-            }
-        }
-    )
-    BikeEditScreen(
-        bikeId = bikeId,
-        viewModel = viewModel,
-        preferencesRepository = preferencesRepository,
-        onNavigateBack = onNavigateBack
-    )
-}
-
-@Composable
 private fun WheelTireFormBlock(
     wheelKey: String,
     tireWidthMm: Double,
@@ -1541,7 +1764,13 @@ private fun WheelTireFormBlock(
     pressureUnit: PressureUnit,
     onRimTypeChange: (RimType) -> Unit,
     casing: TireCasing,
-    onCasingChange: (TireCasing) -> Unit
+    onCasingChange: (TireCasing) -> Unit,
+    minPressureBar: Double? = null,
+    maxPressureBar: Double? = null,
+    onMinPressureBarChange: (Double?) -> Unit = {},
+    onMaxPressureBarChange: (Double?) -> Unit = {},
+    validationErrors: List<ValidationError> = emptyList(),
+    wheelResult: WheelPressureResult? = null
 ) {
     var tireTextInput by rememberSaveable(wheelKey) {
         val str = if (isInchUnit) {
@@ -1554,6 +1783,30 @@ private fun WheelTireFormBlock(
 
     var innerRimTextInput by rememberSaveable(wheelKey) {
         mutableStateOf(UnitConverter.formatDecimal(innerRimWidthMm, 2))
+    }
+
+    var minSidewallText by rememberSaveable(wheelKey, pressureUnit) {
+        mutableStateOf(minPressureBar?.let { pressureUnit.format(it * 1000.0) } ?: "")
+    }
+    var maxSidewallText by rememberSaveable(wheelKey, pressureUnit) {
+        mutableStateOf(maxPressureBar?.let { pressureUnit.format(it * 1000.0) } ?: "")
+    }
+
+    LaunchedEffect(minPressureBar, pressureUnit) {
+        val typedBar = minSidewallText.toDoubleOrNull()?.let { UnitConverter.toMbar(it, pressureUnit) / 1000.0 }
+        if (minPressureBar == null && minSidewallText.isNotBlank() && typedBar != null) {
+            minSidewallText = ""
+        } else if (minPressureBar != null && (typedBar == null || Math.abs(typedBar - minPressureBar) > 0.02)) {
+            minSidewallText = pressureUnit.format(minPressureBar * 1000.0)
+        }
+    }
+    LaunchedEffect(maxPressureBar, pressureUnit) {
+        val typedBar = maxSidewallText.toDoubleOrNull()?.let { UnitConverter.toMbar(it, pressureUnit) / 1000.0 }
+        if (maxPressureBar == null && maxSidewallText.isNotBlank() && typedBar != null) {
+            maxSidewallText = ""
+        } else if (maxPressureBar != null && (typedBar == null || Math.abs(typedBar - maxPressureBar) > 0.02)) {
+            maxSidewallText = pressureUnit.format(maxPressureBar * 1000.0)
+        }
     }
 
     // Synchronisation de la valeur de pneu externe uniquement lors d'un vrai changement externe (ex: preset, copie, changement d'unité)
@@ -1580,6 +1833,14 @@ private fun WheelTireFormBlock(
         }
     }
 
+    val isCompatMismatch = wheelResult?.isIncompatibleRimTire == true
+    val tireWidthError = validationErrors.firstOrNull { it.field.endsWith("TireWidth") }
+    val rimWidthError = validationErrors.firstOrNull { it.field.endsWith("RimWidth") }
+    val sidewallError = validationErrors.firstOrNull { it.field.endsWith("SidewallPressure") }
+    val tireIsError = isCompatMismatch || tireWidthError != null
+    val rimIsError = isCompatMismatch || rimWidthError != null
+    val sidewallIsError = sidewallError != null
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // En-tête avec sélecteur d'unité de largeur (mm ou pouces) - Persiste dans TireConfig.isWidthInInches
         Row(
@@ -1587,11 +1848,25 @@ private fun WheelTireFormBlock(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = stringResource(id = R.string.tire_width),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                if (tireIsError) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = stringResource(id = R.string.warning_title),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+                Text(
+                    text = stringResource(id = R.string.tire_width),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (tireIsError) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (tireIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 FilterChip(
                     selected = !isInchUnit,
@@ -1622,18 +1897,39 @@ private fun WheelTireFormBlock(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val tireRangeMsg = tireWidthError?.let {
+                val minT = if (isInchUnit) formatDecimal(TirePressureValidator.MIN_TIRE_WIDTH_MM / 25.4, 2) else formatDecimal(TirePressureValidator.MIN_TIRE_WIDTH_MM, 0)
+                val maxT = if (isInchUnit) formatDecimal(TirePressureValidator.MAX_TIRE_WIDTH_MM / 25.4, 2) else formatDecimal(TirePressureValidator.MAX_TIRE_WIDTH_MM, 0)
+                val unit = if (isInchUnit) stringResource(id = R.string.unit_inch_abbr) else stringResource(id = R.string.unit_mm)
+                stringResource(id = R.string.validation_tire_width_range, minT, maxT, unit)
+            }
+            val rimRangeMsg = rimWidthError?.let { err ->
+                if (err.code == ValidationErrorCode.RIM_WIDER_THAN_TIRE) {
+                    stringResource(id = R.string.validation_rim_wider_than_tire)
+                } else {
+                    stringResource(
+                        id = R.string.validation_rim_width_range,
+                        formatDecimal(TirePressureValidator.MIN_RIM_WIDTH_MM, 0),
+                        formatDecimal(TirePressureValidator.MAX_RIM_WIDTH_MM, 0)
+                    )
+                }
+            }
             NumberInputField(
                 value = tireTextInput,
                 onValueChange = { newVal ->
                     tireTextInput = newVal
                     val num = newVal.toDoubleOrNull()
-                    if (num != null && num > 0.0) {
+                    if (num != null && num >= 0.0) {
                         val mm = if (isInchUnit) UnitConverter.round(num * 25.4, 4) else num
                         onTireWidthChangeMm(mm)
+                    } else if (newVal.isBlank()) {
+                        onTireWidthChangeMm(0.0)
                     }
                 },
                 label = if (isInchUnit) "${stringResource(id = R.string.tire_width)} (${stringResource(id = R.string.unit_inch_abbr)})" else "${stringResource(id = R.string.tire_width)} (mm)",
                 suffix = if (isInchUnit) "\"" else "mm",
+                isError = tireIsError,
+                errorMessage = tireRangeMsg,
                 modifier = Modifier.weight(1f)
             )
             NumberInputField(
@@ -1641,14 +1937,69 @@ private fun WheelTireFormBlock(
                 onValueChange = { newVal ->
                     innerRimTextInput = newVal
                     val num = newVal.toDoubleOrNull()
-                    if (num != null && num > 0.0) {
+                    if (num != null && num >= 0.0) {
                         onInnerRimWidthChangeMm(num)
+                    } else if (newVal.isBlank()) {
+                        onInnerRimWidthChangeMm(0.0)
                     }
                 },
                 label = stringResource(id = R.string.inner_rim_width),
                 suffix = "mm",
+                isError = rimIsError,
+                errorMessage = rimRangeMsg,
                 modifier = Modifier.weight(1f)
             )
+        }
+
+        if (wheelResult?.hasAnyWarning == true) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (wheelResult.isIncompatibleRimTire) {
+                    val compatMsg = if (rimType == RimType.WIDE_AERO_HOOKLESS && innerRimWidthMm < 25.0) {
+                        stringResource(R.string.warning_compat_wide_aero)
+                    } else {
+                        val minMm = wheelResult.compatibleTireMinMm?.let { formatDecimal(it, 1) } ?: "—"
+                        val maxMm = wheelResult.compatibleTireMaxMm?.let { formatDecimal(it, 1) } ?: "—"
+                        stringResource(R.string.warning_compat_detail, minMm, maxMm)
+                    }
+                    WarningCard(
+                        message = compatMsg,
+                        compact = true
+                    )
+                }
+                if (wheelResult.isHooklessExceeded) {
+                    val capBar = wheelResult.hooklessMaxThresholdBar
+                    val hooklessMsg = if (capBar != null) {
+                        stringResource(
+                            R.string.warning_hookless_capped_detail,
+                            "${pressureUnit.format(capBar * 1000.0)} ${pressureUnit.symbol}"
+                        )
+                    } else {
+                        stringResource(R.string.warning_badge_hookless)
+                    }
+                    WarningCard(
+                        message = hooklessMsg,
+                        compact = true
+                    )
+                }
+                if (wheelResult.isSidewallMaxExceeded && wheelResult.sidewallMaxBar != null) {
+                    WarningCard(
+                        message = stringResource(
+                            R.string.warning_sidewall_max_capped,
+                            "${pressureUnit.format(wheelResult.sidewallMaxBar * 1000.0)} ${pressureUnit.symbol}"
+                        ),
+                        compact = true
+                    )
+                }
+                if (wheelResult.isSidewallMinUnderflow && wheelResult.sidewallMinBar != null) {
+                    WarningCard(
+                        message = stringResource(
+                            R.string.warning_sidewall_min_raised,
+                            "${pressureUnit.format(wheelResult.sidewallMinBar * 1000.0)} ${pressureUnit.symbol}"
+                        ),
+                        compact = true
+                    )
+                }
+            }
         }
 
         val tubelessBadge = stringResource(id = R.string.rim_tubeless_badge)
@@ -1665,15 +2016,30 @@ private fun WheelTireFormBlock(
                         onClick = { onRimTypeChange(type) }
                     )
                 }
-            Text(
-                text = rimHeaderTitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                if (isCompatMismatch) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = stringResource(id = R.string.warning_title),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+                Text(
+                    text = rimHeaderTitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (isCompatMismatch) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (isCompatMismatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             Spacer(modifier = Modifier.height(6.dp))
             AppDropdownField(
                 entries = rimMenuEntries,
                 value = stringResource(id = rimType.labelRes),
+                isError = isCompatMismatch,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -1700,6 +2066,87 @@ private fun WheelTireFormBlock(
                 value = stringResource(id = casing.labelRes),
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+
+        // Optional printed tire sidewall Min / Max limits
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                if (sidewallIsError) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = stringResource(id = R.string.warning_title),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+                Text(
+                    text = stringResource(id = R.string.tire_sidewall_limits_title),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = if (sidewallIsError) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (sidewallIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                NumberInputField(
+                    value = minSidewallText,
+                    onValueChange = { newVal ->
+                        minSidewallText = newVal
+                        if (newVal.isBlank()) {
+                            onMinPressureBarChange(null)
+                        } else {
+                            val num = newVal.toDoubleOrNull()
+                            if (num != null) {
+                                onMinPressureBarChange(UnitConverter.toMbar(num, pressureUnit) / 1000.0)
+                            }
+                        }
+                    },
+                    label = stringResource(id = R.string.tire_sidewall_min_label),
+                    suffix = pressureUnit.symbol,
+                    isError = sidewallIsError,
+                    modifier = Modifier.weight(1f)
+                )
+                NumberInputField(
+                    value = maxSidewallText,
+                    onValueChange = { newVal ->
+                        maxSidewallText = newVal
+                        if (newVal.isBlank()) {
+                            onMaxPressureBarChange(null)
+                        } else {
+                            val num = newVal.toDoubleOrNull()
+                            if (num != null) {
+                                onMaxPressureBarChange(UnitConverter.toMbar(num, pressureUnit) / 1000.0)
+                            }
+                        }
+                    },
+                    label = stringResource(id = R.string.tire_sidewall_max_label),
+                    suffix = pressureUnit.symbol,
+                    isError = sidewallIsError,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            if (sidewallError != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                val msg = if (sidewallError.code == ValidationErrorCode.SIDEWALL_MIN_GE_MAX) {
+                    stringResource(id = R.string.validation_sidewall_min_ge_max)
+                } else {
+                    val minP = pressureUnit.format(TirePressureValidator.MIN_SIDEWALL_BAR * 1000.0)
+                    val maxP = pressureUnit.format(TirePressureValidator.MAX_SIDEWALL_BAR * 1000.0)
+                    stringResource(id = R.string.validation_sidewall_pressure_range, minP, maxP, pressureUnit.symbol)
+                }
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
         }
     }
 }

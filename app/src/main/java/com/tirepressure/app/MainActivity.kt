@@ -62,12 +62,20 @@ internal fun Context.launchInAdjacentWindow(
     startActivity(intent)
 }
 
+data class ShortcutNavigationRequest(
+    val nonce: Long,
+    val action: String,
+    val bikeId: String? = null
+)
+
 class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_INITIAL_BIKE_ID = "com.tirepressure.app.extra.INITIAL_BIKE_ID"
         const val EXTRA_INITIAL_SETUP_ID = "com.tirepressure.app.extra.INITIAL_SETUP_ID"
         const val EXTRA_INITIAL_SCREEN = "com.tirepressure.app.extra.INITIAL_SCREEN"
+        const val EXTRA_SHORTCUT_ACTION = "com.tirepressure.app.extra.SHORTCUT_ACTION"
+        const val EXTRA_FOCUS_BIKE_ID = "com.tirepressure.app.extra.FOCUS_BIKE_ID"
 
         private const val EXTRA_DEBUG_SEED_JSON = "debug_seed_json"
         private const val EXTRA_DEBUG_DISMISS_WHATS_NEW = "debug_dismiss_whats_new"
@@ -79,6 +87,19 @@ class MainActivity : ComponentActivity() {
 
     private var systemConfigState by mutableStateOf<Configuration?>(null)
     private var initialDetailScreenState by mutableStateOf<Screen?>(null)
+    private var shortcutRequestNonce = 0L
+    private var shortcutRequestState by mutableStateOf<ShortcutNavigationRequest?>(null)
+
+    private fun parseShortcutRequest(intent: Intent?): ShortcutNavigationRequest? {
+        val action = intent?.getStringExtra(EXTRA_SHORTCUT_ACTION)?.takeIf { it.isNotBlank() } ?: return null
+        val bikeId = intent.getStringExtra(EXTRA_FOCUS_BIKE_ID)?.takeIf { it.isNotBlank() }
+        shortcutRequestNonce += 1L
+        return ShortcutNavigationRequest(
+            nonce = shortcutRequestNonce,
+            action = action,
+            bikeId = bikeId
+        )
+    }
 
     private fun parseInitialDetailScreen(intent: Intent?): Screen? {
         if (intent == null) return null
@@ -145,6 +166,7 @@ class MainActivity : ComponentActivity() {
         LocaleHelper.applyLocale(this, initialLocale)
         systemConfigState = Configuration(resources.configuration)
         initialDetailScreenState = parseInitialDetailScreen(intent)
+        shortcutRequestState = parseShortcutRequest(intent)
 
         setContent {
             val settingsViewModel: SettingsViewModel = viewModel(
@@ -256,7 +278,9 @@ class MainActivity : ComponentActivity() {
                                     bikeRepository = app.bikeRepository,
                                     preferencesRepository = app.preferencesRepository,
                                     isOnboardingCompleted = completed,
-                                    initialDetailScreen = initialDetailScreenState
+                                    initialDetailScreen = initialDetailScreenState,
+                                    shortcutRequest = shortcutRequestState,
+                                    onShortcutConsumed = { shortcutRequestState = null }
                                 )
                             }
                         }
@@ -279,6 +303,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         initialDetailScreenState = parseInitialDetailScreen(intent)
+        parseShortcutRequest(intent)?.let { shortcutRequestState = it }
         handleDebugIntentIfNeeded(intent, application as TirePressureApp)
     }
 

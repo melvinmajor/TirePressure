@@ -93,12 +93,14 @@ class WatchSyncSnapshotBuilderTest {
         assertEquals(listOf("b2", "b1"), snapshot.bikes.map { it.id })
         assertEquals("bar", snapshot.pressureUnitSymbol)
         assertEquals("blue", snapshot.accentColorId)
+        assertEquals(com.tirepressure.app.BuildConfig.VERSION_NAME, snapshot.phoneAppVersion)
 
         // Global showSnow = false must suppress SNOW even when setup.showSnow = true
         val raceSetup = snapshot.bikes[0].setups[0]
         assertEquals(listOf("DRY", "WET"), raceSetup.surfaces.map { it.conditionName })
-        // Heavy rider on 25 mm hookless must propagate hookless warning on DRY
+        // Heavy rider on 25 mm hookless must cap at 5.00 bar AND propagate hookless warning on DRY
         assertTrue(raceSetup.surfaces[0].rearHooklessWarning)
+        assertEquals("5.00", raceSetup.surfaces[0].rearFormatted)
 
         // Second bike's default setup pinned first with DRY only
         val gravelBike = snapshot.bikes[1]
@@ -106,5 +108,43 @@ class WatchSyncSnapshotBuilderTest {
         assertEquals(listOf("DRY"), gravelBike.setups[0].surfaces.map { it.conditionName })
         assertFalse(gravelBike.setups[0].surfaces[0].frontHooklessWarning)
         assertEquals(listOf("DRY", "WET"), gravelBike.setups[1].surfaces.map { it.conditionName })
+    }
+
+    @Test
+    fun `builder applies pressure bias and propagates sidewall warnings`() {
+        val neutralBike = BikeProfile(
+            id = "b-bias",
+            name = "Gravel",
+            category = BikeCategory.GRAVEL,
+            bikeWeightKg = 9.0,
+            setups = listOf(
+                WheelSetup(
+                    id = "s1",
+                    name = "Base",
+                    isDefault = true,
+                    frontTire = TireConfig(40.0, maxPressureBar = 2.0),
+                    rearTire = TireConfig(40.0, maxPressureBar = 2.0),
+                    frontWheel = WheelConfig(WheelDiameter.DIAMETER_622, 23.0, RimType.TUBELESS_CROCHET),
+                    rearWheel = WheelConfig(WheelDiameter.DIAMETER_622, 23.0, RimType.TUBELESS_CROCHET),
+                    pressureBiasPercent = 10
+                )
+            )
+        )
+        val snapshot = buildWatchSyncSnapshot(
+            bikes = listOf(neutralBike),
+            riderWeightKg = 80.0,
+            pressureUnit = PressureUnit.BAR,
+            accentColor = AppAccentColor.ELECTRIC_LIME,
+            languageCode = "en",
+            showWetGlobal = false,
+            showSnowGlobal = false,
+            calculator = calculator,
+            rideStyleLabelResolver = { it.displayName },
+            syncedAtEpochMs = 999L
+        )
+        val dry = snapshot.bikes[0].setups[0].surfaces[0]
+        assertTrue(dry.frontSidewallWarning)
+        assertTrue(dry.rearSidewallWarning)
+        assertEquals("2.00", dry.rearFormatted)
     }
 }

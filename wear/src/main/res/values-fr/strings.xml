@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Jante / pneu incompatible</string>
     <string name="wear_warning_short">Vérifier limite</string>
 
-    <string name="wear_sync_title">Synchroniser</string>
     <string name="wear_sync_message">Ouvrez TirePressure sur votre téléphone pour synchroniser vos vélos</string>
     <string name="wear_sync_button">Synchroniser</string>
-    <string name="wear_sync_open_phone">Ouvrir sur téléphone</string>
     <string name="wear_sync_requested">Demande envoyée…</string>
     <string name="wear_tile_tap_to_open">Toucher pour ouvrir</string>
     <string name="wear_tile_sync_needed">Ouvrir sur téléphone</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Violet royal</string>
     <string name="wear_accent_monochrome">Monochrome</string>
     <string name="wear_settings_version_format">Compagnon Wear OS | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Téléphone | v%1$s</string>
 </resources>

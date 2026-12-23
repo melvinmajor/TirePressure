@@ -1,0 +1,3 @@
+- Moteur pneumatique v2 : répartition dynamique par essieu, bagages arrière (25/75 %), courbe Plus-MTB corrigée et pressions Boue/Neige réalistes
+- Plafond hookless (option A) & alertes ETRTO 2024 : limite sûre et alertes affichées sur Aperçu, Édition, Atelier et widgets
+- Wear OS v1.5.1.0 : version téléphone synchronisée, paramètres montre, statut de sync et accent personnalisé

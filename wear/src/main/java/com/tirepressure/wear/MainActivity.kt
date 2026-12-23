@@ -312,6 +312,7 @@ fun WearTirePressureAppUi(
                                         selectedAccentOverrideId = selection.accentOverrideId,
                                         accentColor = accentColor,
                                         isPhoneConnected = isPhoneConnected,
+                                        phoneAppVersion = snapshot?.phoneAppVersion,
                                         onManualSyncClick = onManualSync,
                                         onOpenAccentPicker = {
                                             backStack.add(WearRoute.AccentPicker)

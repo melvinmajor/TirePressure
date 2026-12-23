@@ -129,10 +129,10 @@ class BackupManagerTest {
         override suspend fun toggleFavoriteBike(id: String) {}
         override suspend fun reconcileFavorites(mode: com.tirepressure.app.core.model.FavoriteMode) {}
         override suspend fun duplicateBike(id: String): BikeProfile? = null
-        override suspend fun replaceAll(newBikes: List<BikeProfile>) {
-            bikes.clear()
-            bikes.addAll(newBikes)
-            flow.value = bikes.toList()
+        override suspend fun replaceAll(bikes: List<BikeProfile>) {
+            this.bikes.clear()
+            this.bikes.addAll(bikes)
+            flow.value = this.bikes.toList()
         }
         override suspend fun clearAll() {
             bikes.clear()

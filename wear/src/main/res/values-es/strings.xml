@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Llanta / cubierta incompatibles</string>
     <string name="wear_warning_short">Revisar límite</string>
 
-    <string name="wear_sync_title">Sincronizar</string>
     <string name="wear_sync_message">Abre TirePressure en tu teléfono para sincronizar tus bicis</string>
     <string name="wear_sync_button">Sincronizar ahora</string>
-    <string name="wear_sync_open_phone">Abrir en teléfono</string>
     <string name="wear_sync_requested">Solicitud enviada…</string>
     <string name="wear_tile_tap_to_open">Toca para abrir</string>
     <string name="wear_tile_sync_needed">Abrir en teléfono</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Púrpura real</string>
     <string name="wear_accent_monochrome">Monocromo</string>
     <string name="wear_settings_version_format">App Wear OS | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Teléfono | v%1$s</string>
 </resources>

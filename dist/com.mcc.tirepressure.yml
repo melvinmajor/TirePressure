@@ -61,7 +61,16 @@ Builds:
     rm:
       - wear
 
+  - versionName: 1.5.1.0
+    versionCode: 20
+    commit: v1.5.1.0
+    subdir: app
+    gradle:
+      - foss
+    rm:
+      - wear
+
 AutoUpdateMode: Version %v
 UpdateCheckMode: Tags
-CurrentVersion: 1.5.0.0
-CurrentVersionCode: 19
+CurrentVersion: 1.5.1.0
+CurrentVersionCode: 20

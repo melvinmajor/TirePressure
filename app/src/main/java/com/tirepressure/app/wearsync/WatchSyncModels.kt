@@ -22,7 +22,8 @@ data class WatchSyncSnapshot(
     val accentColorId: String,
     val accentHex: Long,
     val languageCode: String,
-    val bikes: List<WatchBikeSnapshot>
+    val bikes: List<WatchBikeSnapshot>,
+    val phoneAppVersion: String? = null
 )
 
 @Serializable
@@ -53,7 +54,9 @@ data class WatchSurfacePressure(
     val frontHooklessWarning: Boolean,
     val rearHooklessWarning: Boolean,
     val frontCompatWarning: Boolean,
-    val rearCompatWarning: Boolean
+    val rearCompatWarning: Boolean,
+    val frontSidewallWarning: Boolean = false,
+    val rearSidewallWarning: Boolean = false
 )
 
 /**
@@ -71,7 +74,8 @@ fun buildWatchSyncSnapshot(
     showSnowGlobal: Boolean,
     calculator: TirePressureCalculator,
     rideStyleLabelResolver: (RideStyle) -> String,
-    syncedAtEpochMs: Long = System.currentTimeMillis()
+    syncedAtEpochMs: Long = System.currentTimeMillis(),
+    phoneAppVersion: String? = com.tirepressure.app.BuildConfig.VERSION_NAME
 ): WatchSyncSnapshot {
     val orderedBikes = bikes.sortedByDescending { it.isDefault }
     val bikeSnapshots = orderedBikes.map { bike ->
@@ -94,7 +98,8 @@ fun buildWatchSyncSnapshot(
                         frontTire = setup.frontTire,
                         rearTire = setup.rearTire,
                         frontWheel = setup.frontWheel,
-                        rearWheel = setup.rearWheel
+                        rearWheel = setup.rearWheel,
+                        pressureBiasPercent = setup.pressureBiasPercent
                     )
                 )
                 WatchSurfacePressure(
@@ -104,7 +109,9 @@ fun buildWatchSyncSnapshot(
                     frontHooklessWarning = result.front.isHooklessExceeded,
                     rearHooklessWarning = result.rear.isHooklessExceeded,
                     frontCompatWarning = result.front.isIncompatibleRimTire,
-                    rearCompatWarning = result.rear.isIncompatibleRimTire
+                    rearCompatWarning = result.rear.isIncompatibleRimTire,
+                    frontSidewallWarning = result.front.isSidewallMaxExceeded || result.front.isSidewallMinUnderflow,
+                    rearSidewallWarning = result.rear.isSidewallMaxExceeded || result.rear.isSidewallMinUnderflow
                 )
             }
 
@@ -135,6 +142,7 @@ fun buildWatchSyncSnapshot(
         accentColorId = accentColor.id,
         accentHex = accentColor.darkPrimaryHex,
         languageCode = languageCode,
-        bikes = bikeSnapshots
+        bikes = bikeSnapshots,
+        phoneAppVersion = phoneAppVersion
     )
 }

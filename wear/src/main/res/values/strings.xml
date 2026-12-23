@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Rim / tire mismatch</string>
     <string name="wear_warning_short">Check limit</string>
 
-    <string name="wear_sync_title">Sync with Phone</string>
     <string name="wear_sync_message">Open TirePressure on your phone to sync your bikes</string>
     <string name="wear_sync_button">Sync now</string>
-    <string name="wear_sync_open_phone">Open on phone</string>
     <string name="wear_sync_requested">Sync requested…</string>
     <string name="wear_tile_tap_to_open">Tap to open</string>
     <string name="wear_tile_sync_needed">Open on phone to sync</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Royal Purple</string>
     <string name="wear_accent_monochrome">Monochrome</string>
     <string name="wear_settings_version_format">Wear OS Companion | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Phone | v%1$s</string>
 </resources>

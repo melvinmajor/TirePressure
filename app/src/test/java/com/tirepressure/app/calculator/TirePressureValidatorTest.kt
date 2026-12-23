@@ -67,5 +67,52 @@ class TirePressureValidatorTest {
         assertTrue(result.errors.any { it.field == "frontRimWidth" })
         assertTrue(result.errors.any { it.field == "rearRimWidth" })
     }
+
+    @Test
+    fun testUpdatedCargoAndLightweightBoundsAccepted() {
+        val heavyCargoEbike = PressureCalculationInput(
+            riderWeightKg = 25.0,
+            bikeWeightKg = 45.0,
+            luggageWeightKg = 10.0,
+            rideStyle = RideStyle.COMMUTE,
+            surfaceCondition = SurfaceCondition.DRY,
+            frontTire = TireConfig(55.0),
+            rearTire = TireConfig(55.0),
+            frontWheel = WheelConfig(innerRimWidthMm = 25.0),
+            rearWheel = WheelConfig(innerRimWidthMm = 25.0)
+        )
+        assertTrue(TirePressureValidator.validate(heavyCargoEbike).isValid)
+    }
+
+    @Test
+    fun testSidewallLimitsAndSingleFieldHelpers() {
+        assertTrue(TirePressureValidator.validateRiderWeightKg(24.9) != null)
+        assertTrue(TirePressureValidator.validateRiderWeightKg(75.0) == null)
+        assertTrue(TirePressureValidator.validateBikeWeightKg(0.5) != null)
+        assertTrue(TirePressureValidator.validateBikeWeightKg(8.5) == null)
+        assertTrue(TirePressureValidator.validateLuggageWeightKg(65.0) != null)
+        assertTrue(TirePressureValidator.validateLuggageWeightKg(0.0) == null)
+
+        val validSidewall = TirePressureValidator.validateWheelBounds(
+            fieldPrefix = "front",
+            tire = TireConfig(40.0, minPressureBar = 2.0, maxPressureBar = 4.5),
+            wheel = WheelConfig(innerRimWidthMm = 23.0)
+        )
+        assertTrue(validSidewall.isEmpty())
+
+        val invertedSidewall = TirePressureValidator.validateWheelBounds(
+            fieldPrefix = "rear",
+            tire = TireConfig(40.0, minPressureBar = 4.5, maxPressureBar = 4.0),
+            wheel = WheelConfig(innerRimWidthMm = 23.0)
+        )
+        assertTrue(invertedSidewall.any { it.code == ValidationErrorCode.SIDEWALL_MIN_GE_MAX })
+
+        val outOfRangeSidewall = TirePressureValidator.validateWheelBounds(
+            fieldPrefix = "front",
+            tire = TireConfig(40.0, minPressureBar = 0.05, maxPressureBar = 20.0),
+            wheel = WheelConfig(innerRimWidthMm = 23.0)
+        )
+        assertTrue(outOfRangeSidewall.any { it.code == ValidationErrorCode.SIDEWALL_PRESSURE_INVALID })
+    }
 }
 

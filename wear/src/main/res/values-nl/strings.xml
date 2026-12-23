@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Velg / band incompatibel</string>
     <string name="wear_warning_short">Controleer limiet</string>
 
-    <string name="wear_sync_title">Synchroniseren</string>
     <string name="wear_sync_message">Open TirePressure op je telefoon om je fietsen te synchroniseren</string>
     <string name="wear_sync_button">Nu synchroniseren</string>
-    <string name="wear_sync_open_phone">Open op telefoon</string>
     <string name="wear_sync_requested">Synchronisatie aangevraagd…</string>
     <string name="wear_tile_tap_to_open">Tik om te openen</string>
     <string name="wear_tile_sync_needed">Open op telefoon</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Koningspaars</string>
     <string name="wear_accent_monochrome">Monochroom</string>
     <string name="wear_settings_version_format">Wear OS-app | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Telefoon | v%1$s</string>
 </resources>

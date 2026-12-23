@@ -9,21 +9,22 @@ enum class RideStyle(
     val displayName: String,
     @StringRes val labelRes: Int,
     val defaultBikeWeightKg: Double,
+    val defaultDiameter: WheelDiameter,
     val defaultInnerRimWidthMm: Double,
     val defaultRimType: RimType,
     val defaultTireWidthMm: Double,
     val defaultTireCasing: TireCasing,
     val isMtbInches: Boolean
 ) {
-    ROAD("Road", R.string.style_road, 7.5, 21.0, RimType.TUBELESS_STRAIGHT_SIDE, 28.0, TireCasing.STANDARD, false),
-    GRAVEL("Gravel", R.string.style_gravel, 9.0, 25.0, RimType.TUBELESS_STRAIGHT_SIDE, 40.0, TireCasing.STANDARD, false),
-    CYCLOCROSS("Cyclocross", R.string.style_cross, 8.0, 21.0, RimType.TUBULAR, 33.0, TireCasing.STANDARD, false),
-    XC_MTB("Cross-Country MTB", R.string.style_xc_mtb, 10.5, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 58.42, TireCasing.STANDARD, true),
-    TRAIL_MTB("Trail MTB", R.string.style_trail_mtb, 13.0, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 60.96, TireCasing.REINFORCED, true),
-    ENDURO_MTB("Enduro MTB", R.string.style_enduro_mtb, 14.5, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 60.96, TireCasing.REINFORCED, true),
-    DOWNHILL_MTB("Downhill MTB", R.string.style_dh_mtb, 16.0, 30.0, RimType.TUBELESS_CROCHET, 63.5, TireCasing.DOUBLE, true),
-    FAT_BIKE("Fat Bike", R.string.style_fat, 15.0, 80.0, RimType.TUBELESS_CROCHET, 96.52, TireCasing.STANDARD, true),
-    COMMUTE("Urban", R.string.style_commute, 14.0, 21.0, RimType.TUBES, 38.0, TireCasing.STANDARD, false);
+    ROAD("Road", R.string.style_road, 7.5, WheelDiameter.DIAMETER_622, 21.0, RimType.TUBELESS_STRAIGHT_SIDE, 28.0, TireCasing.STANDARD, false),
+    GRAVEL("Gravel", R.string.style_gravel, 9.0, WheelDiameter.DIAMETER_622, 25.0, RimType.TUBELESS_STRAIGHT_SIDE, 40.0, TireCasing.STANDARD, false),
+    CYCLOCROSS("Cyclocross", R.string.style_cross, 8.0, WheelDiameter.DIAMETER_622, 21.0, RimType.TUBULAR, 33.0, TireCasing.STANDARD, false),
+    XC_MTB("Cross-Country MTB", R.string.style_xc_mtb, 10.5, WheelDiameter.DIAMETER_622, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 58.42, TireCasing.STANDARD, true),
+    TRAIL_MTB("Trail MTB", R.string.style_trail_mtb, 13.0, WheelDiameter.DIAMETER_622, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 60.96, TireCasing.REINFORCED, true),
+    ENDURO_MTB("Enduro MTB", R.string.style_enduro_mtb, 14.5, WheelDiameter.DIAMETER_622, 30.0, RimType.TUBELESS_STRAIGHT_SIDE, 60.96, TireCasing.REINFORCED, true),
+    DOWNHILL_MTB("Downhill MTB", R.string.style_dh_mtb, 16.0, WheelDiameter.DIAMETER_622, 30.0, RimType.TUBELESS_CROCHET, 63.5, TireCasing.DOUBLE, true),
+    FAT_BIKE("Fat Bike", R.string.style_fat, 15.0, WheelDiameter.DIAMETER_559, 80.0, RimType.TUBELESS_CROCHET, 96.52, TireCasing.STANDARD, true),
+    COMMUTE("Urban", R.string.style_commute, 14.0, WheelDiameter.DIAMETER_622, 21.0, RimType.TUBES, 38.0, TireCasing.STANDARD, false);
 }
 
 /**

@@ -317,5 +317,28 @@ class SetupTemplateTest {
         val cannotDeleteLast = if (bikeAfterSetupDeleted.setups.size <= 1) bikeAfterSetupDeleted else bikeAfterSetupDeleted.copy(setups = emptyList())
         assertEquals(1, cannotDeleteLast.setups.size)
     }
+
+    @Test
+    fun testDefaultWheelDiameterAcrossAllRideStyles() {
+        listOf(
+            RideStyle.ROAD,
+            RideStyle.GRAVEL,
+            RideStyle.CYCLOCROSS,
+            RideStyle.XC_MTB,
+            RideStyle.TRAIL_MTB,
+            RideStyle.ENDURO_MTB,
+            RideStyle.DOWNHILL_MTB,
+            RideStyle.COMMUTE
+        ).forEach { style ->
+            assertEquals(
+                "$style should default to 700c / 29\" (622 mm)",
+                WheelDiameter.DIAMETER_622,
+                style.defaultDiameter
+            )
+            assertTrue(style.defaultDiameter in WheelDiameter.getOptionsForStyle(style))
+        }
+        assertEquals(WheelDiameter.DIAMETER_559, RideStyle.FAT_BIKE.defaultDiameter)
+        assertTrue(RideStyle.FAT_BIKE.defaultDiameter in WheelDiameter.getOptionsForStyle(RideStyle.FAT_BIKE))
+    }
 }
 

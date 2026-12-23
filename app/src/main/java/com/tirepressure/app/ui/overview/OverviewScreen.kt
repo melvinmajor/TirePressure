@@ -151,6 +151,32 @@ internal fun formatSetupPressuresShareText(
     if (showSnowSurface) {
         appendLine("🟤 $snowLabel : $frontAbbr ${pressureUnit.format(setupResult.snowResult.front.pressureMbar)} / $rearAbbr ${pressureUnit.format(setupResult.snowResult.rear.pressureMbar)} ${pressureUnit.symbol}")
     }
+    if (setupResult.dryResult.hasHooklessWarning) {
+        val thresholdBar = setupResult.dryResult.activeHooklessMaxThresholdBar
+        if (thresholdBar != null) {
+            val formattedCap = "${pressureUnit.format(thresholdBar * 1000.0)} ${pressureUnit.symbol}"
+            appendLine("⚠️ ${context.getString(R.string.warning_hookless_capped_detail, formattedCap)}")
+        } else {
+            appendLine(context.getString(R.string.warning_badge_hookless))
+        }
+    }
+    if (setupResult.dryResult.hasCompatibilityWarning) {
+        appendLine("⚠️ ${context.getString(R.string.workshop_compat_warning)}")
+    }
+    if (setupResult.dryResult.hasSidewallMaxWarning) {
+        val maxBar = setupResult.dryResult.activeSidewallMaxThresholdBar
+        if (maxBar != null) {
+            val formattedMax = "${pressureUnit.format(maxBar * 1000.0)} ${pressureUnit.symbol}"
+            appendLine("⚠️ ${context.getString(R.string.warning_sidewall_max_capped, formattedMax)}")
+        }
+    }
+    if (setupResult.dryResult.hasSidewallMinWarning) {
+        val minBar = setupResult.dryResult.activeSidewallMinThresholdBar
+        if (minBar != null) {
+            val formattedMin = "${pressureUnit.format(minBar * 1000.0)} ${pressureUnit.symbol}"
+            appendLine("⚠️ ${context.getString(R.string.warning_sidewall_min_raised, formattedMin)}")
+        }
+    }
 }.trimEnd()
 
 internal fun copySetupPressuresToClipboard(
@@ -182,6 +208,8 @@ fun OverviewScreen(
     viewModel: OverviewViewModel,
     isDualPane: Boolean = false,
     supportsWorkshopMode: Boolean = false,
+    focusedBikeEvent: Pair<Long, String>? = null,
+    forcedViewModeEvent: Pair<Long, Boolean>? = null,
     onOpenWorkshopMode: (String?, String?) -> Unit = { _, _ -> },
     onNavigateToAddBike: () -> Unit,
     onNavigateToEditBike: (String, String?) -> Unit,
@@ -191,6 +219,12 @@ fun OverviewScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var userSelectedSimplified by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(forcedViewModeEvent?.first) {
+        forcedViewModeEvent?.let { (_, simplified) ->
+            userSelectedSimplified = simplified
+        }
+    }
+    var highlightedBikeId by remember { mutableStateOf<String?>(null) }
     val isSimplifiedView = userSelectedSimplified ?: state.defaultOverviewCompact
     val showWorkshopTab = supportsWorkshopMode && state.bikesWithPressures.isNotEmpty()
 
@@ -341,6 +375,7 @@ fun OverviewScreen(
                             pressureUnit = state.pressureUnit,
                             showWetSurface = state.showWetSurface,
                             showSnowSurface = state.showSnowSurface,
+                            isHighlighted = highlightedBikeId == bikeOverview.bike.id,
                             onEditBike = { setupId -> onNavigateToEditBike(bikeOverview.bike.id, setupId) },
                             onEditBikeInfo = { viewModel.startEditBikeInfo(bikeOverview.bike, state.massUnit) },
                             onToggleFavorite = {
@@ -365,6 +400,7 @@ fun OverviewScreen(
                             pressureUnit = state.pressureUnit,
                             showWetSurface = state.showWetSurface,
                             showSnowSurface = state.showSnowSurface,
+                            isHighlighted = highlightedBikeId == bikeOverview.bike.id,
                             onEditBike = { setupId -> onNavigateToEditBike(bikeOverview.bike.id, setupId) },
                             onEditBikeInfo = { viewModel.startEditBikeInfo(bikeOverview.bike, state.massUnit) },
                             onToggleFavorite = {
@@ -387,6 +423,27 @@ fun OverviewScreen(
             }
 
             val gridState = rememberLazyStaggeredGridState()
+            val displayedBikes = remember(state.bikesWithPressures, state.filterFavoritesOnly) {
+                if (state.filterFavoritesOnly) {
+                    state.bikesWithPressures.filter { it.bike.isDefault }.ifEmpty { state.bikesWithPressures }
+                } else {
+                    state.bikesWithPressures
+                }
+            }
+
+            LaunchedEffect(focusedBikeEvent?.first, displayedBikes) {
+                val (nonce, bikeId) = focusedBikeEvent ?: return@LaunchedEffect
+                if (nonce <= 0L) return@LaunchedEffect
+                val targetIdx = displayedBikes.indexOfFirst { it.bike.id == bikeId }
+                if (targetIdx >= 0) {
+                    highlightedBikeId = bikeId
+                    gridState.animateScrollToItem(targetIdx + 1)
+                    kotlinx.coroutines.delay(2200)
+                    if (highlightedBikeId == bikeId) {
+                        highlightedBikeId = null
+                    }
+                }
+            }
 
             LazyVerticalStaggeredGrid(
                 state = gridState,
@@ -565,11 +622,6 @@ fun OverviewScreen(
                         }
                     }
                 } else {
-                    val displayedBikes = if (state.filterFavoritesOnly) {
-                        state.bikesWithPressures.filter { it.bike.isDefault }.ifEmpty { state.bikesWithPressures }
-                    } else {
-                        state.bikesWithPressures
-                    }
                     items(
                         items = displayedBikes,
                         key = { it.bike.id }
@@ -950,6 +1002,7 @@ private fun BikeOverviewCard(
     pressureUnit: PressureUnit,
     showWetSurface: Boolean,
     showSnowSurface: Boolean,
+    isHighlighted: Boolean = false,
     onEditBike: (String?) -> Unit,
     onEditBikeInfo: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -967,6 +1020,9 @@ private fun BikeOverviewCard(
     val bike = bikeOverview.bike
     val context = LocalContext.current
     var isExpanded by remember(bike.id, bike.isDefault) { mutableStateOf(bike.isDefault) }
+    LaunchedEffect(isHighlighted) {
+        if (isHighlighted) isExpanded = true
+    }
 
     val bikeMenuEntries = rememberBikeLightMenuEntries(
         bike = bike,
@@ -993,10 +1049,21 @@ private fun BikeOverviewCard(
         isDark = isDark
     )
 
+    val highlightBorderColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isHighlighted) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(320),
+        label = "BikeCardHighlightBorder"
+    )
+
     GlossCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
+            .border(
+                width = if (isHighlighted) 2.5.dp else 0.dp,
+                color = highlightBorderColor,
+                shape = RoundedCornerShape(18.dp)
+            )
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(18.dp),
         colors = cardColors,
@@ -1327,6 +1394,21 @@ private fun BikeOverviewCard(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
+                                        if (setupResult.dryResult.hasAnyWarning) {
+                                            Icon(
+                                                imageVector = Icons.Default.Warning,
+                                                contentDescription = stringResource(
+                                                    when {
+                                                        setupResult.dryResult.hasHooklessWarning && setupResult.dryResult.hasCompatibilityWarning -> R.string.warning_badge_both
+                                                        setupResult.dryResult.hasHooklessWarning -> R.string.warning_badge_hookless
+                                                        setupResult.dryResult.hasCompatibilityWarning -> R.string.warning_badge_compat
+                                                        else -> R.string.warning_badge_sidewall
+                                                    }
+                                                ),
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        }
                                         Text(
                                             text = "${stringResource(R.string.widget_front_abbr)} ${pressureUnit.format(setupResult.dryResult.front.pressureMbar)}",
                                             style = MaterialTheme.typography.pressureReading,
@@ -1413,7 +1495,9 @@ private fun BikeOverviewCard(
                                         frontPressure = pressureUnit.format(setupResult.dryResult.front.pressureMbar),
                                         rearPressure = pressureUnit.format(setupResult.dryResult.rear.pressureMbar),
                                         unitSymbol = pressureUnit.symbol,
-                                        isWarning = setupResult.dryResult.hasHooklessWarning,
+                                        isHooklessWarning = setupResult.dryResult.hasHooklessWarning,
+                                        isCompatWarning = setupResult.dryResult.hasCompatibilityWarning,
+                                        isSidewallWarning = setupResult.dryResult.hasSidewallMaxWarning || setupResult.dryResult.hasSidewallMinWarning,
                                         dragText = dragText,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -1424,7 +1508,9 @@ private fun BikeOverviewCard(
                                             frontPressure = pressureUnit.format(setupResult.wetResult.front.pressureMbar),
                                             rearPressure = pressureUnit.format(setupResult.wetResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
-                                            isWarning = setupResult.wetResult.hasHooklessWarning,
+                                            isHooklessWarning = setupResult.wetResult.hasHooklessWarning,
+                                            isCompatWarning = setupResult.wetResult.hasCompatibilityWarning,
+                                            isSidewallWarning = setupResult.wetResult.hasSidewallMaxWarning || setupResult.wetResult.hasSidewallMinWarning,
                                             dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -1436,7 +1522,9 @@ private fun BikeOverviewCard(
                                             frontPressure = pressureUnit.format(setupResult.snowResult.front.pressureMbar),
                                             rearPressure = pressureUnit.format(setupResult.snowResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
-                                            isWarning = setupResult.snowResult.hasHooklessWarning,
+                                            isHooklessWarning = setupResult.snowResult.hasHooklessWarning,
+                                            isCompatWarning = setupResult.snowResult.hasCompatibilityWarning,
+                                            isSidewallWarning = setupResult.snowResult.hasSidewallMaxWarning || setupResult.snowResult.hasSidewallMinWarning,
                                             dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -1488,10 +1576,13 @@ private fun SurfacePressureBadge(
     frontPressure: String,
     rearPressure: String,
     unitSymbol: String,
-    isWarning: Boolean,
+    isHooklessWarning: Boolean,
+    isCompatWarning: Boolean = false,
+    isSidewallWarning: Boolean = false,
     dragText: String? = null,
     modifier: Modifier = Modifier
 ) {
+    val isWarning = isHooklessWarning || isCompatWarning || isSidewallWarning
     val surfaceColor = MaterialTheme.colorScheme.surface
     val contentColor = MaterialTheme.colorScheme.onSurface
     val borderColor = if (isWarning) {
@@ -1598,10 +1689,19 @@ private fun SurfacePressureBadge(
             if (isWarning) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "⚠️ Max Hookless",
+                    text = stringResource(
+                        when {
+                            isHooklessWarning && isCompatWarning -> R.string.warning_badge_both
+                            isHooklessWarning -> R.string.warning_badge_hookless
+                            isCompatWarning -> R.string.warning_badge_compat
+                            else -> R.string.warning_badge_sidewall
+                        }
+                    ),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1616,6 +1716,7 @@ private fun BikeOverviewCardSimplified(
     pressureUnit: PressureUnit,
     showWetSurface: Boolean,
     showSnowSurface: Boolean,
+    isHighlighted: Boolean = false,
     onEditBike: (String?) -> Unit,
     onEditBikeInfo: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -1658,10 +1759,21 @@ private fun BikeOverviewCardSimplified(
         isDark = isDark
     )
 
+    val highlightBorderColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isHighlighted) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(320),
+        label = "BikeCardSimplifiedHighlightBorder"
+    )
+
     GlossCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 2.dp, vertical = 2.dp)
+            .border(
+                width = if (isHighlighted) 2.5.dp else 0.dp,
+                color = highlightBorderColor,
+                shape = RoundedCornerShape(14.dp)
+            )
             .lockScrollOnActiveCardTilt(onCardTiltActiveChanged),
         shape = RoundedCornerShape(14.dp),
         colors = cardColors,
@@ -1947,6 +2059,21 @@ private fun BikeOverviewCardSimplified(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
+                                        if (setupResult.dryResult.hasAnyWarning) {
+                                            Icon(
+                                                imageVector = Icons.Default.Warning,
+                                                contentDescription = stringResource(
+                                                    when {
+                                                        setupResult.dryResult.hasHooklessWarning && setupResult.dryResult.hasCompatibilityWarning -> R.string.warning_badge_both
+                                                        setupResult.dryResult.hasHooklessWarning -> R.string.warning_badge_hookless
+                                                        setupResult.dryResult.hasCompatibilityWarning -> R.string.warning_badge_compat
+                                                        else -> R.string.warning_badge_sidewall
+                                                    }
+                                                ),
+                                                tint = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                        }
                                         Text(
                                             text = "${stringResource(R.string.widget_front_abbr)} ${pressureUnit.format(setupResult.dryResult.front.pressureMbar)}",
                                             style = MaterialTheme.typography.pressureReading,
@@ -1975,7 +2102,9 @@ private fun BikeOverviewCardSimplified(
                                         frontPressure = pressureUnit.format(setupResult.dryResult.front.pressureMbar),
                                         rearPressure = pressureUnit.format(setupResult.dryResult.rear.pressureMbar),
                                         unitSymbol = pressureUnit.symbol,
-                                        isWarning = setupResult.dryResult.hasHooklessWarning,
+                                        isHooklessWarning = setupResult.dryResult.hasHooklessWarning,
+                                        isCompatWarning = setupResult.dryResult.hasCompatibilityWarning,
+                                        isSidewallWarning = setupResult.dryResult.hasSidewallMaxWarning || setupResult.dryResult.hasSidewallMinWarning,
                                         dragText = dragText,
                                         modifier = Modifier.weight(1f)
                                     )
@@ -1986,7 +2115,9 @@ private fun BikeOverviewCardSimplified(
                                             frontPressure = pressureUnit.format(setupResult.wetResult.front.pressureMbar),
                                             rearPressure = pressureUnit.format(setupResult.wetResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
-                                            isWarning = setupResult.wetResult.hasHooklessWarning,
+                                            isHooklessWarning = setupResult.wetResult.hasHooklessWarning,
+                                            isCompatWarning = setupResult.wetResult.hasCompatibilityWarning,
+                                            isSidewallWarning = setupResult.wetResult.hasSidewallMaxWarning || setupResult.wetResult.hasSidewallMinWarning,
                                             dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -1998,7 +2129,9 @@ private fun BikeOverviewCardSimplified(
                                             frontPressure = pressureUnit.format(setupResult.snowResult.front.pressureMbar),
                                             rearPressure = pressureUnit.format(setupResult.snowResult.rear.pressureMbar),
                                             unitSymbol = pressureUnit.symbol,
-                                            isWarning = setupResult.snowResult.hasHooklessWarning,
+                                            isHooklessWarning = setupResult.snowResult.hasHooklessWarning,
+                                            isCompatWarning = setupResult.snowResult.hasCompatibilityWarning,
+                                            isSidewallWarning = setupResult.snowResult.hasSidewallMaxWarning || setupResult.snowResult.hasSidewallMinWarning,
                                             dragText = dragText,
                                             modifier = Modifier.weight(1f)
                                         )
@@ -2039,7 +2172,9 @@ private fun SimplifiedPressureBadge(
     frontPressure: String,
     rearPressure: String,
     unitSymbol: String,
-    isWarning: Boolean,
+    isHooklessWarning: Boolean,
+    isCompatWarning: Boolean = false,
+    isSidewallWarning: Boolean = false,
     dragText: String? = null,
     modifier: Modifier = Modifier
 ) {
@@ -2048,7 +2183,9 @@ private fun SimplifiedPressureBadge(
         frontPressure = frontPressure,
         rearPressure = rearPressure,
         unitSymbol = unitSymbol,
-        isWarning = isWarning,
+        isHooklessWarning = isHooklessWarning,
+        isCompatWarning = isCompatWarning,
+        isSidewallWarning = isSidewallWarning,
         dragText = dragText,
         modifier = modifier
     )

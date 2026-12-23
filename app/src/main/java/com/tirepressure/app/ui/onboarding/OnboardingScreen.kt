@@ -41,7 +41,9 @@ import com.tirepressure.app.core.model.AppAccentColor
 import com.tirepressure.app.core.model.AppTheme
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.util.UnitConverter
+import com.tirepressure.app.domain.calculator.TirePressureValidator
 import com.tirepressure.app.domain.repository.PreferencesRepository
+import com.tirepressure.app.ui.components.formatDecimal
 import com.tirepressure.app.ui.components.NumberInputField
 import com.tirepressure.app.ui.components.PillSelector
 import com.tirepressure.app.ui.components.ScrollTopFade
@@ -249,13 +251,15 @@ fun OnboardingScreen(
                         onClick = {
                             val num = weightInput.toDoubleOrNull()
                             val kg = if (num != null) UnitConverter.toKg(num, selectedUnit) else null
-                            if (kg == null || kg < 30.0 || kg > 200.0) {
-                                weightError = context.getString(R.string.onboarding_weight_error)
+                            if (TirePressureValidator.validateRiderWeightKg(kg) != null) {
+                                val minW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MIN_RIDER_WEIGHT_KG, selectedUnit), 1)
+                                val maxW = formatDecimal(UnitConverter.fromKg(TirePressureValidator.MAX_RIDER_WEIGHT_KG, selectedUnit), 1)
+                                weightError = context.getString(R.string.validation_rider_weight_range, minW, maxW, selectedUnit.symbol)
                                 return@Button
                             }
                             haptics.press()
                             coroutineScope.launch {
-                                preferencesRepository.setRiderWeight(kg)
+                                preferencesRepository.setRiderWeight(kg!!)
                                 preferencesRepository.setMassUnit(selectedUnit)
                                 onNavigateToStep2()
                             }

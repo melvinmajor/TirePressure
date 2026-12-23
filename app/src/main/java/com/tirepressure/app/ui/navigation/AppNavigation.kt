@@ -89,7 +89,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.window.core.layout.WindowSizeClass
 import com.tirepressure.app.R
+import com.tirepressure.app.ShortcutNavigationRequest
 import com.tirepressure.app.core.model.PressureUnit
+import com.tirepressure.app.shortcut.AppShortcutActions
+import com.tirepressure.app.shortcut.AppShortcutManager
 import com.tirepressure.app.core.model.TwoPaneSplitRatio
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
@@ -162,12 +165,6 @@ internal fun computeAdaptivePaneDirective(
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-internal fun isBookPosture(windowAdaptiveInfo: WindowAdaptiveInfo): Boolean =
-    windowAdaptiveInfo.windowPosture.hingeList.any {
-        it.isVertical && !it.isFlat && (it.isSeparating || it.isOccluding)
-    }
-
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun isTabletopPostureActive(windowAdaptiveInfo: WindowAdaptiveInfo): Boolean =
     windowAdaptiveInfo.windowPosture.isTabletop ||
         windowAdaptiveInfo.windowPosture.hingeList.any {
@@ -230,6 +227,8 @@ fun AppNavigation(
     preferencesRepository: PreferencesRepository,
     isOnboardingCompleted: Boolean,
     initialDetailScreen: Screen? = null,
+    shortcutRequest: ShortcutNavigationRequest? = null,
+    onShortcutConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -380,6 +379,17 @@ fun AppNavigation(
         var workshopInitialBikeId by rememberSaveable { mutableStateOf<String?>(null) }
         var workshopInitialSetupId by rememberSaveable { mutableStateOf<String?>(null) }
         var pendingWorkshopRequest by remember { mutableStateOf<Pair<String?, String?>?>(null) }
+        var focusedBikeEvent by remember { mutableStateOf<Pair<Long, String>?>(null) }
+        var forcedViewModeEvent by remember { mutableStateOf<Pair<Long, Boolean>?>(null) }
+
+        LaunchedEffect(overviewState.bikesWithPressures, supportsTwoPaneLayout, settingsState.language) {
+            AppShortcutManager.refreshShortcuts(
+                context = context,
+                bikes = overviewState.bikesWithPressures.map { it.bike },
+                supportsWorkshopMode = supportsTwoPaneLayout
+            )
+        }
+
         LaunchedEffect(isTabletopActive) {
             if (!isTabletopActive) {
                 tabletopDismissedForCurrentFold = false
@@ -409,6 +419,56 @@ fun AppNavigation(
             if (isTabletopActive) {
                 tabletopDismissedForCurrentFold = true
             }
+        }
+
+        LaunchedEffect(shortcutRequest?.nonce, isOnboardingCompleted) {
+            val req = shortcutRequest ?: return@LaunchedEffect
+            if (!isOnboardingCompleted) return@LaunchedEffect
+            when (req.action) {
+                AppShortcutActions.WORKSHOP -> {
+                    if (supportsTwoPaneLayout && overviewState.bikesWithPressures.isNotEmpty()) {
+                        commitOpenWorkshopMode()
+                    }
+                }
+                AppShortcutActions.FOCUS_BIKE -> {
+                    exitWorkshopMode()
+                    if (currentDetailScreen is Screen.BikeEdit) {
+                        bikeEditViewModel.reset()
+                    }
+                    while (backStack.size > 1) {
+                        backStack.removeAt(backStack.lastIndex)
+                    }
+                    val targetBikeId = req.bikeId
+                    if (targetBikeId != null) {
+                        val isTargetFavorite = overviewState.bikesWithPressures.any { it.bike.id == targetBikeId && it.bike.isDefault }
+                        if (overviewState.filterFavoritesOnly && !isTargetFavorite) {
+                            overviewViewModel.setFavoritesFilter(false)
+                        }
+                        focusedBikeEvent = req.nonce to targetBikeId
+                    }
+                }
+                AppShortcutActions.OVERVIEW_COMPACT -> {
+                    exitWorkshopMode()
+                    if (currentDetailScreen is Screen.BikeEdit) {
+                        bikeEditViewModel.reset()
+                    }
+                    while (backStack.size > 1) {
+                        backStack.removeAt(backStack.lastIndex)
+                    }
+                    forcedViewModeEvent = req.nonce to true
+                }
+                AppShortcutActions.OVERVIEW_DETAILED -> {
+                    exitWorkshopMode()
+                    if (currentDetailScreen is Screen.BikeEdit) {
+                        bikeEditViewModel.reset()
+                    }
+                    while (backStack.size > 1) {
+                        backStack.removeAt(backStack.lastIndex)
+                    }
+                    forcedViewModeEvent = req.nonce to false
+                }
+            }
+            onShortcutConsumed()
         }
         val horizontalHinge = remember(windowAdaptiveInfo) {
             windowAdaptiveInfo.windowPosture.hingeList.firstOrNull { !it.isVertical }
@@ -713,6 +773,8 @@ fun AppNavigation(
                                 viewModel = overviewViewModel,
                                 isDualPane = isDualPaneActive,
                                 supportsWorkshopMode = supportsTwoPaneLayout,
+                                focusedBikeEvent = focusedBikeEvent,
+                                forcedViewModeEvent = forcedViewModeEvent,
                                 onOpenWorkshopMode = { bikeId, setupId ->
                                     openWorkshopMode(bikeId, setupId)
                                 },

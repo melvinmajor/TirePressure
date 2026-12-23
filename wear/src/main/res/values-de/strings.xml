@@ -16,10 +16,8 @@
     <string name="wear_warning_compat">Felge / Reifen unpassend</string>
     <string name="wear_warning_short">Limit prüfen</string>
 
-    <string name="wear_sync_title">Mit Handy syncen</string>
     <string name="wear_sync_message">Öffne TirePressure auf deinem Handy, um deine Räder zu synchronisieren</string>
     <string name="wear_sync_button">Jetzt syncen</string>
-    <string name="wear_sync_open_phone">Auf Handy öffnen</string>
     <string name="wear_sync_requested">Sync angefragt…</string>
     <string name="wear_tile_tap_to_open">Zum Öffnen tippen</string>
     <string name="wear_tile_sync_needed">Auf Handy öffnen</string>
@@ -48,4 +46,5 @@
     <string name="wear_accent_purple">Königslila</string>
     <string name="wear_accent_monochrome">Monochrom</string>
     <string name="wear_settings_version_format">Wear OS-Begleiter | v%1$s</string>
+    <string name="wear_settings_phone_version_format">Handy | v%1$s</string>
 </resources>

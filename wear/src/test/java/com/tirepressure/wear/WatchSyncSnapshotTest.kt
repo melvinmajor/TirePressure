@@ -90,10 +90,16 @@ class WatchSyncSnapshotTest {
 
     @Test
     fun `snapshot round-trips cleanly through kotlinx serialization`() {
-        val original = sampleSnapshot()
+        val original = sampleSnapshot().copy(phoneAppVersion = "1.5.1.0")
         val encoded = json.encodeToString(original)
         val decoded = json.decodeFromString<WatchSyncSnapshot>(encoded)
         assertEquals(original, decoded)
+        assertEquals("1.5.1.0", decoded.phoneAppVersion)
+
+        // Backward compatibility: older phone snapshots without phoneAppVersion decode with null
+        val legacyJson = """{"schemaVersion":1,"syncedAtEpochMs":1797415200000,"pressureUnitSymbol":"bar","accentColorId":"lime","accentHex":14024448,"languageCode":"en","bikes":[]}"""
+        val legacyDecoded = json.decodeFromString<WatchSyncSnapshot>(legacyJson)
+        assertNull(legacyDecoded.phoneAppVersion)
     }
 
     @Test

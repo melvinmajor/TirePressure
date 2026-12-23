@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tirepressure.app.core.model.MassUnit
 import com.tirepressure.app.core.util.UnitConverter
+import com.tirepressure.app.domain.calculator.PneumaticTirePressureCalculator
+import com.tirepressure.app.domain.calculator.TirePressureValidator
 import com.tirepressure.app.domain.model.*
 import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.ui.overview.AddSetupDraft
@@ -25,6 +27,53 @@ data class BikeEditEditableSnapshot(
     val isDefault: Boolean,
     val setups: List<WheelSetup>
 )
+
+sealed interface ValidationJumpTarget {
+    data object GeneralInfo : ValidationJumpTarget
+    data class SetupLuggage(val setupIndex: Int) : ValidationJumpTarget
+    data class FrontWheel(val setupIndex: Int) : ValidationJumpTarget
+    data class RearWheel(val setupIndex: Int) : ValidationJumpTarget
+}
+
+data class BikeEditValidationSummary(
+    val bikeWeightError: ValidationError? = null,
+    val setupErrors: Map<Int, List<ValidationError>> = emptyMap(),
+    val incompatibleSetupIndex: Int = -1,
+    val incompatibleIsRearOnly: Boolean = false
+) {
+    val hasRimTireMismatch: Boolean
+        get() = incompatibleSetupIndex >= 0
+
+    val hasNumericBoundsError: Boolean
+        get() = bikeWeightError != null || setupErrors.isNotEmpty()
+
+    val hasBlockingError: Boolean
+        get() = hasRimTireMismatch || hasNumericBoundsError
+
+    fun errorsForSetup(index: Int): List<ValidationError> = setupErrors[index].orEmpty()
+
+    fun firstOffendingTarget(): ValidationJumpTarget? {
+        if (bikeWeightError != null) return ValidationJumpTarget.GeneralInfo
+        val firstBoundsEntry = setupErrors.entries.minByOrNull { it.key }
+        if (firstBoundsEntry != null) {
+            val idx = firstBoundsEntry.key
+            val errs = firstBoundsEntry.value
+            return when {
+                errs.any { it.field == "luggageWeight" } -> ValidationJumpTarget.SetupLuggage(idx)
+                errs.any { it.field.startsWith("front") } -> ValidationJumpTarget.FrontWheel(idx)
+                else -> ValidationJumpTarget.RearWheel(idx)
+            }
+        }
+        if (incompatibleSetupIndex >= 0) {
+            return if (incompatibleIsRearOnly) {
+                ValidationJumpTarget.RearWheel(incompatibleSetupIndex)
+            } else {
+                ValidationJumpTarget.FrontWheel(incompatibleSetupIndex)
+            }
+        }
+        return null
+    }
+}
 
 data class BikeEditUiState(
     val initialBikeId: String? = null,
@@ -71,6 +120,88 @@ data class BikeEditUiState(
             val baseline = initialSnapshot ?: return false
             return isLoaded && toEditableSnapshot() != baseline
         }
+
+    val incompatibleSetupIndex: Int
+        get() {
+            val calculator = PneumaticTirePressureCalculator()
+            return setups.indexOfFirst { setup ->
+                if (setup.frontTire.widthMm <= 0.0 || setup.rearTire.widthMm <= 0.0 ||
+                    setup.frontWheel.innerRimWidthMm <= 0.0 || setup.rearWheel.innerRimWidthMm <= 0.0
+                ) {
+                    return@indexOfFirst false
+                }
+                val effStyle = setup.getEffectiveRideStyle(bikeCategory)
+                val result = calculator.calculate(
+                    PressureCalculationInput(
+                        riderWeightKg = 75.0,
+                        bikeWeightKg = bikeWeightInput.toDoubleOrNull()?.coerceAtLeast(4.0) ?: 10.0,
+                        luggageWeightKg = setup.luggageWeightKg.coerceAtLeast(0.0),
+                        rideStyle = effStyle,
+                        surfaceCondition = SurfaceCondition.DRY,
+                        frontTire = setup.frontTire,
+                        rearTire = setup.rearTire,
+                        frontWheel = setup.frontWheel,
+                        rearWheel = setup.rearWheel,
+                        pressureBiasPercent = setup.pressureBiasPercent
+                    )
+                )
+                result.hasCompatibilityWarning
+            }
+        }
+
+    val hasRimTireMismatch: Boolean
+        get() = incompatibleSetupIndex >= 0
+
+    fun validate(massUnit: MassUnit): BikeEditValidationSummary {
+        val bikeWeightKg = bikeWeightInput.toDoubleOrNull()?.let { UnitConverter.toKg(it, massUnit) }
+        val bikeWeightError = TirePressureValidator.validateBikeWeightKg(bikeWeightKg)
+        val setupErrors = linkedMapOf<Int, List<ValidationError>>()
+        val calculator = PneumaticTirePressureCalculator()
+        var incompatIdx = -1
+        var incompatRearOnly = false
+
+        setups.forEachIndexed { idx, setup ->
+            val errs = mutableListOf<ValidationError>()
+            TirePressureValidator.validateLuggageWeightKg(setup.luggageWeightKg)?.let { errs.add(it) }
+            errs.addAll(TirePressureValidator.validateWheelBounds("front", setup.frontTire, setup.frontWheel))
+            errs.addAll(TirePressureValidator.validateWheelBounds("rear", setup.rearTire, setup.rearWheel))
+            if (errs.isNotEmpty()) {
+                setupErrors[idx] = errs
+            }
+
+            if (incompatIdx < 0 &&
+                setup.frontTire.widthMm > 0.0 && setup.rearTire.widthMm > 0.0 &&
+                setup.frontWheel.innerRimWidthMm > 0.0 && setup.rearWheel.innerRimWidthMm > 0.0
+            ) {
+                val effStyle = setup.getEffectiveRideStyle(bikeCategory)
+                val result = calculator.calculate(
+                    PressureCalculationInput(
+                        riderWeightKg = 75.0,
+                        bikeWeightKg = bikeWeightKg?.coerceAtLeast(4.0) ?: 10.0,
+                        luggageWeightKg = setup.luggageWeightKg.coerceAtLeast(0.0),
+                        rideStyle = effStyle,
+                        surfaceCondition = SurfaceCondition.DRY,
+                        frontTire = setup.frontTire,
+                        rearTire = setup.rearTire,
+                        frontWheel = setup.frontWheel,
+                        rearWheel = setup.rearWheel,
+                        pressureBiasPercent = setup.pressureBiasPercent
+                    )
+                )
+                if (result.hasCompatibilityWarning) {
+                    incompatIdx = idx
+                    incompatRearOnly = !result.front.isIncompatibleRimTire && result.rear.isIncompatibleRimTire
+                }
+            }
+        }
+
+        return BikeEditValidationSummary(
+            bikeWeightError = bikeWeightError,
+            setupErrors = setupErrors,
+            incompatibleSetupIndex = incompatIdx,
+            incompatibleIsRearOnly = incompatRearOnly
+        )
+    }
 }
 
 class BikeEditViewModel(
@@ -200,6 +331,8 @@ class BikeEditViewModel(
                 setup.frontWheel.rimType == setup.rearWheel.rimType &&
                 setup.frontTire.widthMm == setup.rearTire.widthMm &&
                 setup.frontTire.casing == setup.rearTire.casing &&
+                setup.frontTire.minPressureBar == setup.rearTire.minPressureBar &&
+                setup.frontTire.maxPressureBar == setup.rearTire.maxPressureBar &&
                 setup.frontTire.resolveUseInches(style) == setup.rearTire.resolveUseInches(style)
     }
 
@@ -231,12 +364,12 @@ class BikeEditViewModel(
                     val validDiameters = WheelDiameter.getOptionsForStyle(defStyle)
                     s.copy(
                         frontWheel = s.frontWheel.copy(
-                            diameter = if (s.frontWheel.diameter in validDiameters) s.frontWheel.diameter else validDiameters.first(),
+                            diameter = if (s.frontWheel.diameter in validDiameters) s.frontWheel.diameter else defStyle.defaultDiameter,
                             innerRimWidthMm = defStyle.defaultInnerRimWidthMm,
                             rimType = defStyle.defaultRimType
                         ),
                         rearWheel = s.rearWheel.copy(
-                            diameter = if (s.rearWheel.diameter in validDiameters) s.rearWheel.diameter else validDiameters.first(),
+                            diameter = if (s.rearWheel.diameter in validDiameters) s.rearWheel.diameter else defStyle.defaultDiameter,
                             innerRimWidthMm = defStyle.defaultInnerRimWidthMm,
                             rimType = defStyle.defaultRimType
                         ),
@@ -303,15 +436,6 @@ class BikeEditViewModel(
         _uiState.update { it.copy(setups = newSetups) }
     }
 
-    fun updateActiveSetup(transform: (WheelSetup) -> WheelSetup) {
-        _uiState.update { current ->
-            val updated = current.setups.mapIndexed { idx, s ->
-                if (idx == current.selectedSetupIndex) transform(s) else s
-            }
-            current.copy(setups = updated)
-        }
-    }
-
     fun setShowAddSetupDialog(show: Boolean) {
         _uiState.update { it.copy(showAddSetupDialog = show) }
     }
@@ -360,7 +484,6 @@ class BikeEditViewModel(
             )
         } else {
             val targetStyle = overrideRideStyle ?: current.bikeCategory.defaultRideStyle
-            val validDiameters = WheelDiameter.getOptionsForStyle(targetStyle)
             WheelSetup(
                 id = UUID.randomUUID().toString(),
                 name = newSetupName.ifBlank { "$defaultSetupPrefix ${current.setups.size + 1}" },
@@ -376,12 +499,12 @@ class BikeEditViewModel(
                     isWidthInInches = targetStyle.isMtbInches
                 ),
                 frontWheel = WheelConfig(
-                    diameter = validDiameters.first(),
+                    diameter = targetStyle.defaultDiameter,
                     innerRimWidthMm = targetStyle.defaultInnerRimWidthMm,
                     rimType = targetStyle.defaultRimType
                 ),
                 rearWheel = WheelConfig(
-                    diameter = validDiameters.first(),
+                    diameter = targetStyle.defaultDiameter,
                     innerRimWidthMm = targetStyle.defaultInnerRimWidthMm,
                     rimType = targetStyle.defaultRimType
                 ),
@@ -431,6 +554,70 @@ class BikeEditViewModel(
         _uiState.update { it.copy(nameError = error) }
     }
 
+    fun revealFirstValidationIssue(massUnit: MassUnit): ValidationJumpTarget? {
+        val current = _uiState.value
+        val target = current.validate(massUnit).firstOffendingTarget() ?: return null
+        when (target) {
+            ValidationJumpTarget.GeneralInfo -> {
+                _uiState.update { it.copy(isGeneralInfoExpanded = true) }
+            }
+            is ValidationJumpTarget.SetupLuggage -> {
+                val targetSetup = current.setups.getOrNull(target.setupIndex)
+                val sameWheels = targetSetup?.let { computeIsSameWheels(it, current.bikeCategory) } ?: current.isSameWheels
+                _uiState.update {
+                    it.copy(
+                        selectedSetupIndex = target.setupIndex,
+                        isSetupsExpanded = true,
+                        isSameWheels = sameWheels
+                    )
+                }
+            }
+            is ValidationJumpTarget.FrontWheel -> {
+                val targetSetup = current.setups.getOrNull(target.setupIndex)
+                val sameWheels = targetSetup?.let { computeIsSameWheels(it, current.bikeCategory) } ?: current.isSameWheels
+                _uiState.update {
+                    it.copy(
+                        selectedSetupIndex = target.setupIndex,
+                        isSetupsExpanded = true,
+                        isFrontWheelExpanded = true,
+                        isSameWheels = sameWheels
+                    )
+                }
+            }
+            is ValidationJumpTarget.RearWheel -> {
+                val targetSetup = current.setups.getOrNull(target.setupIndex)
+                val sameWheels = targetSetup?.let { computeIsSameWheels(it, current.bikeCategory) } ?: current.isSameWheels
+                _uiState.update {
+                    it.copy(
+                        selectedSetupIndex = target.setupIndex,
+                        isSetupsExpanded = true,
+                        isRearWheelExpanded = true,
+                        isSameWheels = sameWheels
+                    )
+                }
+            }
+        }
+        return target
+    }
+
+    fun revealIncompatibleSetup(): Int? {
+        val current = _uiState.value
+        val mismatchIndex = current.incompatibleSetupIndex
+        if (mismatchIndex < 0) return null
+        val targetSetup = current.setups.getOrNull(mismatchIndex)
+        val sameWheels = targetSetup?.let { computeIsSameWheels(it, current.bikeCategory) } ?: current.isSameWheels
+        _uiState.update {
+            it.copy(
+                selectedSetupIndex = mismatchIndex,
+                isSetupsExpanded = true,
+                isFrontWheelExpanded = true,
+                isRearWheelExpanded = if (!sameWheels) true else it.isRearWheelExpanded,
+                isSameWheels = sameWheels
+            )
+        }
+        return mismatchIndex
+    }
+
     fun saveBike(
         massUnit: MassUnit,
         nameRequiredError: String,
@@ -441,12 +628,14 @@ class BikeEditViewModel(
             _uiState.update { it.copy(nameError = nameRequiredError) }
             return
         }
+        if (revealFirstValidationIssue(massUnit) != null) return
         viewModelScope.launch {
             val typedBikeWeight = current.bikeWeightInput.toDoubleOrNull() ?: UnitConverter.fromKg(8.0, massUnit)
             val bikeWeightKg = UnitConverter.toKg(typedBikeWeight, massUnit)
             val normalizedSetups = current.setups.map { s ->
                 val effStyle = s.getEffectiveRideStyle(current.bikeCategory)
                 s.copy(
+                    pressureBiasPercent = s.pressureBiasPercent.coerceIn(-10, 10),
                     frontTire = s.frontTire.copy(
                         isWidthInInches = s.frontTire.resolveUseInches(effStyle)
                     ),

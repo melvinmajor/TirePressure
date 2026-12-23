@@ -198,7 +198,8 @@ class AllBikesRemoteViewsFactory(
             frontTire = setup.frontTire,
             rearTire = setup.rearTire,
             frontWheel = setup.frontWheel,
-            rearWheel = setup.rearWheel
+            rearWheel = setup.rearWheel,
+            pressureBiasPercent = setup.pressureBiasPercent
         )
         val dryRes = calculator.calculate(input.copy(surfaceCondition = SurfaceCondition.DRY))
         val wetRes = calculator.calculate(input.copy(surfaceCondition = SurfaceCondition.WET))

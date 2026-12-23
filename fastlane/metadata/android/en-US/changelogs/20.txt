@@ -1,0 +1,3 @@
+- Pneumatic Engine v2: per-axle dynamic load, rear-biased luggage (25/75%), repaired Plus-MTB rim curve, high-pressure damping & realistic Mud/Snow pressures
+- Option A Hookless Safety Cap & ETRTO 2024 Alerts: caps at ETRTO limits with warnings across Overview, Edit Setup, Workshop & widgets
+- Wear OS v1.5.1.0: synced phone app version, watch Settings, live sync status & custom accent override

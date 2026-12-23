@@ -14,6 +14,7 @@ import io.github.angelomarzocchi.glass.prepareGlass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class TirePressureApp : Application() {
@@ -49,6 +50,12 @@ class TirePressureApp : Application() {
         applicationScope.launch {
             prepareGlass()
         }
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching {
+                val bikes = bikeRepository.getAllBikes().first()
+                com.tirepressure.app.shortcut.AppShortcutManager.refreshShortcuts(this@TirePressureApp, bikes)
+            }
+        }
         com.tirepressure.app.wearsync.WearSyncManager.scheduleSync(this)
     }
 
@@ -64,6 +71,12 @@ class TirePressureApp : Application() {
         val locale = com.tirepressure.app.core.util.LocaleHelper.getSavedLocale(this)
         com.tirepressure.app.core.util.LocaleHelper.applyLocale(this, locale)
         com.tirepressure.app.widget.WidgetUpdateHelper.updateAllWidgets(this)
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching {
+                val bikes = bikeRepository.getAllBikes().first()
+                com.tirepressure.app.shortcut.AppShortcutManager.refreshShortcuts(this@TirePressureApp, bikes)
+            }
+        }
     }
 }
 

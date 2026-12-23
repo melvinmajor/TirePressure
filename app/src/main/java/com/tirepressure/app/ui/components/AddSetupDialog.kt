@@ -8,8 +8,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,17 +25,6 @@ import com.tirepressure.app.domain.model.RideStyle
 import com.tirepressure.app.domain.model.WheelSetup
 import com.tirepressure.app.ui.overview.AddSetupDraft
 import java.util.Locale
-
-private val RideStyleSaver: Saver<RideStyle, String> = Saver(
-    save = { it.name },
-    restore = {
-        try {
-            RideStyle.valueOf(it)
-        } catch (_: Exception) {
-            RideStyle.ROAD
-        }
-    }
-)
 
 @Composable
 fun AddSetupDialog(

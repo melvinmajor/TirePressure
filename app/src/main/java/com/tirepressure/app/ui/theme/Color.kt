@@ -28,13 +28,7 @@ val TextSecondaryLight = Color(0xFF57606A)
 val OutlineLight = Color(0xFFE2E8F0) // Delicate 10-15% border stroke
 
 // Alertes de sécurité (ISO/ETRTO)
-val WarningAmber = Color(0xFFF59E0B)
-val WarningAmberBg = Color(0xFFFEF3C7)
-val WarningAmberBgDark = Color(0xFF3B2805)
 val ErrorRed = Color(0xFFEF4444)
-val ErrorRedBg = Color(0xFFFEE2E2)
-val ErrorRedBgDark = Color(0xFF3B1212)
-val SuccessGreen = Color(0xFF22C55E)
 
 // Couleurs distinctes par Catégorie de vélo
 val CategoryRoad = Color(0xFF0284C7)      // Cyan / Bleu Vitesse (Road)

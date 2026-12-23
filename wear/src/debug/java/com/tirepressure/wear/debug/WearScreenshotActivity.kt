@@ -130,6 +130,7 @@ class WearScreenshotActivity : ComponentActivity() {
                                         selectedAccentOverrideId = null,
                                         accentColor = accentColor,
                                         isPhoneConnected = true,
+                                        phoneAppVersion = snapshot.phoneAppVersion,
                                         nowEpochMsOverride = sampleNowMs,
                                         initialScrollIndex = 0,
                                         onManualSyncClick = {},
@@ -143,6 +144,7 @@ class WearScreenshotActivity : ComponentActivity() {
                                         selectedAccentOverrideId = null,
                                         accentColor = accentColor,
                                         isPhoneConnected = true,
+                                        phoneAppVersion = snapshot.phoneAppVersion,
                                         nowEpochMsOverride = sampleNowMs,
                                         initialScrollIndex = 3,
                                         onManualSyncClick = {},
@@ -339,7 +341,8 @@ class WearScreenshotActivity : ComponentActivity() {
                 WatchBikeSnapshot("bike-aeroad", "Canyon Aeroad", "ROAD", true, aeroadSetups),
                 WatchBikeSnapshot("bike-grail", "Canyon Grail", "GRAVEL", false, grailSetups),
                 WatchBikeSnapshot("bike-bronson", "Santa Cruz Bronson", "MTB_TRAIL", false, bronsonSetups)
-            )
+            ),
+            phoneAppVersion = "1.5.1.0"
         )
     }
 

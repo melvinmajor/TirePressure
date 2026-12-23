@@ -26,7 +26,6 @@ import com.tirepressure.app.domain.repository.BikeRepository
 import com.tirepressure.app.domain.repository.PreferencesRepository
 import com.tirepressure.app.ui.info.shouldShowKeyboardShortcutsAction
 import com.tirepressure.app.ui.navigation.computeAdaptivePaneDirective
-import com.tirepressure.app.ui.navigation.isBookPosture
 import com.tirepressure.app.ui.navigation.isStrictlyPortraitOrientation
 import com.tirepressure.app.ui.navigation.isTabletopPostureActive
 import com.tirepressure.app.ui.navigation.resolveEffectiveTwoPaneSplitRatio
@@ -296,7 +295,7 @@ class SettingsAndOverviewPreferencesTest {
     fun `computeAdaptivePaneDirective applies 1 or 2 partitions by device form factor`() {
         // 1. Phone in portrait (390x844dp -> Compact width, Expanded height -> 1 partition)
         val phonePortraitInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(390f, 844f),
+            windowSizeClass = WindowSizeClass(390, 844),
             windowPosture = Posture()
         )
         val phonePortraitDirective = computeAdaptivePaneDirective(phonePortraitInfo, isPortrait = true)
@@ -304,7 +303,7 @@ class SettingsAndOverviewPreferencesTest {
 
         // 2. Phone in landscape (844x390dp -> Expanded width, Compact height < 480dp -> 1 partition)
         val phoneLandscapeInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(844f, 390f),
+            windowSizeClass = WindowSizeClass(844, 390),
             windowPosture = Posture()
         )
         val phoneLandscapeDirective = computeAdaptivePaneDirective(phoneLandscapeInfo, isPortrait = false)
@@ -312,7 +311,7 @@ class SettingsAndOverviewPreferencesTest {
 
         // 3. Unfolded foldable or tablet in Portrait -> must stay 1 partition
         val foldablePortraitInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(720f, 840f),
+            windowSizeClass = WindowSizeClass(720, 840),
             windowPosture = Posture(
                 hingeList = listOf(
                     HingeInfo(
@@ -329,7 +328,7 @@ class SettingsAndOverviewPreferencesTest {
         assertEquals(1, foldablePortraitDirective.maxHorizontalPartitions)
 
         val tabletPortraitInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(800f, 1280f),
+            windowSizeClass = WindowSizeClass(800, 1280),
             windowPosture = Posture()
         )
         val tabletPortraitDirective = computeAdaptivePaneDirective(tabletPortraitInfo, isPortrait = true)
@@ -337,7 +336,7 @@ class SettingsAndOverviewPreferencesTest {
 
         // 4. Unfolded foldable in landscape with vertical HingeInfo (840x720dp -> 2 partitions)
         val foldableLandscapeInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 hingeList = listOf(
                     HingeInfo(
@@ -356,7 +355,7 @@ class SettingsAndOverviewPreferencesTest {
 
         // 5. Tablet in landscape (1280x800dp -> Expanded width, Medium height -> 2 partitions)
         val tabletLandscapeInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(1280f, 800f),
+            windowSizeClass = WindowSizeClass(1280, 800),
             windowPosture = Posture()
         )
         val tabletLandscapeDirective = computeAdaptivePaneDirective(tabletLandscapeInfo, isPortrait = false)
@@ -364,7 +363,7 @@ class SettingsAndOverviewPreferencesTest {
 
         // 6. Extra-large desktop / tablet window (1700x1000dp -> clamped to 2 partitions)
         val extraLargeInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(1700f, 1000f),
+            windowSizeClass = WindowSizeClass(1700, 1000),
             windowPosture = Posture()
         )
         val extraLargeDirective = computeAdaptivePaneDirective(extraLargeInfo, isPortrait = false)
@@ -372,14 +371,14 @@ class SettingsAndOverviewPreferencesTest {
 
         // 7. Half-folded tabletop posture or horizontal separating hinge -> 1 horizontal partition
         val tabletopInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(isTabletop = true)
         )
         val tabletopDirective = computeAdaptivePaneDirective(tabletopInfo, isPortrait = false)
         assertEquals(1, tabletopDirective.maxHorizontalPartitions)
 
         val horizontalHingeInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 hingeList = listOf(
                     HingeInfo(
@@ -399,7 +398,7 @@ class SettingsAndOverviewPreferencesTest {
     @Test
     fun `resolveEffectiveTwoPaneSplitRatio defaults to 50 - 50 on foldables with HingeInfo and 40 - 60 on tablets unless overridden by user`() = runTest {
         val foldableWithHinge = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 hingeList = listOf(
                     HingeInfo(
@@ -413,7 +412,7 @@ class SettingsAndOverviewPreferencesTest {
             )
         )
         val tabletWithoutHinge = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(1280f, 800f),
+            windowSizeClass = WindowSizeClass(1280, 800),
             windowPosture = Posture()
         )
 
@@ -542,7 +541,8 @@ class SettingsAndOverviewPreferencesTest {
         assertFalse(reordered.last().isDefault)
 
         // Deleting the default setup promotes the remaining setup to default automatically
-        overviewViewModel.deleteSetup(updatedBike, "setup-b")
+        overviewViewModel.requestDeleteSetup(updatedBike, updatedBike.setups.first { it.id == "setup-b" })
+        overviewViewModel.confirmDeleteSetup()
         val afterDeleteBike = fakeBikeRepo.getBikeById("bike-multi")!!
         assertEquals(1, afterDeleteBike.setups.size)
         assertEquals("setup-a", afterDeleteBike.setups.first().id)
@@ -589,7 +589,7 @@ class SettingsAndOverviewPreferencesTest {
     fun `computeAdaptivePaneDirective avoids separating vertical hinge in Book posture`() {
         val hingeBounds = Rect(418f, 0f, 422f, 720f)
         val bookPostureInfo = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 isTabletop = false,
                 hingeList = listOf(
@@ -631,9 +631,9 @@ class SettingsAndOverviewPreferencesTest {
     }
 
     @Test
-    fun `isBookPosture and isTabletopPostureActive distinguish foldable postures`() {
+    fun `isTabletopPostureActive distinguishes foldable postures`() {
         val flatUnfolded = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 isTabletop = false,
                 hingeList = listOf(
@@ -647,11 +647,10 @@ class SettingsAndOverviewPreferencesTest {
                 )
             )
         )
-        assertFalse(isBookPosture(flatUnfolded))
         assertFalse(isTabletopPostureActive(flatUnfolded))
 
         val bookPosture = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(
                 isTabletop = false,
                 hingeList = listOf(
@@ -665,18 +664,16 @@ class SettingsAndOverviewPreferencesTest {
                 )
             )
         )
-        assertTrue(isBookPosture(bookPosture))
         assertFalse(isTabletopPostureActive(bookPosture))
 
         val tabletopFlag = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(840f, 720f),
+            windowSizeClass = WindowSizeClass(840, 720),
             windowPosture = Posture(isTabletop = true)
         )
-        assertFalse(isBookPosture(tabletopFlag))
         assertTrue(isTabletopPostureActive(tabletopFlag))
 
         val horizontalHalfFold = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(720f, 840f),
+            windowSizeClass = WindowSizeClass(720, 840),
             windowPosture = Posture(
                 isTabletop = false,
                 hingeList = listOf(
@@ -690,14 +687,12 @@ class SettingsAndOverviewPreferencesTest {
                 )
             )
         )
-        assertFalse(isBookPosture(horizontalHalfFold))
         assertTrue(isTabletopPostureActive(horizontalHalfFold))
 
         val tablet = WindowAdaptiveInfo(
-            windowSizeClass = WindowSizeClass.compute(1280f, 800f),
+            windowSizeClass = WindowSizeClass(1280, 800),
             windowPosture = Posture()
         )
-        assertFalse(isBookPosture(tablet))
         assertFalse(isTabletopPostureActive(tablet))
     }
 
@@ -833,10 +828,10 @@ class SettingsAndOverviewPreferencesTest {
         override suspend fun toggleFavoriteBike(id: String) {}
         override suspend fun reconcileFavorites(mode: FavoriteMode) {}
         override suspend fun duplicateBike(id: String): BikeProfile? = null
-        override suspend fun replaceAll(newBikes: List<BikeProfile>) {
-            bikes.clear()
-            bikes.addAll(newBikes)
-            flow.value = bikes.toList()
+        override suspend fun replaceAll(bikes: List<BikeProfile>) {
+            this.bikes.clear()
+            this.bikes.addAll(bikes)
+            flow.value = this.bikes.toList()
         }
         override suspend fun clearAll() {
             bikes.clear()
